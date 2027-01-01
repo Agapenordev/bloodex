@@ -21,6 +21,20 @@ matchMedia('(min-width: 861px)').onchange = () => menu(false);
 drop.onpointerenter = () => drop.classList.remove('shut');
 drop.onfocusin = () => drop.classList.remove('shut');
 
+// Stars on our own repository, asked for at most once an hour
+const repo = $('.repo');
+const starred = n => { if (n) { $('span', repo).append(n.toLocaleString('en')); repo.ariaLabel += `, ${n} so far`; } };
+(async () => {
+  try {
+    const [n, when] = JSON.parse(localStorage.stars ?? '[0,0]');
+    if (Date.now() - when < 36e5) return starred(n);
+    const answer = await fetch(repo.href.replace('github.com', 'api.github.com/repos'));
+    const now = answer.ok ? (await answer.json()).stargazers_count : n;
+    localStorage.stars = JSON.stringify([now, Date.now()]);
+    starred(now);
+  } catch { /* The link works without a number. */ }
+})();
+
 // Search, in the page and in the dialog
 const finder = $('.finder');
 $$('form.search').forEach((form, n) => {

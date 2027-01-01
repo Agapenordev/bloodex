@@ -20,7 +20,7 @@
 
 `./build.sh` checks, lints and tests the code, builds `target/release/bloodex`, then puts the fonts, icons, screenshots and catalog inside it with `objcopy`. The first build downloads the locked Blood packages and any icon that isn't in the repository. Each icon is checked against the SHA-256 in `assets/icons/sources.txt`.
 
-On Ubuntu 24.04 the runtime packages include `libgtk-3-0t64` and `librsvg2-common`.
+On Ubuntu 24.04 the program links to `libwayland-client0`, `libxkbcommon0`, `libxcb-randr0`, `libfreetype6`, `libharfbuzz0b` and `libfontconfig1`, which a desktop install already has.
 
 ## Releasing
 
@@ -31,7 +31,7 @@ git tag v0.1.2
 git push origin main v0.1.2
 ```
 
-[`release.yml`](../.github/workflows/release.yml) checks, tests and builds the app on Ubuntu 24.04, then adds `bloodex` and `bloodex.sha256` to a release for that tag. It stops if the tag and `package.blood` disagree. Pull requests that touch the app run the same build without releasing. You can also start one from the Actions tab and take the file from the run's page.
+[`release.yml`](../.github/workflows/release.yml) checks, tests and builds the app on Ubuntu 24.04 and Windows, then adds `bloodex`, `bloodex.exe`, their checksums and `bloodex-setup.exe` to a release for that tag. It stops if the tag and `package.blood` disagree. Pull requests that touch the app run the same build without releasing. You can also start one from the Actions tab and take the file from the run's page.
 
 The workflow lists every library the build needs, including `wgpu-native`, so it doubles as a recipe for a fresh machine.
 

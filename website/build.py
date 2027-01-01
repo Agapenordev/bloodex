@@ -120,7 +120,8 @@ programs = [a for a in apps if a not in libraries]
 ICONS = {"search": '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>', "arrow": '<path d="M5 12h14m-5.5-5.5L19 12l-5.500 5.500"/>',
          "down": '<path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14"/>', "chevron": '<path d="m7 10 5 5 5-5"/>', "menu": '<path d="M4 8h16M4 16h16"/>',
          "close": '<path d="m6 6 12 12M18 6 6 18"/>', "check": '<path d="m5 12.500 4.500 4.500L19 7.500"/>', "out": '<path d="M8 16 16.500 7.500M9 7h8v8"/>',
-         "star": '<path fill="currentColor" stroke="none" d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1.100 5.900-5.300-2.900-5.300 2.900 1.100-5.900L3.500 9.700l5.900-.8z"/>'}
+         "star": '<path fill="currentColor" stroke="none" d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1.100 5.900-5.300-2.900-5.300 2.900 1.100-5.900L3.500 9.700l5.900-.8z"/>',
+         "github": '<path fill="currentColor" stroke="none" transform="translate(2 2) scale(1.25)" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>'}
 
 
 def svg(name):
@@ -210,7 +211,8 @@ def page(path, title, description, body, section="", scripts="", kind=""):
 <link rel="stylesheet" href="{up}style.css"><script defer src="{up}index.js"></script>{scripts}<script defer blocking="render" src="{up}app.js"></script></head>
 <body class="{kind}" data-up="{up}"><a class="skip" href="#main">Skip to content</a>
 <header class="nav"><div class="wrap"><a class="logo" href="{up}index.html"><img src="{up}icon.svg" width="22" height="25" alt="">Bloodex</a>
-<nav id="links" aria-label="Main">{links}</nav><div class="tools"><button class="round find" type="button" aria-label="Search">{svg("search")}</button>
+<nav id="links" aria-label="Main">{links}<a class="only-menu" href="{REGISTRY}">GitHub</a></nav><div class="tools"><button class="round find" type="button" aria-label="Search">{svg("search")}</button>
+<a class="repo" href="{REGISTRY}" aria-label="Star Bloodex on GitHub">{svg("github")}<span>{svg("star")}</span></a>
 <a class="button small" href="{up}get.html">Get Bloodex</a><button class="round more" type="button" aria-label="Menu" aria-expanded="false" aria-controls="links">{svg("menu")}</button></div></div></header>
 <main id="main">{body}</main>
 <footer><div class="wrap"><div class="end"><a class="logo" href="{up}index.html"><img src="{up}icon.svg" width="22" height="25" alt="">Bloodex</a><p>The index of apps written in Blood. Independent and community-built.</p></div>
@@ -387,7 +389,7 @@ page("get.html", "Get Bloodex", "Download the Bloodex desktop app and command-li
 {setup}
 <section class="wrap split even"><div><h2>In the terminal</h2><p class="lead">Everything the window does for installing works from a shell too.</p></div><dl class="cmds">{"".join(f"<div><dt><code>{c}</code></dt><dd>{d}</dd></div>" for c, d in (("bloodex search notes", "Search the catalog"), ("bloodex suggest", "Match programs on your PATH"), ("bloodex info bgrep", "Read about a project"), ("bloodex install bgrep", "Download, verify and install"), ("bloodex list", "See what is installed"), ("bloodex remove bgrep", "Take it off again")))}</dl></section>
 <section class="wrap"><h2>How it treats your computer</h2><div class="plain"><div><h3>No root needed</h3><p>Apps go in your home folder, never in system folders. Commands you already have are left alone.</p></div><div><h3>Verified downloads</h3><p>Each release is pinned. If the SHA-256 does not match, nothing is installed.</p></div><div><h3>No setup scripts</h3><p>Bloodex never runs scripts from inside an archive.</p></div><div><h3>Works offline</h3><p>The catalog ships inside the app. Only installing and refreshing need a connection.</p></div></div>
-<p class="fine">On Linux, Bloodex needs Vulkan and GTK 3, plus curl for downloads.</p></section>''', kind="get")
+<p class="fine">On Linux, Bloodex uses your graphics driver (Vulkan) and curl, which most desktops already have.</p></section>''', kind="get")
 
 # ---- Submit
 sample = '''{

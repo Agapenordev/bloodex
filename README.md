@@ -51,7 +51,7 @@ install -m 755 ~/Downloads/bloodex ~/.local/bin/bloodex
 bloodex
 ```
 
-It needs GTK 3, a Vulkan driver, and curl for downloads. This is an early release, so expect rough edges.
+On Linux it uses your graphics driver (Vulkan) and `curl`, which most desktops already have. This is an early release, so expect rough edges.
 
 ### Build it yourself
 
