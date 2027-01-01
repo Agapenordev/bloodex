@@ -1,6 +1,6 @@
 namespace bloodex
 
-priv fn sections() -> Vec<str> { ["Discover", "All projects", "On this PC", "Installed", "Saved", "Desktop apps", "Command line", "Community", "Most starred", "Settings", "New in the catalog", "Libraries", "Build tools"] }
+priv fn sections() -> Vec<str> { ["Discover", "All apps", "On this PC", "Installed", "Saved", "Desktop apps", "Command line", "Community", "Most starred", "Settings", "New in the catalog", "Libraries", "Build tools"] }
 priv fn groups() -> Vec<str> { ["All", "Desktop", "Files", "Text", "Data", "Dev", "Media", "System"] }
 
 priv fn project_name(app: App) -> str {
@@ -261,6 +261,9 @@ priv fn is_lib(a: App) -> bool { a.kind == "Library" || a.name == "blood-web" ||
 
 priv fn is_builder_tool(a: App) -> bool { a.kind == "Toolkit" && !is_lib(a) }
 
+// Categories hold finished programs. What you build with has its own two sections.
+priv fn in_category(a: App, n: u64) -> bool { !is_lib(a) && !is_builder_tool(a) && (n == 0 || a.group == groups()[n]) }
+
 priv fn lib_cat(a: App) -> str {
     match a.name {
         "rune-kit-blood-port" | "serumui" | "ichor" | "batatui" | "blood-native" | "oxy" => "UI & interface"
@@ -303,7 +306,6 @@ pub fn picks(s: Store) -> Vec<u64> {
     let terms = std.text.ascii_lower_str(query).split(" ")
     let found: Vec<u64> = []
     let section = sections()[s.section].clone()
-    let group = groups()[s.group].clone()
     let global_search = s.section == 0 || (s.section == 1 && s.group == 0)
     for i in 0..s.apps.len() {
         let app = s.apps[i]
@@ -319,7 +321,7 @@ pub fn picks(s: Store) -> Vec<u64> {
             "Build tools" => is_builder_tool(app) && tool_match(app, s.lib_group)
             "New in the catalog" => true
             "Discover" => true
-            _ => s.group == 0 || app.group == group
+            _ => in_category(app, s.group)
         }
         let show = if !searching || !global_search { in_section } else { match s.filter {
             1 => app.kind == "Desktop"
@@ -574,6 +576,35 @@ priv fn icon_art(exe: [u8], name: str, size: u64) -> Picture needs { std.sys.Fs 
     if art.w > 0 { art } else { draw_svg(bytes.view_of().to_str() ?? "", size, size) }
 }
 
+// Everything drawn before the first frame. None of it needs the window, so it is made while the window opens.
+priv enum Piece { Icon { name: str }, Line { key: str, color: str }, Cover { name: str }, Sheet { key: str, art: str, w: u64, h: u64 } }
+
+priv fn pieces(apps: [App]) -> Vec<Piece> {
+    let list: Vec<Piece> = []
+    for app in apps { list.push(.Icon { name: app.name.clone() }) }
+    for (key, color) in glyph_list() { list.push(.Line { key: key.clone(), color: color.clone() }) }
+    for name in highlights() { list.push(.Cover { name: name.clone() }) }
+    list.push(.Sheet { key: "records", art: records(), w: 544, h: 336 })
+    list.push(.Sheet { key: "mark", art: mark(), w: 68, h: 76 })
+    for key in ["star", "submit"] { list.push(.Sheet { key: "logo/$key", art: logo(key), w: 57, h: 57 }) }
+    for key in ["Saved", "Installed", "On this PC", "bgrep"] { list.push(.Sheet { key: "tab/$key", art: tab(key), w: 544, h: 336 }) }
+    list
+}
+
+// A picture, and the color it lights its project with.
+priv fn paint(exe: [u8], piece: Piece) -> (Picture, u32) needs { std.sys.Fs } {
+    match piece {
+        .Icon { name } => {
+            let art = icon_art(exe, name, 96)
+            let tint = tint_of(art.pixels)
+            (move art, tint)
+        }
+        .Line { key, color } => (draw_svg(glyph(key, ink(color), 40), 40, 40), 0)
+        .Cover { name } => (decode(screenshot(exe, name)), 0)
+        .Sheet { key: _, art, w, h } => (draw_svg(art, w, h), 0)
+    }
+}
+
 // The color a project is lit with: the average of its icon, weighted towards saturated pixels.
 pub fn tint_of(pixels: [u8]) -> u32 {
     let sum: [f64; 3] = [0.0, 0.0, 0.0]
@@ -663,8 +694,21 @@ priv fn screenshot(exe: [u8], name: str) -> Vec<u8> needs { std.sys.Fs } {
     shot
 }
 
-pub fn desktop(apps: Vec<App>, home: str) -> u8 needs { Native, ui.WindowHost, std.os.Libc, std.sys.Clock, std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio, std.tasks.Tasks } {
-    let sh = ui.Window.open(1280.0, 820.0, "Bloodex", .Dark, .Standard {})
+// Whether the desktop asks for less motion.
+priv fn system_still() -> bool needs { std.sys.Process } {
+    let setting = std.sys.command("gsettings")
+    setting.args = ["get", "org.gnome.desktop.interface", "enable-animations"]
+    if (try std.sys.run_bytes(setting, 64)) is .Ok(answer) { answer.stdout.view_of().starts_with(std.bytes.of_str("false")) } else { false }
+}
+
+pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, ui.WindowHost, std.os.Libc, std.sys.Clock, std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio, std.tasks.Tasks } {
+    let list = pieces(apps)
+    let (sh, pictures, still) = scope {
+        let studio = fork { std.tasks.par_map_dynamic(list, 4, |piece: Piece| -> (Picture, u32) { paint(exe, piece) }) }
+        let motionless = fork { system_still() }
+        let sh = ui.Window.open(1280.0, 820.0, "Bloodex", .Dark, .Standard {})
+        (move sh, std.tasks.Task.join_ok(move studio), std.tasks.Task.join_ok(move motionless))
+    }
     if !sh.is_open() {
         std.sys.Stdio.eprintln("Could not open a window. It needs a display and a Vulkan driver. Use --help for CLI commands.")
         return 1
@@ -672,17 +716,13 @@ pub fn desktop(apps: Vec<App>, home: str) -> u8 needs { Native, ui.WindowHost, s
     defer sh.close()
     let _ = sh.set_min_size(920.0, 600.0)
     let program = std.sys.Fs.read_link("/proc/self/exe") ?? ""
-    let exe = std.sys.Fs.read("/proc/self/exe") ?? []
     load_font(mut sh, exe, REGULAR, "regular", "Inter-Regular.ttf")
     load_font(mut sh, exe, MEDIUM, "medium", "Inter-Medium.ttf")
     load_font(mut sh, exe, SEMIBOLD, "semibold", "Inter-SemiBold.ttf")
     load_font(mut sh, exe, DISPLAY, "display", "Inter-Display.ttf")
     load_font(mut sh, exe, MONO, "mono", "OpenMono.ttf")
     let s = Store { apps: apps.clone(), home: home.clone(), version: own_version(exe), saved: load_bookmarks(home, apps), detected: scan(apps) }
-    let setting = std.sys.command("gsettings")
-    setting.args = ["get", "org.gnome.desktop.interface", "enable-animations"]
-    if (try std.sys.run_bytes(setting, 64)) is .Ok(answer) { s.still = answer.stdout.view_of().starts_with(std.bytes.of_str("false")) }
-    s.system_still = s.still
+    s.system_still = still
     s.prefs = preferences(home)
     s.still = s.system_still || !s.prefs.motion
     s.compact = s.prefs.lists
@@ -691,22 +731,17 @@ pub fn desktop(apps: Vec<App>, home: str) -> u8 needs { Native, ui.WindowHost, s
     for app in apps {
         s.thumbs.push(ui.ImageId.none())
         s.installed.push(managed(app, home))
-        let art = icon_art(exe, app.name, 96)
-        s.tints.push(tint_of(art.pixels))
-        s.icons.push(upload(mut sh, .none(), art))
     }
-    for (key, color) in glyph_list() {
-        s.glyphs.push(Glyph { key: "$key/$color", image: upload(mut sh, .none(), draw_svg(glyph(key, ink(color), 40), 40, 40)) })
+    for i in 0..list.len() {
+        let (picture, tint) = pictures[i]
+        let image = upload(mut sh, .none(), picture)
+        match list[i] {
+            .Icon { name: _ } => { s.tints.push(tint); s.icons.push(image) }
+            .Line { key, color } => { s.glyphs.push(Glyph { key: "$key/$color", image }) }
+            .Cover { name: _ } => { s.covers.push((image, if picture.w == 0 { 0.6 } else { picture.h.to_f32() / picture.w.to_f32() })) }
+            .Sheet { key, art: _, w: _, h: _ } => { if key == "records" { s.records = image } else { s.glyphs.push(Glyph { key: key.clone(), image }) } }
+        }
     }
-    for name in highlights() {
-        let cover = decode(screenshot(exe, name))
-        let ratio = if cover.w == 0 { 0.6 } else { cover.h.to_f32() / cover.w.to_f32() }
-        s.covers.push((upload(mut sh, .none(), cover), ratio))
-    }
-    s.records = upload(mut sh, .none(), draw_svg(records(), 544, 336))
-    s.glyphs.push(Glyph { key: "mark", image: upload(mut sh, .none(), draw_svg(mark(), 68, 76)) })
-    for key in ["star", "submit"] { s.glyphs.push(Glyph { key: "logo/$key", image: upload(mut sh, .none(), draw_svg(logo(key), 78, 78)) }) }
-    for key in ["Saved", "Installed", "On this PC", "bgrep"] { s.glyphs.push(Glyph { key: "tab/$key", image: upload(mut sh, .none(), draw_svg(tab(key), 544, 336)) }) }
     let scene = ui.Scene.new<Msg>(1280.0, 820.0)
     if s.still { scene.prefer(.Reduced) }
     let reduced = s.still
@@ -826,8 +861,8 @@ pub fn desktop(apps: Vec<App>, home: str) -> u8 needs { Native, ui.WindowHost, s
                     apply_stats(mut s, rows)
                     apply_info(mut s, [])
                     if s.apps.len() != before || s.section == 8 { s.layout += 1 }
-                    if s.apps.len() == before + 1 { say(mut s, "${project_name(s.apps[before])} added to All projects") }
-                    else if s.apps.len() > before { say(mut s, "${s.apps.len() - before} new projects in All projects") }
+                    if s.apps.len() == before + 1 { say(mut s, "${project_name(s.apps[before])} added to the catalog") }
+                    else if s.apps.len() > before { say(mut s, "${s.apps.len() - before} new projects in the catalog") }
                     else if manual { say(mut s, "Catalog refreshed") }
                 } else {
                     s.status = trouble.clone()

@@ -89,18 +89,22 @@ const grid = $('#cards');
 if (grid) {
   const form = $('.filters'), q = $('#q'), sort = $('#sort'), cards = $$('.card', grid), none = $('.none'), ask = new URLSearchParams(location.search);
   q.value = ask.get('q') || '';
-  const group = $$('[name=group]', form).find(r => r.value === ask.get('group')); if (group) group.checked = true;
+  const first = ask.get('group') || { Library: 'Libraries', Toolkit: 'Build' }[ask.get('kind')]; // older links used the type
+  const group = $$('[name=group]', form).find(r => r.value === first); if (group) group.checked = true;
+  const maker = name => name === 'Libraries' || name === 'Build';
   for (const box of [form.kind, form.system]) if ([...box.options].some(o => o.value === ask.get(box.name))) box.value = ask.get(box.name);
   form.direct.checked = ask.get('direct') === '1';
   if ([...sort.options].some(o => o.value === ask.get('sort'))) sort.value = ask.get('sort');
   const apply = () => {
-    const now = { q: q.value.trim(), group: form.group.value, kind: form.kind.value, system: form.system.value, direct: form.direct.checked ? '1' : '', sort: sort.value === 'stars' ? '' : sort.value };
+    form.kind.disabled = maker(form.group.value);
+    const now = { q: q.value.trim(), group: form.group.value, kind: form.kind.disabled ? '' : form.kind.value, system: form.system.value, direct: form.direct.checked ? '1' : '', sort: sort.value === 'stars' ? '' : sort.value };
     const order = new Map(match(now.q).map((a, i) => [a.name, i])); let shown = 0;
-    for (const c of cards) { const d = c.dataset; c.hidden = !((!now.q || order.has(d.name)) && (!now.group || d.group === now.group) && (!now.kind || d.kind === now.kind) && (!now.system || d.systems.split(' ').includes(now.system)) && (!now.direct || d.direct === '1')); shown += !c.hidden; }
+    for (const c of cards) { const d = c.dataset; c.hidden = !((!now.q || order.has(d.name)) && (now.group ? d.group === now.group : now.q || !maker(d.group)) && (!now.kind || d.kind === now.kind) && (!now.system || d.systems.split(' ').includes(now.system)) && (!now.direct || d.direct === '1')); shown += !c.hidden; }
     sort.options[0].text = now.q ? 'Best match' : 'Most stars';
     const title = c => $('h3', c).textContent.toLowerCase();
     grid.append(...cards.toSorted((a, b) => now.sort === 'name' ? title(a).localeCompare(title(b)) : now.sort === 'date' ? b.dataset.date.localeCompare(a.dataset.date)
       : now.q ? (order.get(a.dataset.name) ?? 999) - (order.get(b.dataset.name) ?? 999) : b.dataset.stars - a.dataset.stars));
+    $('.head h1').textContent = now.group ? $('[name=group]:checked', form).nextSibling.data : 'All apps';
     $('.count').textContent = `${shown} ${shown === 1 ? 'project' : 'projects'}`; none.hidden = shown > 0;
     const text = new URLSearchParams(Object.entries(now).filter(([, v]) => v)).toString();
     try { history.replaceState(null, '', text ? `?${text}` : location.pathname); } catch {}

@@ -85,6 +85,7 @@ h2 + .lead { margin-top: 12px; }
 .drop:hover .menu, .drop:focus-within .menu { visibility: visible; opacity: 1; transform: none; }
 .drop.shut .menu { visibility: hidden; opacity: 0; }
 .menu h2 { font: 400 14px/1 var(--body); letter-spacing: 0; color: var(--mute); padding: 8px 12px 10px; }
+.menu a + h2 { margin-top: 12px; }
 .menu a { display: flex; justify-content: space-between; padding: 7px 12px; border-radius: 8px; font-size: 15px; }
 .menu a:hover { background: #2a2121; }
 .menu span { color: var(--mute); font-variant-numeric: tabular-nums; }
@@ -200,6 +201,7 @@ h2 + .lead { margin-top: 12px; }
 .catalog { display: grid; grid-template-columns: 216px minmax(0, 1fr); gap: 48px; padding-top: 40px !important; }
 .filters { position: sticky; top: 88px; align-self: start; display: grid; max-height: calc(100svh - 96px); overflow-y: auto; scrollbar-width: none; }
 .filters fieldset { display: grid; gap: 2px; }
+.filters fieldset + fieldset { margin-top: 20px; }
 .filters legend { color: var(--mute); font-size: 14px; padding: 0 12px 8px; }
 .filters label { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 34px; padding: 0 12px; border-radius: 8px; color: var(--soft); font-size: 15px; cursor: pointer; transition: background-color .15s, color .15s; }
 .filters label span { color: var(--mute); font-size: 14px; font-variant-numeric: tabular-nums; }
@@ -220,6 +222,7 @@ h2 + .lead { margin-top: 12px; }
 .bar .search { flex: 1 1 260px; }
 .sort { position: relative; display: flex; align-items: center; gap: 8px; padding-left: 16px; border-radius: 12px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--strong); color: var(--mute); font-size: 15px; white-space: nowrap; }
 .sort select { height: 48px; padding: 0 44px 0 0; border: 0; background: none; color: var(--text); border-radius: 12px; appearance: none; cursor: pointer; }
+.sort:has(:disabled) { opacity: .5; }
 .sort svg { position: absolute; right: 14px; pointer-events: none; }
 .sort option { background: #1a1515; }
 .none { padding: 80px 0; text-align: center; }
@@ -337,6 +340,7 @@ footer div > a:not(.logo):hover { color: var(--text); }
   .filters { overflow: hidden; }
   .filters fieldset { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
   .filters legend { display: none; }
+  .filters fieldset + fieldset { margin: 0; }
   .filters label { flex: none; gap: 8px; min-height: 40px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
   .filters label:has(:checked) { background: #3a1318; }
   .check { width: fit-content; margin: 0; }

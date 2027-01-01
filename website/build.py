@@ -49,6 +49,8 @@ VERSION = re.search(r'version: "([^"]+)"', (root / "package.blood").read_text())
 DOWNLOAD = f"{REGISTRY}/releases/download/v{VERSION}/"
 GUIDE = REGISTRY + "/blob/main/registry/CONTRIBUTING.md"
 GROUPS = {"Desktop": "Desktop", "Dev": "Development", "Media": "Media", "Data": "Data", "System": "System", "Files": "Files", "Text": "Text"}
+# What you build with has its own sections, so categories and types only count finished programs. ui.blood splits them the same way.
+MAKERS = {"Libraries": "Libraries", "Build": "Build tools"}
 KINDS = {"Desktop": "Desktop app", "CLI": "Command line", "Library": "Library", "Toolkit": "Toolkit", "Web app": "Web app", "Source": "Build from source"}
 # How programs spell their own names, and which names mean the same program.
 SPELL = {"discord": "Discord", "chromium": "Chromium", "google-chrome": "Chromium", "typora": "Typora", "ghostwriter": "ghostwriter", "firefox": "Firefox",
@@ -109,6 +111,9 @@ for name, found in replaces.items():
 systems = Counter(s for a in apps for s in a["systems"])
 direct = sum(a["direct"] for a in apps)
 libraries = [a for a in apps if a["kind"] in ("Library", "Toolkit")]
+for a in libraries:
+    a["shelf"] = "Libraries" if a["kind"] == "Library" or a["name"] in ("blood-web", "blood-native", "oxy") else "Build"
+programs = [a for a in apps if a not in libraries]
 
 ICONS = {"search": '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>', "arrow": '<path d="M5 12h14m-5.5-5.5L19 12l-5.500 5.500"/>',
          "down": '<path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14"/>', "chevron": '<path d="m7 10 5 5 5-5"/>', "menu": '<path d="M4 8h16M4 16h16"/>',
@@ -168,7 +173,9 @@ def go(text, href):
 
 
 NAV = (("apps.html", "Apps"), ("alternatives.html", "Alternatives"), ("developers.html", "For developers"), ("submit.html", "Submit"), ("about.html", "About"))
-groups = Counter(a["group"] for a in apps)
+groups = Counter(a["group"] for a in programs)
+makers = Counter(a["shelf"] for a in libraries)
+TYPES = {k: v for k, v in KINDS.items() if k not in ("Library", "Toolkit")}
 kinds = Counter(a["kind"] for a in apps)
 
 
@@ -188,8 +195,9 @@ def page(path, title, description, body, section="", scripts="", kind=""):
         here = ' aria-current="page"' if href == section else ""
         if href == "apps.html":
             menu = "".join(f'<a href="{up}apps.html?group={k}">{v}<span>{groups[k]}</span></a>' for k, v in GROUPS.items())
-            types = "".join(f'<a href="{up}apps.html?kind={k}">{t}<span>{kinds[k]}</span></a>' for k, t in KINDS.items())
-            links += f'''<div class="drop"><a href="{up}{href}"{here}>{text}{svg("chevron")}</a><div class="menu"><div><h2>Category</h2>{menu}</div><div><h2>Type</h2>{types}</div></div></div>'''
+            types = "".join(f'<a href="{up}apps.html?kind={k}">{t}<span>{kinds[k]}</span></a>' for k, t in TYPES.items())
+            shelf = "".join(f'<a href="{up}apps.html?group={k}">{t}<span>{makers[k]}</span></a>' for k, t in MAKERS.items())
+            links += f'''<div class="drop"><a href="{up}{href}"{here}>{text}{svg("chevron")}</a><div class="menu"><div><h2>Category</h2>{menu}</div><div><h2>Type</h2>{types}<h2>Blood it</h2>{shelf}</div></div></div>'''
         else:
             links += f'<a href="{up}{href}"{here}>{text}</a>'
     html = f'''<!doctype html>
@@ -221,7 +229,7 @@ screens = "".join(f'''<div role="tabpanel" id="s{i}" aria-labelledby="t{i}"{"" i
 <output>{esc(chr(10).join(a["output"].splitlines()[:11]))}</output></pre><p>{esc(a["summary"])}<a class="go" href="apps/{a["name"]}.html">Details{svg("arrow")}</a></p></div>''' for i, a in enumerate(commands))
 aisles = ""
 for key, label in GROUPS.items():
-    some = sorted((a for a in apps if a["group"] == key and a["own"]), key=rank)[:4]
+    some = sorted((a for a in programs if a["group"] == key and a["own"]), key=rank)[:4]
     aisles += f'<a href="apps.html?group={key}"><h3>{label}</h3><p>{esc(", ".join(a["title"] for a in some))}</p><div class="stack">{"".join(icon(a) for a in some)}</div><span>{groups[key]}</span></a>'
 blocks = [by[n] for n in ("oxy", "serumui", "batatui", "blood-web", "duniya", "heme")]
 page("index.html", "Bloodex: the index of apps written in Blood", f"Find, compare and install {len(apps)} desktop apps, command-line tools and libraries written in Blood.", f'''
@@ -249,12 +257,11 @@ atlas = base64.b64encode((site / "cells.jpg").read_bytes()).decode()  # inlined 
 cards = ""
 for a in sorted(apps, key=rank):
     date = a["gh"].get("created", "") if a["repo"] else ""
-    cards += card(a, data=f' data-name="{a["name"]}" data-kind="{a["kind"]}" data-group="{a["group"]}" data-direct="{int(a["direct"])}" data-systems="{" ".join(a["systems"])}" data-stars="{a["stars"] or 0}" data-date="{date}"')
+    cards += card(a, data=f' data-name="{a["name"]}" data-kind="{a["kind"]}" data-group="{a.get("shelf", a["group"])}" data-direct="{int(a["direct"])}" data-systems="{" ".join(a["systems"])}" data-stars="{a["stars"] or 0}" data-date="{date}"')
 
 
 def choice(name, options, counts):
-    rows = f'<label><input type="radio" name="{name}" value="" checked>All<span>{len(apps)}</span></label>'
-    return rows + "".join(f'<label><input type="radio" name="{name}" value="{k}">{v}<span>{counts[k]}</span></label>' for k, v in options.items())
+    return "".join(f'<label><input type="radio" name="{name}" value="{k}">{v}<span>{counts[k]}</span></label>' for k, v in options.items())
 
 
 def pick(name, label, options):
@@ -263,10 +270,11 @@ def pick(name, label, options):
 
 
 page("apps.html", "All apps · Bloodex", f"Search and filter {len(apps)} projects written in Blood.", f'''<section class="wrap catalog"><form class="filters" id="filters" aria-label="Filters">
-<fieldset><legend>Category</legend>{choice("group", GROUPS, groups)}</fieldset>
-<label class="check"><input type="checkbox" name="direct" value="1">One-click install<span>{direct}</span></label></form>
-<div><div class="head"><h1>All apps</h1><p class="count" role="status">{len(apps)} projects</p></div><div class="bar"><label class="search">{svg("search")}<input type="search" id="q" placeholder="Name, task or a program you use" aria-label="Filter apps" autocomplete="off" spellcheck="false"></label>
-{pick("kind", "Type", KINDS)}{pick("system", "System", {s: s for s in builds})}<label class="sort"><span>Sort</span>{svg("chevron")}<select id="sort"><option value="stars">Most stars</option><option value="name">Name</option><option value="date">Newest</option></select></label></div>
+<fieldset><legend>Categories</legend><label><input type="radio" name="group" value="" checked>All<span>{len(programs)}</span></label>{choice("group", GROUPS, groups)}</fieldset>
+<fieldset><legend>Blood it</legend>{choice("group", MAKERS, makers)}</fieldset>
+<label class="check"><input type="checkbox" name="direct" value="1">One-click install<span>{sum(a["direct"] for a in programs)}</span></label></form>
+<div><div class="head"><h1>All apps</h1><p class="count" role="status">{len(programs)} projects</p></div><div class="bar"><label class="search">{svg("search")}<input type="search" id="q" placeholder="Name, task or a program you use" aria-label="Filter apps" autocomplete="off" spellcheck="false"></label>
+{pick("kind", "Type", TYPES)}{pick("system", "System", {s: s for s in builds})}<label class="sort"><span>Sort</span>{svg("chevron")}<select id="sort"><option value="stars">Most stars</option><option value="name">Name</option><option value="date">Newest</option></select></label></div>
 <div class="grid" id="cards">{cards}</div><div class="none" hidden><h2>Nothing matches that</h2><p>Try fewer words, or clear the filters.</p><button class="button quiet" type="button">Clear filters</button></div></div></section>''', "apps.html")
 
 
@@ -294,7 +302,7 @@ for a in apps:
         act = f'''<div class="install"><h2>Install with Bloodex</h2>{code("bloodex install " + a["name"])}<p>New here? <a href="../get.html">Get Bloodex first</a></p>{elsewhere}</div>'''
     else:
         act = f'''<div class="install"><h2>{"Open in your browser" if a["kind"] == "Web app" else "Set up from the project"}</h2><p>{"This one runs on the web, so there is nothing to install." if a["kind"] == "Web app" else "The maintainer publishes the steps. Bloodex does not package this one."}</p><a class="button" href="{esc(guide)}">{"Open " + title if a["kind"] == "Web app" else "Read the guide"}{svg("out")}</a></div>'''
-    facts = [("Developer", a["maker"]), ("Category", GROUPS[a["group"]]), ("Type", KINDS[a["kind"]]), ("Version", a["version"]),
+    facts = [("Developer", a["maker"]), ("Category", MAKERS.get(a.get("shelf"), GROUPS[a["group"]])), ("Type", KINDS[a["kind"]]), ("Version", a["version"]),
              ("Downloads for", ", ".join(a["systems"])), ("Released", "" if a["shared"] else day(gh.get("published", ""))), ("License", gh.get("license") or ""),
              ("Blood repo stars" if a["shared"] else "Stars", f'{gh["stars"]:,}' if gh.get("stars") else ""), ("Forks", "" if a["shared"] or not gh.get("forks") else f'{gh["forks"]:,}'),
              ("Open issues", "" if a["shared"] else str(gh.get("issues", ""))), ("Started", "" if a["shared"] else day(gh.get("created", ""))), ("Last update", "" if a["shared"] else day(gh.get("pushed", "")))]
@@ -317,7 +325,7 @@ for a in apps:
                 else f"{title} covers similar ground, but it is a separate project. Files, settings and shortcuts may not carry over.")
         target = f"../alternatives/{slug(a['swap'])}.html" if a["swap"] in replaces else "../alternatives.html#tasks"
         main += f'<section><h2>If you use {esc(a["swap"])}</h2><p>{text}</p>{go("See alternatives to " + esc(a["swap"]), target)}</section>'
-    page(f"apps/{a['name']}.html", f"{a['title']} · Bloodex", a["summary"], f'''<article class="wrap app"><nav class="crumbs" aria-label="Breadcrumb"><a href="../apps.html">Apps</a><a href="../apps.html?group={a["group"]}">{GROUPS[a["group"]]}</a><span>{title}</span></nav>
+    page(f"apps/{a['name']}.html", f"{a['title']} · Bloodex", a["summary"], f'''<article class="wrap app"><nav class="crumbs" aria-label="Breadcrumb"><a href="../apps.html">Apps</a><a href="../apps.html?group={a.get("shelf", a["group"])}">{MAKERS.get(a.get("shelf"), GROUPS[a["group"]])}</a><span>{title}</span></nav>
 <header>{icon(a, "../")}<div><h1>{title}</h1><p class="lead">{esc(a["summary"])}</p><p class="line"><span>{versus(a)}</span>{stars(a)}</p></div>{act}</header>
 <div class="body"><div class="main">{main}</div><aside><h2>Details</h2><dl>{facts}</dl><div class="places">{places}</div></aside></div>
 <section class="like"><h2>More like this</h2><div class="grid">{"".join(card(b, "../") for b in related(a))}</div></section></article>''', "apps.html")

@@ -94,7 +94,27 @@ test "search filters and view mode stay separate from the catalog" {
     update(mut s, .Mode(false), mut cmds)
     assert !compact(s)
     update(mut s, .Nav(1), mut cmds)
-    assert s.filter == 0 && !compact(s) && picks(s).len() == s.apps.len()
+    assert s.filter == 0 && !compact(s)
+}
+
+test "categories leave out what you build with, and a search still finds it" {
+    let s = Store { apps: catalog(), section: 1 }
+    let all = picks(s).len()
+    let sum: u64 = 0
+    for n in 1..groups().len() {
+        s.group = n
+        for i in picks(s) { assert !is_lib(s.apps[i]) && !is_builder_tool(s.apps[i]) }
+        sum += picks(s).len()
+    }
+    assert sum == all
+    s.section = 11
+    let libs = picks(s).len()
+    s.section = 12
+    assert all + libs + picks(s).len() == s.apps.len()
+    s.section = 1
+    s.group = 0
+    s.query.set("baku")
+    assert picks(s).len() == 1
 }
 
 test "desktop pages pause typing and Escape closes a preview before going back" {

@@ -40,7 +40,7 @@ priv fn glyph_list() -> Vec<(str, str)> {
         list.push((name.clone(), "accent"))
     }
     for name in ["expand", "CLI", "Desktop", "Web app", "Toolkit", "Library", "Source", "copy", "replay", "external", "close", "linux", "list", "search", "next", "tag", "shield", "clock", "info", "branch", "install", "sort", "send", "Layers"] { list.push((name.clone(), "soft")) }
-    for name in ["install", "external", "back", "prev", "next", "list", "All projects", "tag", "branch", "Layers", "Web app", "Installed"] { list.push((name.clone(), "white")) }
+    for name in ["install", "external", "back", "prev", "next", "list", "All apps", "tag", "branch", "Layers", "Web app", "Installed"] { list.push((name.clone(), "white")) }
     for name in ["check", "bookmarked", "info", "sort", "Layers", "search", "install", "replay"] { list.push((name.clone(), "accent")) }
     list
 }
@@ -206,23 +206,20 @@ priv fn sidebar(mut v: ui.View<Msg>, s: Store) {
             side_item(mut v, s, names[0], names[0], active == 0, 0, .Nav(0))
             side_rule(mut v, "ruleDiscover")
             let head = v.style(ui.Style { radius: 9.0, bg: .Some(if active == 1 && s.group != 0 && !expanded { white(0.05) } else { ui.Color.clear() }), hover_bg: .Some(white(0.08)) })
-            v.row("projectsToggle", ui.Box { h: px(36.0), align: .Center, gap: 11.0, pad: ui.Insets.xy(12.0, 0.0), style: head }) { mut v =>
+            v.row("categoriesToggle", ui.Box { h: px(36.0), align: .Center, gap: 11.0, pad: ui.Insets.xy(12.0, 0.0), style: head }) { mut v =>
                 v.on_click(.Categories(!expanded))
                 symbol(mut v, s, "All/${if active == 1 && s.group != 0 { "accent" } else { "soft" }}", 17.0)
-                words(mut v, "name", "Projects", 14.0, SEMIBOLD, if active == 1 && s.group != 0 { TEXT } else { SOFT })
+                words(mut v, "name", "Categories", 14.0, SEMIBOLD, if active == 1 && s.group != 0 { TEXT } else { SOFT })
                 v.space()
                 symbol(mut v, s, if expanded { "down/soft" } else { "next/soft" }, 14.0)
             }
-            v.describe_click_label(if expanded { "Collapse projects" } else { "Expand projects" })
+            v.describe_click_label(if expanded { "Collapse categories" } else { "Expand categories" })
             if expanded {
                 let cats = groups()
                 v.col("categories", ui.Box { pad: ui.Insets { left: 12.0, right: 2.0, top: 1.0, bottom: 2.0 }, gap: 1.0 }) { mut v =>
                     for n in 0..cats.len() {
-                        let count = if n == 0 { s.apps.len() } else {
-                            let c: u64 = 0
-                            for app in s.apps { if app.group == cats[n] { c += 1 } }
-                            c
-                        }
+                        let count: u64 = 0
+                        for app in s.apps { if in_category(app, n) { count += 1 } }
                         let on = active == 1 && n == s.group
                         let st = v.style(ui.Style { radius: 7.0, hover_bg: .Some(white(0.065)), bg: .Some(if on { white(0.06) } else { ui.Color.clear() }) })
                         v.row_ix(n, ui.Box { h: px(28.0), pad: ui.Insets.xy(10.0, 0.0), align: .Center, gap: 8.0, style: st }) { mut v =>
@@ -236,9 +233,9 @@ priv fn sidebar(mut v: ui.View<Msg>, s: Store) {
                     }
                 }
             }
-            side_rule(mut v, "ruleProjects")
+            side_rule(mut v, "ruleCategories")
             v.col("bloodLabel", ui.Box { w: .Fill, pad: ui.Insets { left: 12.0, top: 4.0, bottom: 5.0 } }) { mut v =>
-                words(mut v, "title", "Blood", 12.0, MEDIUM, FAINT)
+                words(mut v, "title", "Blood it", 12.0, MEDIUM, FAINT)
             }
             side_item(mut v, s, "Libraries", "Layers", active == 11, lib_n, .Nav(11))
             side_item(mut v, s, "Build tools", "Installed", active == 12, tool_n, .Nav(12))
@@ -261,7 +258,7 @@ priv fn sidebar(mut v: ui.View<Msg>, s: Store) {
         }
         side_item(mut v, s, "Settings", "Settings", active == 9, 0, .Nav(9))
         divider(mut v, "rule")
-        v.row("links", ui.Box { w: .Fill, h: px(40.0), gap: 4.0, align: .Center }) { mut v =>
+        v.row("links", ui.Box { w: .Fill, h: px(40.0), gap: 12.0, align: .Center, justify: .Center }) { mut v =>
             logo_link(mut v, s, "starRepo", "logo/star", "Star Bloodex on GitHub", REGISTRY)
             logo_link(mut v, s, "submitLink", "logo/submit", "Submit a project", "$REGISTRY/blob/main/registry/CONTRIBUTING.md")
         }
@@ -269,8 +266,8 @@ priv fn sidebar(mut v: ui.View<Msg>, s: Store) {
 }
 
 priv fn logo_link(mut v: ui.View<Msg>, s: Store, key: str, icon: str, title: str, url: str) {
-    let st = v.style(ui.Style { radius: 9.0, bg: .Some(ui.Color.clear()), hover_bg: .Some(white(0.07)), pressed_bg: .Some(white(0.04)), transition: .Curve(motion.SWIFT.enter) })
-    v.row(key, ui.Box { w: .Fill, h: .Fill, align: .Center, justify: .Center, style: st }) { mut v => symbol(mut v, s, icon, 26.0) }
+    let st = v.style(ui.Style { radius: 18.0, bg: .Some(white(0.05)), hover_bg: .Some(white(0.1)), pressed_bg: .Some(white(0.04)), transition: .Curve(motion.SWIFT.enter) })
+    v.row(key, ui.Box { w: px(36.0), h: px(36.0), align: .Center, justify: .Center, style: st }) { mut v => symbol(mut v, s, icon, 19.0) }
     v.on_click(.Open(url.clone()))
     v.describe_label(title)
 }
@@ -349,7 +346,7 @@ priv fn topbar(mut v: ui.View<Msg>, s: Store, margin: f32, sw: f32) {
                     v.rect("knob", ui.Box { w: px(34.0), h: px(32.0), style: knob })
                 }
                 v.row("pair", ui.Box { h: .Fill, align: .Center, pad: ui.Insets.xy(4.0, 0.0) }) { mut v =>
-                    icon_button(mut v, s, "grid", "Grid view", if compact(s) { "All projects/soft" } else { "All projects/white" }, .Quiet, 34.0, .Mode(false))
+                    icon_button(mut v, s, "grid", "Grid view", if compact(s) { "All apps/soft" } else { "All apps/white" }, .Quiet, 34.0, .Mode(false))
                     icon_button(mut v, s, "list", "List view", if compact(s) { "list/white" } else { "list/soft" }, .Quiet, 34.0, .Mode(true))
                 }
             }

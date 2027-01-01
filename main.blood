@@ -112,12 +112,14 @@ pub fn main() -> u8 {
             return 0
         }
         let index = cached(home)
+        let exe: Vec<u8> = []
+        if args.is_empty() || index.revision == 0 { exe = std.sys.Fs.read("/proc/self/exe") ?? [] }
         if index.revision == 0 {
-            let bytes = resource(std.sys.Fs.read("/proc/self/exe") ?? [], "registry", "")
+            let bytes = resource(exe, "registry", "")
             if (try parse_index(bytes.view_of().to_str() ?? "")) is .Ok(snapshot) { index = snapshot }
         }
         for app in index.apps { apps.push(app.clone()) }
-        if args.is_empty() { return desktop(apps, home) }
+        if args.is_empty() { return desktop(apps, home, exe) }
         cli(args, apps, home) ?? 1
     }
 }
