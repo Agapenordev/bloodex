@@ -54,4 +54,6 @@ Needs Python 3.12+ and a finished `./build.sh`. Open `website/dist/index.html` o
 
 `python3 website/platforms.py` refreshes `website/platforms.json`, which records the systems each project publishes downloads for. Put a `bloodex.exe` or `bloodex-macos` beside `target/release/bloodex` and the download page offers it. Until then that system says "Coming soon".
 
+`website/publish.sh` builds the site and pushes it to the `gh-pages` branch, which GitHub Pages serves at [bloodex.org](https://bloodex.org). The download button points at the release for the version in `package.blood`, so publish that release first, with the same binary.
+
 The blood cells are drawn with WebGL in `website/cells.js`. They pause offscreen, hold still with reduced motion, lower their resolution and then hold still on slow graphics, and fall back to `still.jpg` without WebGL. Their icons are in `cells.jpg`, in the order listed in `build.py`.

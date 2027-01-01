@@ -7,6 +7,7 @@
 </p>
 
 <p align="center">
+  <a href="https://bloodex.org">Website</a> ·
   <a href="#get-it">Get it</a> ·
   <a href="#what-it-does">What it does</a> ·
   <a href="#in-the-terminal">In the terminal</a> ·
@@ -36,9 +37,21 @@ It lists 161 projects today. 93 of them install with one click.
 
 | System | Status |
 | --- | --- |
-| Linux x86-64 | Works, build it from source for now |
+| Linux x86-64 | [Download](https://github.com/Agapenordev/bloodex/releases/latest) |
 | Windows | Planned |
 | macOS | Planned |
+
+Save the `bloodex` file, then:
+
+```sh
+mkdir -p ~/.local/bin
+install -m 755 ~/Downloads/bloodex ~/.local/bin/bloodex
+bloodex
+```
+
+It needs GTK 3, a Vulkan driver, and curl for downloads. This is an early release, so expect rough edges.
+
+### Build it yourself
 
 You need Blood 0.0.28, Python 3.10+, Clang 16+, binutils, curl, GTK 3, Fontconfig, GdkPixbuf with SVG support and a Vulkan driver.
 
@@ -48,8 +61,6 @@ cd bloodex
 ./build.sh
 target/release/bloodex
 ```
-
-To run it by name, copy `target/release/bloodex` to `~/.local/bin`.
 
 Many of the listed projects publish their own Windows and macOS builds. Their pages link to them.
 
@@ -79,11 +90,13 @@ The [submission guide](registry/CONTRIBUTING.md) has the badge, the format and a
 
 ## Built with Blood
 
-The app is written in Blood too, using its own UI toolkit. It has no browser engine inside. The [website](website) is a static site generated from the same catalog, and the blood cells at the top of this page are a frame from its home page.
+The app is written in Blood too, using its own UI toolkit. It has no browser engine inside. [bloodex.org](https://bloodex.org) is a static site generated from the same catalog, and the blood cells at the top of this page are a frame from its home page.
 
 [`docs/development.md`](docs/development.md) covers the code layout, the build and how the catalog is published.
 
-## Credits
+## Credits and license
+
+The code is under the [MIT license](LICENSE). That doesn't cover the screenshots, icons and fonts, which keep their own licenses.
 
 Every listed app belongs to its author. Screenshots and icons come from those projects, with sources in [`assets/previews/sources.txt`](assets/previews/sources.txt) and [`assets/icons/NOTICES.txt`](assets/icons/NOTICES.txt). Some interface effects are adapted from [SerumUI](https://github.com/rishabhx29/serumui) ([license](assets/SerumUI-LICENSE.txt)). The app uses [Inter](https://github.com/rsms/inter) and OpenMono, and the website uses Funnel and Geist Mono, all under the Open Font License.
 

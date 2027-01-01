@@ -25,14 +25,12 @@ for name in ("style.css", "app.js", "cells.js", "cells.jpg", "desktop.jpg", "sti
 for name in ("fonts", "thumbs"):
     shutil.copytree(site / name, out / name)
 shutil.copy(assets / "icon.svg", out)
+shutil.copy(root / ".github/images/banner.jpg", out)
 shutil.copy(assets / "icons/NOTICES.txt", out / "icons")
 shutil.copy(assets / "previews/sources.txt", out / "previews")
 # A system gets a download button once its build exists next to the Linux one.
 builds = {"Linux": ("bloodex", "x86-64"), "Windows": ("bloodex.exe", "Windows 10 or later, x86-64"), "macOS": ("bloodex-macos", "Apple silicon")}
 builds = {system: (name, needs, (binary.parent / name).is_file()) for system, (name, needs) in builds.items()}
-for name, _, ready in builds.values():
-    if ready:
-        shutil.copy(binary.parent / name, out)
 digest = hashlib.sha256(binary.read_bytes()).hexdigest()
 
 # An empty home keeps personal data on this computer out of the build.
@@ -43,6 +41,9 @@ platforms = json.loads((site / "platforms.json").read_text())
 details = {d["name"]: d for d in json.loads((assets / "details.json").read_text())}
 
 REGISTRY = "https://github.com/Agapenordev/bloodex"
+SITE = "https://bloodex.org/"
+VERSION = re.search(r'version: "([^"]+)"', (root / "package.blood").read_text())[1]
+DOWNLOAD = f"{REGISTRY}/releases/download/v{VERSION}/"
 GUIDE = REGISTRY + "/blob/main/registry/CONTRIBUTING.md"
 GROUPS = {"Desktop": "Desktop", "Dev": "Development", "Media": "Media", "Data": "Data", "System": "System", "Files": "Files", "Text": "Text"}
 KINDS = {"Desktop": "Desktop app", "CLI": "Command line", "Library": "Library", "Toolkit": "Toolkit", "Web app": "Web app", "Source": "Build from source"}
@@ -172,7 +173,8 @@ kinds = Counter(a["kind"] for a in apps)
 
 
 def page(path, title, description, body, section="", scripts="", kind=""):
-    up = "../" * path.count("/")
+    up = "/" if path == "404.html" else "../" * path.count("/")  # the error page is served at any depth
+    address = SITE + ("" if path == "index.html" else path)
     links = ""
     for href, text in NAV:
         here = ' aria-current="page"' if href == section else ""
@@ -185,7 +187,7 @@ def page(path, title, description, body, section="", scripts="", kind=""):
     html = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title><meta name="description" content="{esc(description)}"><meta name="theme-color" content="#0b0909"><meta name="color-scheme" content="dark">
-<meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(description)}">
+<meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(description)}"><meta property="og:image" content="{SITE}banner.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="{address}">
 <link rel="icon" href="{up}icon.svg"><link rel="preload" href="{up}fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{up}style.css"><script defer src="{up}index.js"></script>{scripts}<script defer blocking="render" src="{up}app.js"></script></head>
 <body class="{kind}" data-up="{up}"><a class="skip" href="#main">Skip to content</a>
@@ -352,7 +354,7 @@ page("developers.html", "For developers · Bloodex", f"{len(libraries)} librarie
 <section class="wrap"><div class="invite"><div><h3>Wrote a library of your own?</h3><p>Add it so other people can find it.</p></div><a class="button quiet" href="submit.html">How to submit</a></div></section>''', "developers.html")
 
 # ---- Get Bloodex
-tiles = "".join(f'''<div><h3>{system}</h3><p>{needs if ready else "Coming soon"}</p>{f'<a class="button light" href="{name}" download>{svg("down")}Download</a><small>{(binary.parent / name).stat().st_size / 1e6:.0f} MB</small>' if ready else ""}</div>''' for system, (name, needs, ready) in builds.items())
+tiles = "".join(f'''<div><h3>{system}</h3><p>{needs if ready else "Coming soon"}</p>{f'<a class="button light" href="{DOWNLOAD}{name}">{svg("down")}Download</a><small>{(binary.parent / name).stat().st_size / 1e6:.0f} MB</small>' if ready else ""}</div>''' for system, (name, needs, ready) in builds.items())
 page("get.html", "Get Bloodex", "Download the Bloodex desktop app and command-line tool.", f'''<section class="band tall"><div class="wrap"><div><h1>Bloodex on your desktop</h1><p>Browse the catalog, install with one click and keep track of what you have. The window and the command line are the same file.</p><div class="systems">{tiles}</div></div><img src="desktop.jpg" width="1440" height="900" alt="Bloodex on the desktop, showing Bloodshot"></div></section>
 <section class="wrap steps"><h2>Set it up on Linux</h2><ol><li><h3>Make it runnable</h3><p>Move the file somewhere on your PATH and mark it as a program.</p>{code("mkdir -p ~/.local/bin" + chr(10) + "install -m 755 ~/Downloads/bloodex ~/.local/bin/bloodex")}</li>
 <li><h3>Check the download</h3><p>The result should match this checksum.</p>{code("echo '" + digest + "  '$HOME/.local/bin/bloodex | sha256sum -c")}</li><li><h3>Open it</h3><p>Run it with no arguments for the window, or with a command in the terminal.</p>{code("bloodex")}</li></ol></section>
@@ -400,7 +402,11 @@ page("about.html", "About Bloodex", "What Bloodex is, how projects get listed an
 <section class="wrap figures"><div><b>{len(apps)}</b><span>projects</span></div><div><b>{len({a["maker"] for a in apps})}</b><span>developers</span></div><div><b>{len(replaces)}</b><span>programs matched</span></div><div><b>{direct}</b><span>direct installs</span></div></section>
 <section class="wrap split even"><h2>Questions</h2><div class="faq">{"".join(f"<details{' open' if i == 0 else ''}><summary>{q}{svg('chevron')}</summary><p>{t}</p></details>" for i, (q, t) in enumerate(faq))}</div></section>
 <section class="wrap split even" id="credits"><h2>Credits</h2><div class="prose"><p>Screenshots and icons belong to their projects. Sources and licenses are listed in <a href="previews/sources.txt">screenshot sources</a> and <a href="icons/NOTICES.txt">icon notices</a>.</p><p>Set in <a href="fonts/Funnel-OFL.txt">Funnel</a> and <a href="fonts/GeistMono-OFL.txt">Geist Mono</a>, both under the Open Font License. The red cells on the home page are drawn live from the measured outline of a human red blood cell, published by Evans and Fung in 1972.</p><p>Repository figures come from GitHub and were saved when this site was built on {datetime.date.today().strftime("%-d %B %Y")}.</p></div></section>''', "about.html")
-page("404.html", "Page not found · Bloodex", "This page does not exist.", f'<section class="wrap opening lost"><h1>That page is not here</h1><p class="lead">It may have moved, or the project was renamed.</p>{field("", "Search the catalog", "large")}</section>')
+page("404.html", "Page not found · Bloodex", "This page does not exist.", f'<section class="wrap opening lost"><h1>That page is not here</h1><p class="lead">It may have moved, or the project was renamed.</p>{field("/", "Search the catalog", "large")}</section>')
 
 (out / "index.js").write_text("const INDEX=" + json.dumps([[a["name"], a["title"], a["swap"], " ".join(spelled(n) + " " + n for n in a["alternative"].split("•")), a["summary"], KINDS[a["kind"]], a["icon"] or ":" + initials(a), a["stars"] or 0] for a in apps], ensure_ascii=False, separators=(",", ":")) + ";")
+pages = sorted(p.relative_to(out).as_posix() for p in out.rglob("*.html") if p.name != "404.html")
+(out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{SITE}{'' if p == 'index.html' else p}</loc></url>" for p in pages) + "</urlset>")
+(out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n")
+(out / ".nojekyll").touch()
 print(f"{len(list(out.rglob('*.html')))} pages, {len(replaces)} programs, {len(tasks)} tasks, {sum(f.stat().st_size for f in out.rglob('*') if f.is_file()) / 1e6:.1f} MB")

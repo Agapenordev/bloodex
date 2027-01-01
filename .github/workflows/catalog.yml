@@ -1,0 +1,49 @@
+name: Catalog
+on:
+  pull_request:
+    branches: [main]
+    paths: ['registry/apps/**']
+  push:
+    paths: ['registry/**', '.github/workflows/catalog.yml']
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  submission:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 -m unittest discover -s registry
+      - run: python3 registry/catalog.py "${{ github.event.pull_request.base.sha }}" > "$RUNNER_TEMP/index.json"
+
+  publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    concurrency: catalog-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 -m unittest discover -s registry
+      - run: python3 registry/catalog.py --publish > index.json
+        env:
+          BEFORE: ${{ github.event.before }}
+      - name: Publish reviewed catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view registry >/dev/null 2>&1; then
+            gh release upload registry index.json --clobber
+          else
+            gh release create registry index.json --target main --title "Bloodex catalog" --notes "Reviewed projects for Bloodex." --latest=false
+          fi
