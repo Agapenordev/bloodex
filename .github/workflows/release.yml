@@ -7,7 +7,7 @@ on:
     tags: ['v*']
   pull_request:
     branches: [main]
-    paths: ['*.blood', package.lock, build.sh, 'assets/**', .github/workflows/release.yml]
+    paths: ['*.blood', package.lock, build.sh, 'assets/**', 'tools/**', .github/workflows/release.yml]
   workflow_dispatch:
 
 permissions:
@@ -67,9 +67,66 @@ jobs:
             target/release/bloodex.sha256
           if-no-files-found: error
 
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Blood
+        shell: pwsh
+        run: |
+          $version = [regex]::Match((Get-Content -Raw package.blood), 'toolchain: "(.*?)"').Groups[1].Value
+          Invoke-WebRequest https://blood-lang.org/install.ps1 -OutFile "$env:RUNNER_TEMP\install-blood.ps1"
+          & "$env:RUNNER_TEMP\install-blood.ps1" -Version $version
+          "$env:LOCALAPPDATA\Programs\Blood\bin", "$env:ProgramFiles\LLVM\bin" >> $env:GITHUB_PATH
+
+      - name: Check, test and build
+        run: ./build.sh
+
+      - name: Try the commands
+        run: |
+          cd target/release
+          ! llvm-objdump -p bloodex.exe | grep -i 'DLL Name: \(vcruntime\|msvcp\)'
+          ./bloodex.exe --version | cat
+          ./bloodex.exe search grep | cat
+          ./bloodex.exe install bgrep | cat
+          cmd //c "$LOCALAPPDATA\\Bloodex\\bin\\bgrep.cmd" --version
+          powershell -Command "[Environment]::GetEnvironmentVariable('Path','User')" | tr ';' '\n' | grep -c 'Bloodex.bin'
+          ./bloodex.exe remove bgrep | cat
+          sha256sum bloodex.exe | tee bloodex.exe.sha256
+
+      - name: Build and try the installer
+        run: |
+          iscc=$(ls "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" 2>/dev/null) || { choco install innosetup -y --no-progress | tail -2; iscc="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"; }
+          MSYS2_ARG_CONV_EXCL='*' "$iscc" /Q "/DVersion=$(sed -n 's/^ *version: "\(.*\)".*/\1/p' package.blood)" 'tools\setup.iss'
+          MSYS2_ARG_CONV_EXCL='*' ./target/release/bloodex-setup.exe /VERYSILENT /SUPPRESSMSGBOXES
+          "$LOCALAPPDATA/Programs/Bloodex/bloodex.exe" --version | cat
+          ls "$APPDATA/Microsoft/Windows/Start Menu/Programs/Bloodex.lnk"
+
+      - name: Look at the window
+        if: '!cancelled()'
+        shell: pwsh
+        run: ./tools/shoot.ps1 (Resolve-Path target/release/bloodex.exe) shots
+
+      - uses: actions/upload-artifact@v7
+        if: '!cancelled()'
+        with:
+          name: bloodex-windows-x86_64
+          path: |
+            target/release/bloodex.exe
+            target/release/bloodex.exe.sha256
+            target/release/bloodex-setup.exe
+            shots
+
   release:
     if: github.ref_type == 'tag'
-    needs: build
+    needs: [build, windows]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -80,8 +137,12 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: bloodex-linux-x86_64
+      - uses: actions/download-artifact@v8
+        with:
+          name: bloodex-windows-x86_64
       - run: |
-          sha256sum --check bloodex.sha256
+          mv target/release/* .
+          sha256sum --check bloodex.sha256 bloodex.exe.sha256
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
             gh release create "$GITHUB_REF_NAME" --verify-tag --title "Bloodex ${GITHUB_REF_NAME#v}" --generate-notes
-          gh release upload "$GITHUB_REF_NAME" bloodex bloodex.sha256 --clobber
+          gh release upload "$GITHUB_REF_NAME" bloodex bloodex.sha256 bloodex.exe bloodex.exe.sha256 bloodex-setup.exe --clobber

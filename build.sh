@@ -6,15 +6,17 @@ trap 'rm -rf "$fetched"' EXIT
 export BLOOD_CPU=generic PYTHONUTF8=1
 python=$(command -v python3 || command -v python)
 program=target/release/bloodex
-case $(uname -s) in MINGW*|MSYS*|CYGWIN*) program=$program.exe; windows=1
-    # Blood links to vcruntime140.dll, which a fresh Windows lacks. The linker reads this and builds that part in.
-    export LINK="libcmt.lib libvcruntime.lib /NODEFAULTLIB:libucrt.lib" ;; *) windows= ;; esac
+case $(uname -s) in MINGW*|MSYS*|CYGWIN*) program=$program.exe; windows=1 ;; *) windows= ;; esac
 "$python" registry/catalog.py > "$fetched/index.json"
 sed -n 's/^ *version: "\(.*\)".*/\1/p' package.blood > "$fetched/version"
 blood check
 blood lint
 blood test
 mkdir -p target/release
+if [ "$windows" ]; then
+    # Blood links to vcruntime140.dll, which a fresh Windows lacks. The linker reads this and builds that part in.
+    export LINK="libcmt.lib libvcruntime.lib /NODEFAULTLIB:libucrt.lib"
+fi
 blood build --release -o "$program"
 
 # Everything that travels inside the program, as "key=file".

@@ -37,6 +37,9 @@ jobs:
           else
             run=$(gh run list --workflow release.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')
             gh run download "$run" --name bloodex-linux-x86_64 --dir target/release
+            if gh run download "$run" --name bloodex-windows-x86_64 --dir "$RUNNER_TEMP/windows"; then
+              mv "$RUNNER_TEMP"/windows/target/release/* target/release/
+            fi
             echo UNRELEASED=1 >> "$GITHUB_ENV"
           fi
           (cd target/release && sha256sum --check bloodex.sha256)
