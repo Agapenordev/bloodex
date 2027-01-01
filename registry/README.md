@@ -1,14 +1,13 @@
 # Bloodex project submissions
 
-The [registry](https://github.com/Agapenordev/bloodex/tree/main/registry) is open to anyone. Your project has to be public so GitHub Actions can read its README and any release.
+The [registry](https://github.com/Agapenordev/bloodex/tree/main/registry) is open to anyone. Your project has to be public so GitHub Actions can read it and any release.
 
 ## Submit a project
 
 Suppose you maintain a Blood app called My Player. Start with a guide listing if people need to build it themselves. For one-click installation, use the [release manifest format](CONTRIBUTING.md) instead.
 
-1. Add the exact [badge](CONTRIBUTING.md) to your project's default-branch README. Push that change to your project first.
-2. Open [the registry's apps folder](https://github.com/Agapenordev/bloodex/tree/main/registry/apps). Choose **Add file → Create new file**. Name it `my-player.json`. Replace the sample values below, including both occurrences of `owner/my-player`.
-3. Choose **Commit changes**. GitHub makes a fork for you. Open a pull request with base `main` and only that one JSON file. Link the badge, Blood source and instructions, then describe your Linux test and any limitations.
+1. Open [the registry's apps folder](https://github.com/Agapenordev/bloodex/tree/main/registry/apps). Choose **Add file → Create new file**. Name it `my-player.json`. Replace the sample values below, including both occurrences of `owner/my-player`.
+2. Choose **Commit changes**. GitHub makes a fork for you. Open a pull request with base `main` and only that one JSON file. Link the Blood source and instructions, then describe your Linux test and any limitations.
 
 ```json
 {
@@ -27,11 +26,11 @@ Suppose you maintain a Blood app called My Player. Start with a guide listing if
 }
 ```
 
-From a local checkout, start with `git switch -c add-my-player origin/main`. After adding the file, run `python3 registry/catalog.py > /dev/null`, commit only the manifest and push your branch. The local command checks the schema. The pull request adds the upstream badge and release checks.
+From a local checkout, start with `git switch -c add-my-player origin/main`. After adding the file, run `python3 registry/catalog.py > /dev/null`, commit only the manifest and push your branch. The local command checks the schema. The pull request also checks that the project is public and that any release matches.
 
 ## Review and publish
 
-Open [pull requests](https://github.com/Agapenordev/bloodex/pulls). Select the submission and check **Files changed** for exactly one manifest, then **Checks** for the Catalog submission job. Review the public source, license, badge, alternatives and setup requirements. For installs, compare the pinned filename, SHA-256, architecture and archive contents with the upstream release. Automated checks cannot establish whether software is safe.
+Open [pull requests](https://github.com/Agapenordev/bloodex/pulls). Select the submission and check **Files changed** for exactly one manifest, then **Checks** for the Catalog submission job. Review the public source, license, alternatives and setup requirements. For installs, compare the pinned filename, SHA-256, architecture and archive contents with the upstream release. Automated checks cannot establish whether software is safe.
 
 For an AI-assisted review, give the reviewer the PR URL and ask it to compare the manifest with the README and release, flag unsupported claims, and report findings without running the upload or merging. Use **Review changes** to request corrections. The owner makes the final decision.
 

@@ -1,5 +1,4 @@
 """Build the Bloodex feed from reviewed manifests. Python 3.10+, stdlib only."""
-import base64
 import json
 import os
 import re
@@ -9,8 +8,6 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-REPO = "Agapenordev/bloodex"
-BADGE = f"[![Listed on Bloodex](https://img.shields.io/badge/Listed_on-Bloodex-d3263f)](https://github.com/{REPO})"
 REQUIRED = {"name", "repo", "kind", "group", "summary", "note", "alternative", "instead", "version", "example"}
 OPTIONAL = {"features", "title", "guide", "asset", "folder", "sha", "output", "familiar"}
 
@@ -69,8 +66,7 @@ def github(path):
 
 def check_submission(app):
     repo = app["repo"]
-    readme = base64.b64decode(github(repo + "/readme")["content"]).decode()
-    require(BADGE in readme, f"Add this badge to the default branch README first:\n{BADGE}")
+    github(repo)  # fails unless the project is public
     if not app.get("guide"):
         release = github(f"{repo}/releases/tags/v{app['version']}")
         asset = next((a for a in release["assets"] if a["name"] == app["asset"]), None)

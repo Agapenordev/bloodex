@@ -1,7 +1,7 @@
-import base64
 import json
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 import catalog
 
@@ -26,13 +26,12 @@ class RegistryTest(unittest.TestCase):
                 catalog.validate({**self.app, key: value})
 
     @patch("catalog.github")
-    def test_badge_and_digest(self, github):
-        github.return_value = {"content": ""}
-        with self.assertRaisesRegex(ValueError, "badge"):
-            catalog.check_submission(self.app)
-        readme = {"content": base64.b64encode(catalog.BADGE.encode())}
+    def test_public_and_digest(self, github):
+        github.side_effect = HTTPError("", 404, "Not Found", None, None)
+        with self.assertRaises(HTTPError):
+            catalog.check_submission({**self.app, "guide": "https://github.com/owner/sample"})
         release = {"assets": [{"name": "sample.tar.gz", "size": 512, "digest": "sha256:" + self.app["sha"]}]}
-        github.side_effect = [readme, release, readme, release]
+        github.side_effect = [{}, release, {}, release]
         catalog.check_submission(self.app)
         self.app["sha"] = "b" * 64
         with self.assertRaisesRegex(ValueError, "digest"):

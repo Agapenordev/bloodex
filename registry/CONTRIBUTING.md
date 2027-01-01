@@ -1,6 +1,8 @@
 # Submit a Blood project
 
-Your upstream GitHub project must be publicly readable for automated checks. Add this exact badge to a visible part of your project's default-branch README before opening the pull request. Keep it there while listed.
+Your upstream GitHub project must be publicly readable for automated checks. It doesn't have to be your own project.
+
+A badge for your README is optional. If you'd like one:
 
 [![Listed on Bloodex](https://img.shields.io/badge/Listed_on-Bloodex-d3263f)](https://github.com/Agapenordev/bloodex)
 
@@ -40,4 +42,4 @@ Direct installs support standalone Linux executables, AppImages and tar.gz archi
 
 For a guide, omit `sha`, `asset` and `folder`. Use an empty version and set `guide` to the GitHub project URL, optionally ending in `#install` or `#readme`. Web apps may use `https://OWNER.github.io/REPO/`.
 
-Run `python3 registry/catalog.py > /dev/null` to check the catalog locally. Open one pull request against `main`. Link your README, Blood sources and any release. Describe what you tested. Checks validate the manifest, README badge and any release digest. Maintainers review the source, package contents, claims and requirements before deciding whether to merge. A listing is not a security guarantee.
+Run `python3 registry/catalog.py > /dev/null` to check the catalog locally. Open one pull request against `main`. Link your README, Blood sources and any release. Describe what you tested. Checks validate the manifest, that the project is public, and any release digest. Maintainers review the source, package contents, claims and requirements before deciding whether to merge. A listing is not a security guarantee.

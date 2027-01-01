@@ -409,11 +409,9 @@ sample = '''{
   "sha": "<sha256sum of the release file>",
   "example": "my-player movie.mp4"
 }'''
-badge = f"[![Listed on Bloodex](https://img.shields.io/badge/Listed_on-Bloodex-d3263f)]({REGISTRY})"
 page("submit.html", "Submit a project · Bloodex", "Add a project written in Blood to the Bloodex catalog.", f'''<section class="wrap opening"><h1>Add your project</h1><p class="lead">If it is written in Blood and the source is public, it can be listed. You write one small file and a maintainer reviews it.</p><div class="links"><a class="button" href="{GUIDE}">Open the full guide{svg("out")}</a></div>
 </section>
-<section class="wrap steps"><h2>Three steps</h2><ol><li><h3>Add the badge to your README</h3><p>An automated check looks for it, and it has to stay there while the project is listed.</p>{code(badge)}</li>
-<li><h3>Describe the project</h3><p>Create registry/apps/my-player.json. For a library or something people build themselves, leave out the download fields and set “guide” to your setup page.</p>{code(sample)}</li>
+<section class="wrap steps"><h2>Two steps</h2><ol><li><h3>Describe the project</h3><p>Create registry/apps/my-player.json. For a library or something people build themselves, leave out the download fields and set “guide” to your setup page.</p>{code(sample)}</li>
 <li><h3>Open a pull request</h3><p>Target the main branch. Link your README, the Blood source and any release, and say what you tested.</p>{code("python3 registry/catalog.py > /dev/null")}</li></ol></section>
 <section class="wrap"><h2>What reviewers look at</h2><div class="plain"><div><h3>The claims</h3><p>The summary and features should match what the project does today.</p></div><div><h3>The package</h3><p>For direct installs, a Linux x86-64 program, AppImage or tar.gz for now. Up to 64 MiB for desktop archives, 32 MiB for the rest.</p></div><div><h3>The requirements</h3><p>Accounts, hardware and runtimes people need belong in the note.</p></div><div><h3>The source</h3><p>Public, so anyone can read what they are about to run.</p></div></div></section>''', "submit.html")
 
