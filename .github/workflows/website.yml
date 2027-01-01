@@ -1,0 +1,64 @@
+name: Website
+
+# Builds the site from the released app, so the checksum on the download page is the released file's.
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ['website/**', .github/workflows/website.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: website
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-24.04
+    outputs:
+      built: ${{ steps.app.outputs.released }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Get the released app
+        id: app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=v$(sed -n 's/^ *version: "\(.*\)".*/\1/p' package.blood)
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            echo "::notice::$tag isn't released yet. Its release will publish the site."
+            exit 0
+          fi
+          gh release download "$tag" --pattern 'bloodex*' --dir target/release
+          (cd target/release && sha256sum --check bloodex.sha256)
+          chmod +x target/release/bloodex
+          sudo apt-get update -q
+          sudo apt-get install -qy libwayland-client0 libxkbcommon0 libxcb-randr0 libfreetype6 libharfbuzz0b libfontconfig1
+          echo released=true >> "$GITHUB_OUTPUT"
+      - if: steps.app.outputs.released
+        run: python3 website/build.py
+      - if: steps.app.outputs.released
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: website/dist
+          include-hidden-files: true
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.built
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5

@@ -53,7 +53,7 @@ It needs GTK 3, a Vulkan driver, and curl for downloads. This is an early releas
 
 ### Build it yourself
 
-You need Blood 0.0.28, Python 3.10+, Clang 16+, binutils, curl, GTK 3, Fontconfig, GdkPixbuf with SVG support and a Vulkan driver.
+You need Blood 0.0.28, Python 3.10+, Clang 19+, binutils, curl, `wgpu-native` 29 and a few development packages. [`release.yml`](.github/workflows/release.yml) has the exact commands for Ubuntu 24.04, and it's what builds the download above.
 
 ```sh
 git clone https://github.com/Agapenordev/bloodex

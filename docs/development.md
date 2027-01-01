@@ -21,6 +21,19 @@
 
 On Ubuntu 24.04 the runtime packages include `libgtk-3-0t64` and `librsvg2-common`.
 
+## Releasing
+
+Change `version` in `package.blood`, commit, then push a matching tag:
+
+```sh
+git tag v0.1.2
+git push origin main v0.1.2
+```
+
+[`release.yml`](../.github/workflows/release.yml) checks, tests and builds the app on Ubuntu 24.04, then adds `bloodex` and `bloodex.sha256` to a release for that tag. It stops if the tag and `package.blood` disagree. Pull requests that touch the app run the same build without releasing. You can also start one from the Actions tab and take the file from the run's page.
+
+The workflow lists every library the build needs, including `wgpu-native`, so it doubles as a recipe for a fresh machine.
+
 ## Where data is kept
 
 Everything is under `~/.local/share/bloodbank`, with links to installed commands in `~/.local/bin`. The folder uses an earlier name of the project, so that older installs keep working.
@@ -54,6 +67,6 @@ Needs Python 3.12+ and a finished `./build.sh`. Open `website/dist/index.html` o
 
 `python3 website/platforms.py` refreshes `website/platforms.json`, which records the systems each project publishes downloads for. Put a `bloodex.exe` or `bloodex-macos` beside `target/release/bloodex` and the download page offers it. Until then that system says "Coming soon".
 
-`website/publish.sh` builds the site and pushes it to the `gh-pages` branch, which GitHub Pages serves at [bloodex.org](https://bloodex.org). The download button points at the release for the version in `package.blood`, so publish that release first, with the same binary.
+[`website.yml`](../.github/workflows/website.yml) publishes the site to [bloodex.org](https://bloodex.org) after every release, and when something in `website/` changes on `main`. It builds from the released app, so the checksum on the download page is the released file's.
 
 The blood cells are drawn with WebGL in `website/cells.js`. They pause offscreen, hold still with reduced motion, lower their resolution and then hold still on slow graphics, and fall back to `still.jpg` without WebGL. Their icons are in `cells.jpg`, in the order listed in `build.py`.
