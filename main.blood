@@ -1,6 +1,9 @@
 namespace bloodex
 
-priv const HELP: str = "Usage: bloodex [sync | catalog --json | search TERM | suggest | list | info NAME | install NAME | remove NAME | --help]\n"
+priv const HELP: str = "Usage: bloodex [sync | catalog --json | search TERM | suggest | list | info NAME | install NAME | remove NAME | update | --version | --help]\n"
+
+@derive(std.Json)
+priv struct Drawing { name: str, svg: str }
 
 priv fn cli(args: Vec<str>, apps: Vec<App>, home: str) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, std.sys.Process } fails { std.sys.IoError } {
     let op = args[0]
@@ -12,6 +15,13 @@ priv fn cli(args: Vec<str>, apps: Vec<App>, home: str) -> u8 needs { std.sys.Env
         let entries = apps.clone()
         for i in 0..entries.len() { entries[i].title = project_name(apps[i]) }
         std.sys.Stdio.write_out(std.json.encode(entries))?
+        return 0
+    }
+    // For the website: the picture drawn for each project that has no icon of its own.
+    if args == ["catalog", "--icons"] {
+        let drawn: Vec<Drawing> = []
+        for app in apps { drawn.push(Drawing { name: app.name.clone(), svg: fallback_icon(app.name) }) }
+        std.sys.Stdio.write_out(std.json.encode(drawn))?
         return 0
     }
     if op == "suggest" && args.len() == 1 {
@@ -77,6 +87,7 @@ pub fn main() -> u8 {
             std.sys.Stdio.eprintln("HOME must be an absolute path.")
             return 1
         }
+        adopt_data(home)
         let apps = catalog()
         let args = std.os.args()
         if args == ["sync"] {
@@ -85,6 +96,19 @@ pub fn main() -> u8 {
                 std.sys.IoError { path, kind } => { std.sys.Stdio.eprintln("Catalog error ($kind) at $path"); return 1 }
             }
             std.sys.Stdio.write_out("Catalog updated. ${apps.len() + fresh.apps.len()} projects.\n") ?? ()
+            return 0
+        }
+        if args == ["--version"] || args == ["update"] {
+            let here = own_version(std.sys.Fs.read("/proc/self/exe") ?? [])
+            if here == "" { std.sys.Stdio.write_out("bloodex (development build)\n") ?? (); return 0 }
+            if args == ["--version"] { std.sys.Stdio.write_out("bloodex $here\n") ?? (); return 0 }
+            let found = look_for_upgrade(here)
+            if found is .Ready(version) { found = upgrade(std.sys.Fs.read_link("/proc/self/exe") ?? "", version) }
+            match found {
+                .Done(version) => { std.sys.Stdio.write_out("Updated to $version.\n") ?? () }
+                .Failed(message) => { std.sys.Stdio.eprintln(message); return 1 }
+                _ => { std.sys.Stdio.write_out("Bloodex $here is the newest version.\n") ?? () }
+            }
             return 0
         }
         let index = cached(home)

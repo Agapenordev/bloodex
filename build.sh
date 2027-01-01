@@ -5,6 +5,7 @@ fetched=$(mktemp -d)
 trap 'rm -rf "$fetched"' EXIT
 export BLOOD_CPU=generic
 python3 registry/catalog.py > "$fetched/index.json"
+sed -n 's/^ *version: "\(.*\)".*/\1/p' package.blood > "$fetched/version"
 blood check
 blood lint
 blood test
@@ -22,11 +23,6 @@ while read -r sha file url; do
     if [ -f "assets/icons/rendered/${file%.*}.png" ]; then icon="assets/icons/rendered/${file%.*}.png"; fi
     set -- "$@" --add-section ".bloodbank.icon.${file%.*}=$icon"
 done < assets/icons/sources.txt
-for icon in assets/icons/custom/*.png; do
-    [ -f "$icon" ] || continue
-    name=${icon##*/}
-    set -- "$@" --add-section ".bloodbank.icon.${name%.png}=$icon"
-done
 for file in assets/previews/*.png assets/previews/*.jpg; do
     name=${file##*/}
     set -- "$@" --add-section ".bloodbank.preview.${name%.*}=$file"
@@ -35,7 +31,7 @@ for file in assets/thumbs/*.jpg; do
     name=${file##*/}
     set -- "$@" --add-section ".bloodbank.thumb.${name%.*}=$file"
 done
-objcopy "$@" --add-section ".bloodbank.registry=$fetched/index.json" --add-section .bloodbank.icon_notices=assets/icons/NOTICES.txt \
+objcopy "$@" --add-section ".bloodbank.registry=$fetched/index.json" --add-section ".bloodbank.version=$fetched/version" --add-section .bloodbank.icon_notices=assets/icons/NOTICES.txt \
     --add-section .bloodbank.github=assets/github.json --add-section .bloodbank.details=assets/details.json --add-section .bloodbank.serum_license=assets/SerumUI-LICENSE.txt \
     --add-section .bloodbank.mono=assets/fonts/OpenMono.ttf \
     --add-section .bloodbank.regular=assets/fonts/Inter-Regular.ttf --add-section .bloodbank.medium=assets/fonts/Inter-Medium.ttf \

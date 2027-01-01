@@ -30,11 +30,11 @@ $$('form.search').forEach((form, n) => {
   for (const [k, v] of Object.entries({ role: 'combobox', 'aria-controls': box.id, 'aria-expanded': 'false', 'aria-autocomplete': 'list' })) input.setAttribute(k, v);
   const show = () => {
     const all = match(input.value), q = input.value.trim(); at = 0;
-    box.replaceChildren(...all.slice(0, 6).map((a, i) => make('a', { href: `${up}apps/${a.name}.html`, id: `${box.id}-${i}`, role: 'option', tabIndex: -1 },
-      a.icon[0] === ':' ? make('span', { className: 'icon letters', textContent: a.icon.slice(1) }) : make('img', { className: 'icon', src: up + a.icon, alt: '' }),
+    box.replaceChildren(...all.slice(0, 6).map((a, i) => make('a', { href: `/apps/${a.name}`, id: `${box.id}-${i}`, role: 'option', tabIndex: -1 },
+      make('img', { className: 'icon', src: up + a.icon, alt: '' }),
       make('div', {}, make('b', { textContent: a.title }), make('small', { textContent: (a.swap ? `Alternative to ${a.swap}. ` : '') + a.summary })))));
     if (q && !all.length) box.append(make('p', { textContent: 'No project matches that yet' }));
-    if (all.length > 6) box.append(make('a', { href: `${up}apps.html?q=${encodeURIComponent(q)}`, id: `${box.id}-all`, role: 'option', tabIndex: -1, textContent: `See all ${all.length} results` }));
+    if (all.length > 6) box.append(make('a', { href: `/apps?q=${encodeURIComponent(q)}`, id: `${box.id}-all`, role: 'option', tabIndex: -1, textContent: `See all ${all.length} results` }));
     box.hidden = !q; input.setAttribute('aria-expanded', !box.hidden); mark();
   };
   input.oninput = show;
@@ -89,14 +89,15 @@ const grid = $('#cards');
 if (grid) {
   const form = $('.filters'), q = $('#q'), sort = $('#sort'), cards = $$('.card', grid), none = $('.none'), ask = new URLSearchParams(location.search);
   q.value = ask.get('q') || '';
-  for (const k of ['group', 'kind', 'system']) { const r = $$(`[name=${k}]`, form).find(r => r.value === ask.get(k)); if (r) r.checked = true; }
+  const group = $$('[name=group]', form).find(r => r.value === ask.get('group')); if (group) group.checked = true;
+  for (const box of [form.kind, form.system]) if ([...box.options].some(o => o.value === ask.get(box.name))) box.value = ask.get(box.name);
   form.direct.checked = ask.get('direct') === '1';
   if ([...sort.options].some(o => o.value === ask.get('sort'))) sort.value = ask.get('sort');
   const apply = () => {
     const now = { q: q.value.trim(), group: form.group.value, kind: form.kind.value, system: form.system.value, direct: form.direct.checked ? '1' : '', sort: sort.value === 'stars' ? '' : sort.value };
     const order = new Map(match(now.q).map((a, i) => [a.name, i])); let shown = 0;
     for (const c of cards) { const d = c.dataset; c.hidden = !((!now.q || order.has(d.name)) && (!now.group || d.group === now.group) && (!now.kind || d.kind === now.kind) && (!now.system || d.systems.split(' ').includes(now.system)) && (!now.direct || d.direct === '1')); shown += !c.hidden; }
-    sort.options[0].text = now.q ? 'Best match' : 'Stars';
+    sort.options[0].text = now.q ? 'Best match' : 'Most stars';
     const title = c => $('h3', c).textContent.toLowerCase();
     grid.append(...cards.toSorted((a, b) => now.sort === 'name' ? title(a).localeCompare(title(b)) : now.sort === 'date' ? b.dataset.date.localeCompare(a.dataset.date)
       : now.q ? (order.get(a.dataset.name) ?? 999) - (order.get(b.dataset.name) ?? 999) : b.dataset.stars - a.dataset.stars));
@@ -104,7 +105,7 @@ if (grid) {
     const text = new URLSearchParams(Object.entries(now).filter(([, v]) => v)).toString();
     try { history.replaceState(null, '', text ? `?${text}` : location.pathname); } catch {}
   };
-  form.onsubmit = e => e.preventDefault(); form.onchange = sort.onchange = q.oninput = apply;
+  form.onsubmit = e => e.preventDefault(); form.onchange = form.kind.onchange = form.system.onchange = sort.onchange = q.oninput = apply;
   $('button', none).onclick = () => { form.reset(); q.value = ''; apply(); };
   apply();
 }

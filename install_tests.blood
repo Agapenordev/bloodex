@@ -166,7 +166,7 @@ test "desktop bundles retain helpers, skip links and roll back incomplete instal
         a.folder = "bin/"
         let installed: Option<()> = try bundle(a, home, archive)
         assert installed.is_some()
-        let root = "$home/.local/share/bloodbank/${a.name}-${a.version}"
+        let root = "${data_dir(home)}/${a.name}-${a.version}"
         assert managed(a, home)
         assert (std.sys.Fs.read("$root/lib/helper") ?? []) == [2]
         assert !(std.sys.Fs.exists("$root/shortcut") ?? true)

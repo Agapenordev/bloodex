@@ -68,7 +68,7 @@ priv fn parse_index(data: str) -> Index fails { Problem } {
 }
 
 priv fn cached(home: str) -> Index needs { std.sys.Fs } {
-    let file = "$home/.local/share/bloodbank/catalog.json"
+    let file = "${data_dir(home)}/catalog.json"
     if (try std.sys.Fs.stat(file)) is .Ok(info) && info.len <= LIMIT {
         if (try parse_index(std.sys.Fs.read_text(file) ?? "")) is .Ok(index) { return index }
     }
@@ -78,7 +78,7 @@ priv fn cached(home: str) -> Index needs { std.sys.Fs } {
 priv fn save_index(home: str, data: str) -> Index needs { std.sys.Fs } fails { Problem, std.sys.IoError } {
     let fresh = parse_index(data)?
     let prior = cached(home)
-    if fresh.revision < prior.revision { fail Problem { message: "Registry is older than the local catalog." } }
+    if fresh.revision < prior.revision { fail Problem { message: "The online list is older than yours, so yours was kept." } }
     // A changed or delisted release must remain removable until the user uninstalls it.
     for old in prior.apps {
         if !managed(old, home) { continue }
@@ -87,12 +87,21 @@ priv fn save_index(home: str, data: str) -> Index needs { std.sys.Fs } fails { P
         } else { false }
         if !found { fresh.apps.push(old.clone()) }
     }
-    let dir = "$home/.local/share/bloodbank"
+    let dir = data_dir(home)
     std.sys.Fs.make_dir_all(dir)?
     let json = std.json.encode(fresh)
     if json.len() > LIMIT { fail Problem { message: "Catalog exceeds the cache size limit." } }
     std.sys.Fs.write_atomic("$dir/catalog.json", std.bytes.of_str(json))?
     fresh
+}
+
+// The new catalog, or the reason there isn't one.
+priv fn refreshed(home: str) -> (Option<Index>, str) needs { std.sys.Fs, std.sys.Process } {
+    let index = sync_catalog(home) catch {
+        Problem { message } => { return (.None, message) }
+        std.sys.IoError { path, kind } => { return (.None, "Could not write to $path ($kind).") }
+    }
+    (.Some(index), "")
 }
 
 priv fn sync_catalog(home: str) -> Index needs { std.sys.Fs, std.sys.Process } fails { Problem, std.sys.IoError } {

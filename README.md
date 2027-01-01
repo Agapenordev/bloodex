@@ -76,6 +76,7 @@ bloodex install bgrep       # download, verify, install
 bloodex list                # what you have installed
 bloodex remove bgrep        # take it off again
 bloodex sync                # fetch new listings
+bloodex update              # get the newest Bloodex
 ```
 
 ## Add your project

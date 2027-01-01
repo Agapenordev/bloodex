@@ -100,7 +100,6 @@ h2 + .lead { margin-top: 12px; }
 
 /* Identity, cards and pictures */
 .icon { width: 48px; height: 48px; border-radius: 11px; flex: none; object-fit: contain; }
-.letters { display: grid; place-items: center; background: #2b1417; color: #ffa9aa; font: 500 17px/1 var(--mono); box-shadow: inset 0 0 0 1px #ff8a8c1f; }
 .who { display: flex; align-items: center; gap: 14px; }
 .who h3 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .who p { color: var(--mute); font-size: 14px; line-height: 1.4; margin-top: 2px; }
@@ -199,7 +198,7 @@ h2 + .lead { margin-top: 12px; }
 
 /* Catalog */
 .catalog { display: grid; grid-template-columns: 216px minmax(0, 1fr); gap: 48px; padding-top: 40px !important; }
-.filters { position: sticky; top: 88px; align-self: start; display: grid; gap: 20px; max-height: calc(100svh - 96px); overflow-y: auto; scrollbar-width: none; }
+.filters { position: sticky; top: 88px; align-self: start; display: grid; max-height: calc(100svh - 96px); overflow-y: auto; scrollbar-width: none; }
 .filters fieldset { display: grid; gap: 2px; }
 .filters legend { color: var(--mute); font-size: 14px; padding: 0 12px 8px; }
 .filters label { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 34px; padding: 0 12px; border-radius: 8px; color: var(--soft); font-size: 15px; cursor: pointer; transition: background-color .15s, color .15s; }
@@ -208,14 +207,17 @@ h2 + .lead { margin-top: 12px; }
 .filters label:has(:checked) { color: var(--text); background: var(--raised); }
 .filters label:has(:focus-visible) { outline: 2px solid var(--pink); }
 .filters [type=radio] { position: absolute; opacity: 0; pointer-events: none; }
-.check { gap: 10px; justify-content: start !important; }
+.check { gap: 10px; justify-content: start !important; margin-top: 24px; }
+.check::before { content: ""; position: absolute; inset: -12px 12px auto; border-top: 1px solid var(--line); }
 .check span { margin-left: auto; }
-.check input { accent-color: var(--blood); width: 16px; height: 16px; margin: 0; }
+.check input { appearance: none; display: grid; place-items: center; width: 18px; height: 18px; margin: 0; border-radius: 5px; box-shadow: inset 0 0 0 1.5px var(--mute); cursor: pointer; }
+.check input:checked { background: var(--blood); box-shadow: none; }
+.check input:checked::before { content: ""; width: 9px; height: 5px; margin-top: -3px; border: solid #fff; border-width: 0 0 2px 2px; rotate: -45deg; }
 .head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 .head h1 { font-size: clamp(34px, 4vw, 44px); }
 .count { color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.bar { display: flex; gap: 12px; margin: 24px 0; }
-.bar .search { flex: 1; }
+.bar { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0; }
+.bar .search { flex: 1 1 260px; }
 .sort { position: relative; display: flex; align-items: center; gap: 8px; padding-left: 16px; border-radius: 12px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--strong); color: var(--mute); font-size: 15px; white-space: nowrap; }
 .sort select { height: 48px; padding: 0 44px 0 0; border: 0; background: none; color: var(--text); border-radius: 12px; appearance: none; cursor: pointer; }
 .sort svg { position: absolute; right: 14px; pointer-events: none; }
@@ -337,7 +339,8 @@ footer div > a:not(.logo):hover { color: var(--text); }
   .filters legend { display: none; }
   .filters label { flex: none; gap: 8px; min-height: 40px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
   .filters label:has(:checked) { background: #3a1318; }
-  .check { width: fit-content; }
+  .check { width: fit-content; margin: 0; }
+  .check::before { display: none; }
 }
 @media (max-width: 860px) {
   .more { display: grid; }
@@ -387,7 +390,11 @@ footer div > a:not(.logo):hover { color: var(--text); }
   .match { padding: 20px; }
   .bar { flex-wrap: wrap; }
   .bar .search { flex-basis: 100%; }
-  .sort { flex: 1; justify-content: space-between; }
+  .bar { gap: 8px; }
+  .sort { flex: 1 1 auto; padding-left: 12px; }
+  .sort > span { display: none; }
+  .sort select { width: 100%; padding-right: 28px; }
+  .sort svg { right: 10px; }
   .steps li { padding-left: 20px; }
   .cmds > div { flex-direction: column; align-items: start; gap: 2px; }
   .cmds dd { text-align: left; }

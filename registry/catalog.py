@@ -120,4 +120,7 @@ if __name__ == "__main__":
             submissions = changed_apps(base, False)
     elif len(sys.argv) > 1:
         submissions = changed_apps(sys.argv[1], True)
-    sys.stdout.buffer.write(build(int(os.getenv("GITHUB_RUN_NUMBER", "1")), submissions))
+    # Apps ignore a catalog older than the one they have. The offset keeps this above the numbers
+    # published from the project's first repository, which some people still have saved.
+    revision = 100 + int(os.getenv("GITHUB_RUN_NUMBER", "0")) if "--publish" in sys.argv else 1
+    sys.stdout.buffer.write(build(revision, submissions))

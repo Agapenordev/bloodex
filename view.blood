@@ -41,7 +41,7 @@ priv fn glyph_list() -> Vec<(str, str)> {
     }
     for name in ["expand", "CLI", "Desktop", "Web app", "Toolkit", "Library", "Source", "copy", "replay", "external", "close", "linux", "list", "search", "next", "tag", "shield", "clock", "info", "branch", "install", "sort", "send", "Layers"] { list.push((name.clone(), "soft")) }
     for name in ["install", "external", "back", "prev", "next", "list", "All projects", "tag", "branch", "Layers", "Web app", "Installed"] { list.push((name.clone(), "white")) }
-    for name in ["check", "bookmarked", "info", "sort", "Layers", "search", "send"] { list.push((name.clone(), "accent")) }
+    for name in ["check", "bookmarked", "info", "sort", "Layers", "search", "install", "replay"] { list.push((name.clone(), "accent")) }
     list
 }
 
@@ -250,24 +250,38 @@ priv fn sidebar(mut v: ui.View<Msg>, s: Store) {
             side_item(mut v, s, names[4], names[4], active == 4, s.saved.len(), .Nav(4))
             side_item(mut v, s, names[2], names[2], active == 2, found, .Nav(2))
         }
+        if upgrade_label(s) is .Some((text, icon)) {
+            let st = v.style(ui.Style { radius: 9.0, bg: .Some(rgb(0x3a1d26)), hover_bg: .Some(rgb(0x4b222e)), pressed_bg: .Some(rgb(0x311820)), fade_enter: true, enter_dy: 8.0, transition: glide() })
+            v.row("upgrade", ui.Box { h: px(36.0), align: .Center, gap: 11.0, pad: ui.Insets.xy(12.0, 0.0), style: st }) { mut v =>
+                v.on_click(.Upgrade)
+                symbol(mut v, s, icon, 17.0)
+                words(mut v, "name", text, 14.0, MEDIUM, TEXT)
+            }
+            v.describe_label(text)
+        }
         side_item(mut v, s, "Settings", "Settings", active == 9, 0, .Nav(9))
         divider(mut v, "rule")
-        v.row("links", ui.Box { w: .Fill, h: px(36.0), gap: 4.0, align: .Center }) { mut v =>
-            let star = v.style(ui.Style { radius: 9.0, bg: .Some(ui.Color.clear()), hover_bg: .Some(white(0.06)), pressed_bg: .Some(white(0.04)), transition: .Curve(motion.SWIFT.enter) })
-            v.row("starRepo", ui.Box { w: .Fill, h: .Fill, align: .Center, justify: .Center, gap: 8.0, style: star }) { mut v =>
-                v.on_click(.Open(REGISTRY.clone()))
-                symbol(mut v, s, "star/gold", 17.0)
-                words(mut v, "label", "Star", 13.5, SEMIBOLD, 0xffdfa2)
-            }
-            v.describe_click_label("Star Bloodex on GitHub")
-            let submit = v.style(ui.Style { radius: 9.0, bg: .Some(ui.Color.clear()), hover_bg: .Some(white(0.06)), pressed_bg: .Some(white(0.04)), transition: .Curve(motion.SWIFT.enter) })
-            v.row("submitLink", ui.Box { w: .Fill, h: .Fill, align: .Center, justify: .Center, gap: 8.0, style: submit }) { mut v =>
-                v.on_click(.Open("$REGISTRY/blob/main/registry/CONTRIBUTING.md"))
-                symbol(mut v, s, "send/accent", 16.0)
-                words(mut v, "label", "Submit", 13.5, SEMIBOLD, 0xffacb9)
-            }
-            v.describe_click_label("Submit a project")
+        v.row("links", ui.Box { w: .Fill, h: px(40.0), gap: 4.0, align: .Center }) { mut v =>
+            logo_link(mut v, s, "starRepo", "logo/star", "Star Bloodex on GitHub", REGISTRY)
+            logo_link(mut v, s, "submitLink", "logo/submit", "Submit a project", "$REGISTRY/blob/main/registry/CONTRIBUTING.md")
         }
+    }
+}
+
+priv fn logo_link(mut v: ui.View<Msg>, s: Store, key: str, icon: str, title: str, url: str) {
+    let st = v.style(ui.Style { radius: 9.0, bg: .Some(ui.Color.clear()), hover_bg: .Some(white(0.07)), pressed_bg: .Some(white(0.04)), transition: .Curve(motion.SWIFT.enter) })
+    v.row(key, ui.Box { w: .Fill, h: .Fill, align: .Center, justify: .Center, style: st }) { mut v => symbol(mut v, s, icon, 26.0) }
+    v.on_click(.Open(url.clone()))
+    v.describe_label(title)
+}
+
+// What the sidebar offers while an update is waiting.
+priv fn upgrade_label(s: Store) -> Option<(str, str)> {
+    match s.upgrade {
+        .Ready(version) => .Some(("Update to $version", "install/accent"))
+        .Fetching(_) => .Some(("Updating…", "install/accent"))
+        .Done(_) => .Some(("Restart to update", "replay/accent"))
+        _ => .None
     }
 }
 
@@ -1270,68 +1284,98 @@ pub fn draw(s: Store, mut v: ui.View<Msg>) {
     }
 }
 
-priv fn pref_row(mut v: ui.View<Msg>, s: Store, icon: str, title: str, info: str, on: bool, move msg: Msg) {
-    let st = v.style(ui.Style { hover_bg: .Some(white(0.035)) })
-    v.row(title, ui.Box { w: .Fill, min_h: 68.0, gap: 14.0, align: .Center, pad: ui.Insets.xy(20.0, 15.0), style: st }) { mut v =>
+// A settings line: what it is on the left, one control on the right.
+priv fn setting_text(mut v: ui.View<Msg>, title: str, info: str) {
+    v.col("label", ui.Box { w: .Fill, gap: 3.0 }) { mut v =>
+        words(mut v, "name", title, 14.5, MEDIUM, TEXT)
+        prose(mut v, "info", info, 13.0, SOFT, .Fill)
+    }
+}
+
+priv fn setting_box(style: ui.StyleId) -> ui.Box { ui.Box { w: .Fill, min_h: 68.0, gap: 24.0, align: .Center, pad: ui.Insets.xy(20.0, 14.0), style } }
+
+priv fn pref_row(mut v: ui.View<Msg>, title: str, info: str, on: bool, move msg: Msg) {
+    let st = v.style(ui.Style { hover_bg: .Some(white(0.03)) })
+    v.row(title, setting_box(st)) { mut v =>
         v.on_click(move msg)
-        let ic_bg = v.style(ui.Style { bg: .Some(if on { rgb(0x34222b) } else { white(0.05) }), radius: 8.0 })
-        v.row("ic", ui.Box { w: px(34.0), h: px(34.0), align: .Center, justify: .Center, style: ic_bg }) { mut v =>
-            symbol(mut v, s, icon, 17.0)
-        }
-        v.col("label", ui.Box { w: .Fill, gap: 4.0 }) { mut v =>
-            words(mut v, "name", title, 14.5, SEMIBOLD, TEXT)
-            prose(mut v, "info", info, 13.0, SOFT, .Fill)
-        }
-        let rail = v.style(ui.Style { radius: 14.0, bg: .Some(rgb(if on { FILL } else { 0x494950 })), animate: true, transition: .Curve(motion.SWIFT.enter) })
-        v.row("switch", ui.Box { h: px(25.0), w: px(44.0), align: .Center, pad: ui.Insets.xy(3.0, 0.0), justify: if on { .End } else { .Start }, style: rail }) { mut v =>
-            let knob = v.style(ui.Style { radius: 10.0, bg: .Some(rgb(TEXT)), animate: true, transition: .Curve(motion.SWIFT.enter) })
-            v.rect("knob", ui.Box { w: px(19.0), h: px(19.0), style: knob })
+        setting_text(mut v, title, info)
+        let rail = v.style(ui.Style { radius: 12.0, bg: .Some(rgb(if on { FILL } else { 0x3c3c44 })), animate: true, transition: .Curve(motion.SWIFT.enter) })
+        v.row("switch", ui.Box { h: px(24.0), w: px(42.0), align: .Center, pad: ui.Insets.xy(3.0, 0.0), justify: if on { .End } else { .Start }, style: rail }) { mut v =>
+            let knob = v.style(ui.Style { radius: 9.0, bg: .Some(rgb(if on { 0xffffff } else { 0xc9c8cf })), animate: true, transition: .Curve(motion.SWIFT.enter) })
+            v.rect("knob", ui.Box { w: px(18.0), h: px(18.0), style: knob })
         }
     }
     v.describe_label(title)
     v.describe_switch(on)
 }
 
+priv fn action_row(mut v: ui.View<Msg>, s: Store, title: str, info: str, action: str, move msg: Msg) {
+    v.row(title, setting_box(ui.StyleId.none())) { mut v =>
+        setting_text(mut v, title, info)
+        button(mut v, s, "act", action, "", .Small, move msg)
+    }
+}
+
 priv fn settings(mut v: ui.View<Msg>, s: Store) {
     let frame = v.style(panel_style())
-    words(mut v, "appLabel", "Appearance", 17.0, SEMIBOLD, TEXT)
-    v.col("appearance", ui.Box { w: .Fill, style: frame }) { mut v =>
-        pref_row(mut v, s, "replay/soft", "Motion", if s.system_still { "Your desktop currently limits animations." } else { "Animate transitions and command examples." }, s.prefs.motion, .Toggle(1))
-        divider(mut v, "l1")
-        pref_row(mut v, s, "star/gold", "Show star counts", "Display GitHub star badges on cards and rows.", s.prefs.show_stars, .Toggle(4))
-        divider(mut v, "l2")
-        pref_row(mut v, s, "All/soft", "Show sidebar counts", "Display item counts next to sidebar categories.", s.prefs.show_counts, .Toggle(5))
-        divider(mut v, "l3")
-        pref_row(mut v, s, "list/soft", "Start in list view", "Open project lists as compact rows by default.", s.prefs.lists, .Toggle(3))
+    let (state, action) = match s.upgrade {
+        .Unknown => ("Checks GitHub for new versions", "Check for updates")
+        .Checking => ("Checking for updates…", "")
+        .Current => ("You have the newest version", "Check again")
+        .Ready(version) => ("Version $version is ready to install", "Update")
+        .Fetching(version) => ("Downloading and checking version $version…", "")
+        .Done(version) => ("Version $version is installed. Restart to use it.", "Restart")
+        .Failed(message) => (message.clone(), "Try again")
     }
-    words(mut v, "sysLabel", "Library & catalog", 17.0, SEMIBOLD, TEXT)
-    v.col("catalogPrefs", ui.Box { w: .Fill, style: frame }) { mut v =>
-        pref_row(mut v, s, "Installed/soft", "Refresh on launch", "Update the catalog and GitHub stars when Bloodex opens.", s.prefs.auto_sync, .Toggle(0))
-        divider(mut v, "l1")
-        pref_row(mut v, s, "search/soft", "Search hints", "Type suggestions in the empty search box.", s.prefs.hints, .Toggle(2))
-        divider(mut v, "l2")
-        pref_row(mut v, s, "shield/soft", "Confirm before removing", "Ask for confirmation before uninstalling an app or tool.", s.prefs.confirm_remove, .Toggle(6))
-    }
-    words(mut v, "storeLabel", "Storage & updates", 17.0, SEMIBOLD, TEXT)
-    v.col("storage", ui.Box { w: .Fill, gap: 13.0, pad: ui.Insets.all(20.0), style: frame }) { mut v =>
-        v.row("statusLine", ui.Box { w: .Fill, gap: 10.0, align: .Center }) { mut v =>
-            let dot = v.style(ui.Style { radius: 5.0, bg: .Some(rgb(if s.refreshing { 0xe7be79 } else if s.status == "Offline catalog" { FAINT } else { 0x5ed3a4 })) })
-            v.rect("dot", ui.Box { w: px(9.0), h: px(9.0), style: dot })
-            words(mut v, "status", "${s.apps.len()} projects   ·   ${if s.refreshing { "Refreshing catalog…" } else { s.status }}", 15.0, SEMIBOLD, TEXT)
-        }
-        prose(mut v, "help", "Star updates use your GitHub CLI login if you have one. Bookmarks, settings and installed apps stay on this PC in ~/.local/share/bloodbank.", 13.5, SOFT, .Fill)
-        v.row("actions", ui.Box { w: .Fill, gap: 10.0, align: .Center }) { mut v =>
-            button(mut v, s, "syncNow", if s.refreshing { "Refreshing…" } else { "Refresh now" }, "replay/soft", .Plain, .Refresh)
-            button(mut v, s, "submit", "Submit a project", "send/soft", .Small, .Open("$REGISTRY/blob/main/registry/CONTRIBUTING.md"))
-            button(mut v, s, "dataDir", "Open data folder", "Files/soft", .Small, .Open("${s.home}/.local/share/bloodbank"))
-        }
-        divider(mut v, "resetRule")
-        v.row("resetRow", ui.Box { w: .Fill, gap: 16.0, align: .Center }) { mut v =>
-            v.col("rTxt", ui.Box { w: .Fill, gap: 3.0 }) { mut v =>
-                words(mut v, "t", "Reset preferences", 14.0, SEMIBOLD, TEXT)
-                words(mut v, "s", "Restore default settings. Bookmarks and installed apps are kept.", 12.5, REGULAR, SOFT)
+    v.col("about", ui.Box { w: .Fill, style: frame }) { mut v =>
+        v.row("app", ui.Box { w: .Fill, gap: 18.0, align: .Center, pad: ui.Insets.all(20.0) }) { mut v =>
+            v.image("mark", ui.Size.new(39.0, 44.0), s.glyph("mark"))
+            v.col("names", ui.Box { w: .Fill, gap: 4.0 }) { mut v =>
+                v.row("title", ui.Box { gap: 9.0, align: .Center }) { mut v =>
+                    words(mut v, "name", "Bloodex", 19.0, SEMIBOLD, TEXT)
+                    words(mut v, "version", if s.version == "" { "development build" } else { s.version.clone() }, 14.0, MEDIUM, FAINT)
+                }
+                prose(mut v, "state", if s.version == "" { "Only released versions update themselves." } else { state }, 13.5, SOFT, .Fill)
             }
-            button(mut v, s, "reset", "Reset to defaults", "", .Small, .ResetSettings)
+            if s.version != "" && action != "" {
+                let ready = s.upgrade is .Ready(_) || s.upgrade is .Done(_)
+                button(mut v, s, "go", action, "", if ready { .Primary } else { .Plain }, .Upgrade)
+            }
+        }
+        divider(mut v, "l1")
+        pref_row(mut v, "Look for updates", "When Bloodex opens, and every few hours while it stays open.", s.prefs.auto_update, .Toggle(7))
+    }
+    v.col("catalogPrefsGroup", ui.Box { w: .Fill, gap: 12.0, pad: ui.Insets { top: 8.0 } }) { mut v =>
+        words(mut v, "title", "Catalog", 15.0, SEMIBOLD, TEXT)
+        v.col("catalogPrefs", ui.Box { w: .Fill, style: frame }) { mut v =>
+            let note = if s.refreshing { "Getting new projects and star counts…" } else if s.status == "" { "Showing the saved list" } else { s.status.clone() }
+            action_row(mut v, s, "${s.apps.len()} projects", note, if s.refreshing { "Refreshing…" } else { "Refresh" }, .Refresh)
+            divider(mut v, "l1")
+            pref_row(mut v, "Refresh on launch", "Get new projects and star counts when Bloodex opens.", s.prefs.auto_sync, .Toggle(0))
+        }
+    }
+    v.col("appearanceGroup", ui.Box { w: .Fill, gap: 12.0, pad: ui.Insets { top: 8.0 } }) { mut v =>
+        words(mut v, "title", "Appearance", 15.0, SEMIBOLD, TEXT)
+        v.col("appearance", ui.Box { w: .Fill, style: frame }) { mut v =>
+            pref_row(mut v, "Motion", if s.system_still { "Your desktop currently limits animations." } else { "Animate pages, menus and command examples." }, s.prefs.motion, .Toggle(1))
+            divider(mut v, "l1")
+            pref_row(mut v, "Search hints", "Type suggestions in the empty search box.", s.prefs.hints, .Toggle(2))
+            divider(mut v, "l2")
+            pref_row(mut v, "Star counts", "Show GitHub stars on projects. They refresh if you use the GitHub CLI.", s.prefs.show_stars, .Toggle(4))
+            divider(mut v, "l3")
+            pref_row(mut v, "Sidebar counts", "Show how many projects each category has.", s.prefs.show_counts, .Toggle(5))
+            divider(mut v, "l4")
+            pref_row(mut v, "List view", "Start project pages as compact rows.", s.prefs.lists, .Toggle(3))
+        }
+    }
+    v.col("storageGroup", ui.Box { w: .Fill, gap: 12.0, pad: ui.Insets { top: 8.0 } }) { mut v =>
+        words(mut v, "title", "Your apps and data", 15.0, SEMIBOLD, TEXT)
+        v.col("storage", ui.Box { w: .Fill, style: frame }) { mut v =>
+            pref_row(mut v, "Confirm before removing", "Ask before an app or tool is uninstalled.", s.prefs.confirm_remove, .Toggle(6))
+            divider(mut v, "l1")
+            action_row(mut v, s, "Data folder", "Bookmarks, settings and installed apps are in ~/.local/share/bloodex.", "Open", .Open(data_dir(s.home)))
+            divider(mut v, "l2")
+            action_row(mut v, s, "Reset settings", "Go back to the defaults. Bookmarks and installed apps stay.", "Reset", .ResetSettings)
         }
     }
 }

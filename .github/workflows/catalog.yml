@@ -45,5 +45,5 @@ jobs:
           if gh release view registry >/dev/null 2>&1; then
             gh release upload registry index.json --clobber
           else
-            gh release create registry index.json --target main --title "Bloodex catalog" --notes "Reviewed projects for Bloodex." --latest=false
+            gh release create registry index.json --target main --title "Bloodex catalog" --notes "Reviewed projects for Bloodex." --prerelease
           fi

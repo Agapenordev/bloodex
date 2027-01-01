@@ -282,7 +282,7 @@
   const move = e => { const b = canvas.getBoundingClientRect(); pointer.x = (e.clientX - b.left) / b.width * 2 - 1; pointer.y = 1 - (e.clientY - b.top) / b.height * 2; pointer.on = e.target === canvas; if (resting()) { const old = hot; pick(); if (hot !== old) draw(); } };
   addEventListener('pointermove', move, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => pointer.on = false);
-  canvas.addEventListener('click', e => { move(e); pick(); if (hot >= 0) location.href = `apps/${CELLS[hot][0]}.html`; });
+  canvas.addEventListener('click', e => { move(e); pick(); if (hot >= 0) location.href = `/apps/${CELLS[hot][0]}`; });
 
   let seen = true, last = 0, running = false;
   function frame(now) {

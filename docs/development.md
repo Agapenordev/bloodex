@@ -7,6 +7,7 @@
 | `main.blood` | Command line entry point |
 | `catalog.blood` | The bundled catalog and search |
 | `registry.blood` | Downloading and caching new listings |
+| `upgrade.blood` | Finding and installing new versions of Bloodex |
 | `install.blood` | Downloads, checksums, installing and removing |
 | `social.blood` | GitHub figures, project descriptions and saved preferences |
 | `ui.blood`, `view.blood`, `art.blood` | App state, screens, and images |
@@ -36,7 +37,7 @@ The workflow lists every library the build needs, including `wgpu-native`, so it
 
 ## Where data is kept
 
-Everything is under `~/.local/share/bloodbank`, with links to installed commands in `~/.local/bin`. The folder uses an earlier name of the project, so that older installs keep working.
+Everything is under `~/.local/share/bloodex`, with links to installed commands in `~/.local/bin`. Early builds used `~/.local/share/bloodbank`. The first start moves that folder and leaves a link in its place, so older installs keep working.
 
 - `catalog.json`: listings fetched since the last build
 - `github.json`: GitHub figures
@@ -44,6 +45,14 @@ Everything is under `~/.local/share/bloodbank`, with links to installed commands
 - `saved`: bookmarks
 
 Bloodex falls back to the bundled copies when a cache is missing or damaged.
+
+## Updating itself
+
+Every few hours, and when it opens, the app asks GitHub for the newest `v*` release. If it's newer, the sidebar and Settings offer it. `bloodex update` does the same from a terminal. The new file has to match the release's `bloodex.sha256`, start, and report the right version before it replaces the running one. The version comes from `package.blood`; `build.sh` puts it inside the executable, so a development build never updates.
+
+## Icons
+
+`assets/icons/sources.txt` lists every project icon with its SHA-256 and where it came from. Files that Blood's SVG renderer can't draw, and formats it can't read, have a PNG in `assets/icons/rendered`. A project without an icon of its own gets one drawn by `art.blood`. The website uses the same pictures through `bloodex catalog --icons`.
 
 ## Installing
 
@@ -63,10 +72,10 @@ Star counts are refreshed through the GitHub CLI if you're signed in to it. With
 python3 website/build.py
 ```
 
-Needs Python 3.12+ and a finished `./build.sh`. Open `website/dist/index.html` or serve the folder from any static host. It has a page for every project and for every program with a counterpart.
+Needs Python 3.12+ and a finished `./build.sh`. Links leave out `.html`, so preview `website/dist` with a server that fills it in, as GitHub Pages does: `npx serve website/dist`. It has a page for every project and for every program with a counterpart.
 
 `python3 website/platforms.py` refreshes `website/platforms.json`, which records the systems each project publishes downloads for. Put a `bloodex.exe` or `bloodex-macos` beside `target/release/bloodex` and the download page offers it. Until then that system says "Coming soon".
 
-[`website.yml`](../.github/workflows/website.yml) publishes the site to [bloodex.org](https://bloodex.org) after every release, and when something in `website/` changes on `main`. It builds from the released app, so the checksum on the download page is the released file's.
+[`website.yml`](../.github/workflows/website.yml) publishes the site to [bloodex.org](https://bloodex.org) after every release, and when something in `website/` changes on `main`. It builds from the released app, so the checksum on the download page is the released file's. While the version in `package.blood` has no release, it uses the newest build from `main` and the site says the download is coming.
 
 The blood cells are drawn with WebGL in `website/cells.js`. They pause offscreen, hold still with reduced motion, lower their resolution and then hold still on slow graphics, and fall back to `still.jpg` without WebGL. Their icons are in `cells.jpg`, in the order listed in `build.py`.

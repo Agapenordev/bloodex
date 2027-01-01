@@ -65,7 +65,7 @@ priv fn star_compact(n: u64) -> str {
 priv fn load_stats(home: str, exe: [u8]) -> Vec<Repo> needs { std.sys.Fs } {
     let source = resource(exe, "github", "github.json")
     let rows = std.json.decode<Vec<Repo>>(source.view_of().to_str() ?? "") ?? []
-    let file = "$home/.local/share/bloodbank/github.json"
+    let file = "${data_dir(home)}/github.json"
     if (try std.sys.Fs.stat(file)) is .Ok(info) && info.len < LIMIT {
         let saved = std.json.decode<Vec<Repo>>(std.sys.Fs.read_text(file) ?? "") ?? []
         for row in saved { rows.push(row.clone()) }
@@ -108,7 +108,7 @@ priv fn github_stats(home: str, names: Vec<str>) -> Vec<Repo> needs { std.sys.Pr
         for row in batch { rows.push(row.clone()) }
     }
     if !rows.is_empty() {
-        let dir = "$home/.local/share/bloodbank"
+        let dir = data_dir(home)
         std.sys.Fs.make_dir_all(dir) ?? ()
         std.sys.Fs.write_atomic("$dir/github.json", std.bytes.of_str(std.json.encode(rows))) ?? ()
     }
@@ -124,14 +124,15 @@ priv struct Preferences {
     show_stars: bool = true
     show_counts: bool = true
     confirm_remove: bool = true
+    auto_update: bool = true
 }
 
 priv fn preferences(home: str) -> Preferences needs { std.sys.Fs } {
-    std.json.decode<Preferences>(std.sys.Fs.read_text("$home/.local/share/bloodbank/settings.json") ?? "") ?? Preferences {}
+    std.json.decode<Preferences>(std.sys.Fs.read_text("${data_dir(home)}/settings.json") ?? "") ?? Preferences {}
 }
 
 priv fn save_preferences(home: str, prefs: Preferences) needs { std.sys.Fs } fails { std.sys.IoError } {
-    let dir = "$home/.local/share/bloodbank"
+    let dir = data_dir(home)
     std.sys.Fs.make_dir_all(dir)?
     std.sys.Fs.write_atomic("$dir/settings.json", std.bytes.of_str(std.json.encode(prefs)))?
 }

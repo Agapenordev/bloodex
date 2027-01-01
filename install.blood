@@ -40,22 +40,36 @@ pub fn executable(a: App, archive: [u8]) -> Vec<u8> fails { Problem } {
 priv fn bundled(a: App) -> bool { a.kind == "Desktop" && (a.asset == "" || a.asset.ends_with(".tar.gz")) }
 
 priv fn download(a: App) -> Vec<u8> needs { std.sys.Process } fails { Problem } {
-    let max: u64 = if bundled(a) { 134_217_728 } else { 33_554_432 }
-    let secs = if bundled(a) { "180" } else { "90" }
+    if bundled(a) { fetch(a.url(), a.name, 134_217_728, "180")? } else { fetch(a.url(), a.name, 33_554_432, "90")? }
+}
+
+priv fn fetch(url: str, what: str, max: u64, secs: str) -> Vec<u8> needs { std.sys.Process } fails { Problem } {
     let cmd = std.sys.command("curl")
     cmd.args = ["-q", "--fail", "--silent", "--show-error", "--location", "--proto", "=https",
-                "--max-time", secs, "--max-filesize", "$max", a.url()]
+                "--max-time", secs.clone(), "--max-filesize", "$max", url.clone()]
     let .Ok(result) = try std.sys.run_bytes(cmd, max) else {
         fail Problem { message: "Could not run curl. Check that it is installed." }
     }
     if result.truncated || (result.status != .Code { code: 0 }) {
-        fail Problem { message: "Could not download ${a.name}. Check your connection." }
+        fail Problem { message: "Could not download $what. Check your connection." }
     }
     result.stdout
 }
 
 pub fn App.path(a: App, home: str) -> str { "$home/.local/bin/${a.command()}" }
-priv fn storage(a: App, home: str) -> str { "$home/.local/share/bloodbank/${a.name}-${a.version}" }
+pub fn data_dir(home: str) -> str { "$home/.local/share/bloodex" }
+priv fn old_dir(home: str) -> str { "$home/.local/share/bloodbank" }
+
+// Early builds kept everything in "bloodbank". Move it and leave a link there, because installed
+// commands and running apps still point into that folder.
+pub fn adopt_data(home: str) needs { std.sys.Fs } {
+    let (old, new) = (old_dir(home), data_dir(home))
+    if (std.sys.Fs.read_link(old) ?? "") != "" || !(std.sys.Fs.exists(old) ?? false) || (std.sys.Fs.exists(new) ?? true) { return }
+    if (try std.sys.Fs.rename(old, new)).is_err() { return }
+    if (try std.sys.Fs.symlink(new, old)).is_err() { std.sys.Fs.rename(new, old) ?? () }
+}
+
+priv fn storage(a: App, home: str) -> str { "${data_dir(home)}/${a.name}-${a.version}" }
 
 priv fn target(a: App, home: str) -> str {
     if bundled(a) { return "${storage(a, home)}/${a.folder}${a.command()}" }
@@ -63,7 +77,9 @@ priv fn target(a: App, home: str) -> str {
 }
 
 pub fn managed(a: App, home: str) -> bool needs { std.sys.Fs } {
-    a.guide == "" && (std.sys.Fs.read_link(a.path(home)) ?? "") == target(a, home)
+    if a.guide != "" { return false }
+    let link = std.sys.Fs.read_link(a.path(home)) ?? ""
+    link == target(a, home) || link == target(a, home).replace(data_dir(home), old_dir(home))
 }
 
 priv fn write_new(dest: str, mode: u32, data: [u8]) needs { std.sys.Fs } fails { std.sys.IoError } {
@@ -78,7 +94,7 @@ priv fn write_new(dest: str, mode: u32, data: [u8]) needs { std.sys.Fs } fails {
 
 pub fn publish(a: App, home: str, data: [u8]) needs { std.sys.Fs } fails { std.sys.IoError } {
     std.sys.Fs.make_dir_all("$home/.local/bin")?
-    std.sys.Fs.make_dir_all("$home/.local/share/bloodbank")?
+    std.sys.Fs.make_dir_all(data_dir(home))?
     let dest = target(a, home)
     write_new(dest, 0o755, data)?
     errdefer std.sys.Fs.remove(dest) ?? ()
@@ -92,7 +108,7 @@ pub fn bundle(a: App, home: str, archive: [u8]) needs { std.sys.Fs } fails { Pro
     let bytes = std.compress.gzip.decompress(archive, 201_326_592) ?? []
     let root = storage(a, home)
     std.sys.Fs.make_dir_all("$home/.local/bin")?
-    std.sys.Fs.make_dir_all("$home/.local/share/bloodbank")?
+    std.sys.Fs.make_dir_all(data_dir(home))?
     std.sys.Fs.create_dir_mode(root, 0o700)?
     errdefer std.sys.Fs.remove_tree(root) ?? ()
     let reader = tar.Reader.new()
