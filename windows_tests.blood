@@ -94,3 +94,25 @@ test "a Windows install leaves a working command and removes cleanly" {
         assert perform(app, home, true) != "" && perform(app, home, false).contains("already exists")
     }
 }
+
+@target(os: "windows")
+test "an update replaces a running program on Windows" {
+    provide { std.sys.SystemEnv, std.sys.SystemFs, std.sys.SystemProcess } {
+        let dir = std.r#test.TempDir.with_prefix("bloodex_up")?
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let home = dir.path().replace("\\", "/")
+        let path = "$home/bloodex.exe"
+        std.sys.Fs.write("$home/new.c", std.bytes.of_str("#include <stdio.h>\nint main(void) { puts(\"bloodex 9.9.9\"); return 0; }\n"))?
+        let cc = std.sys.command("clang")
+        cc.args = ["-o", "$home/new.exe", "$home/new.c"]
+        assert std.sys.run_bytes(cc, 65536)?.status == .Code { code: 0 }
+        let fresh = std.sys.Fs.read("$home/new.exe")?
+        // Ping plays the running Bloodex for a few seconds.
+        std.sys.Fs.write(path, std.sys.Fs.read("C:/Windows/System32/ping.exe")?)?
+        assert spawn(path, ["-n", "6", "127.0.0.1"])
+        assert !swapped(path, "8.0.0", fresh)
+        assert std.sys.Fs.read(path)? != fresh && !(std.sys.Fs.exists("$path.update.exe") ?? true)
+        assert swapped(path, "9.9.9", fresh)
+        assert std.sys.Fs.read(path)? == fresh && (std.sys.Fs.exists("$path.old") ?? false)
+    }
+}

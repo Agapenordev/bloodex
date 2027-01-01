@@ -109,6 +109,7 @@ priv fn exercise(home: str) needs { std.sys.Fs, std.sys.Process } fails { std.sy
     assert perform(a, home, true) == ""
 }
 
+@target(os: "linux")
 test "install and removal preserve unrelated files and broken links" {
     provide { std.sys.Host } {
         let .Ok(dir) = try std.r#test.TempDir.with_prefix("store") else { assert false; return }
@@ -124,6 +125,7 @@ test "short command searches do not match inside unrelated words" {
     assert apps[6].matches("PS")
 }
 
+@target(os: "linux")
 test "raw desktop executables install as single files and remove cleanly" {
     provide { std.sys.Host } {
         let .Ok(dir) = try std.r#test.TempDir.with_prefix("rawdesktop") else { assert false; return }
@@ -142,6 +144,7 @@ test "raw desktop executables install as single files and remove cleanly" {
     }
 }
 
+@target(os: "linux")
 test "desktop bundles retain helpers, skip links and roll back incomplete installs" {
     provide { std.sys.Host } {
         let .Ok(dir) = try std.r#test.TempDir.with_prefix("bundle") else { assert false; return }
@@ -178,6 +181,7 @@ test "desktop bundles retain helpers, skip links and roll back incomplete instal
     }
 }
 
+@target(os: "linux")
 test "bloodshot is a pinned installable desktop bundle with verified sha" {
     let a = for app in catalog() { if app.name == "bloodshot" { break app } } else { assert false; return }
     assert a.guide == "" && a.kind == "Desktop" && a.version == "0.1.2"

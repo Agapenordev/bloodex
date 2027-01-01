@@ -18,6 +18,7 @@ priv fn swapped(path: str, version: str, data: [u8]) -> bool needs { std.sys.Fs,
     done.is_some()
 }
 
+@target(os: "linux")
 test "an update replaces the program only if it starts and names its version" {
     provide { std.sys.Host } {
         let .Ok(dir) = try std.r#test.TempDir.with_prefix("upgrade") else { assert false; return }
@@ -36,6 +37,7 @@ test "an update replaces the program only if it starts and names its version" {
     }
 }
 
+@target(os: "linux")
 test "the old data folder moves once and its installs keep working" {
     provide { std.sys.Host } {
         let .Ok(dir) = try std.r#test.TempDir.with_prefix("adopt") else { assert false; return }
