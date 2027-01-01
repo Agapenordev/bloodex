@@ -1,0 +1,19 @@
+{
+  "name": "bloodmotion",
+  "repo": "bikinmotion/bloodmotion",
+  "kind": "CLI",
+  "group": "Media",
+  "alternative": "HyperFrames",
+  "instead": "HyperFrames",
+  "summary": "Render HTML animations to video without a browser.",
+  "features": [
+    "Turn HTML, CSS, SVG, canvas and GSAP pages into MP4, WebM, MOV or GIF.",
+    "Render again after a change and only the changed frames are drawn.",
+    "Check a page for anything the engine can't draw.",
+    "Make many videos from one page and a list of texts."
+  ],
+  "note": "Needs ffmpeg for anything above draft quality. Runs on Linux, Windows 10 and later, and Macs with Apple silicon. WebGL pages don't work on macOS yet. A page can run scripts and read your files, so only render pages you trust.",
+  "guide": "https://github.com/bikinmotion/bloodmotion#install",
+  "version": "",
+  "example": "bloodmotion render film/ -o film.mp4"
+}
