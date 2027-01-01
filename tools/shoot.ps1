@@ -35,8 +35,12 @@ $o = New-Object W+P; [void][W]::ClientToScreen($h, [ref]$o)
 function Click($x, $y) { [void][W]::SetCursorPos($o.X + $x, $o.Y + $y); Start-Sleep -Milliseconds 150; [W]::mouse_event(2, 0, 0, 0, 0); [W]::mouse_event(4, 0, 0, 0, 0); Start-Sleep 2 }
 Start-Sleep 4; Shot 'discover'
 Click 92 220; Shot 'desktop'
-Click 420 260; Shot 'project'
-Click 92 250; Click 360 250; Shot 'files'
+Click 92 72; Click 256 395; Shot 'project'
+Click 305 219; Start-Sleep 12; Shot 'installed'
+Click 305 219; Start-Sleep 5; Shot 'opened'
+Get-Process | Where-Object Path -like '*\Bloodex\*' | ForEach-Object { "started $($_.Path)"; if ($_.Id -ne $p.Id) { $_.Kill() } }
+Click 92 190; Click 92 627; Shot 'library'
+Click 92 660; Shot 'settings'
 $clock.Restart(); [void]$p.CloseMainWindow(); [void]$p.WaitForExit(20000)
 "closed after $($clock.ElapsedMilliseconds) ms, exit code $($p.ExitCode)"
 Get-Content "$Out\stderr.txt"

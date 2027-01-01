@@ -1164,18 +1164,23 @@ priv fn screenshot_view(mut v: ui.View<Msg>, s: Store, i: u64, w: f32) {
 
 priv fn heading(mut v: ui.View<Msg>, text: str) { words(mut v, "title", text, 20.0, SEMIBOLD, TEXT) }
 
+priv fn notice(mut v: ui.View<Msg>, key: str, title: str, text: str) {
+    let note = v.style(ui.Style { bg: .Some(rgb(0x261f1b)), radius: 12.0, border: .Some(rgb(0x493525)), border_w: 1.0 })
+    v.col(key, ui.Box { w: .Fill, gap: 6.0, pad: ui.Insets.all(16.0), style: note }) { mut v =>
+        words(mut v, "heading", title, 14.5, SEMIBOLD, 0xf3c591)
+        prose(mut v, "text", text, 14.5, 0xe7d9ca, .Fill)
+    }
+}
+
 priv fn detail_left(mut v: ui.View<Msg>, s: Store, i: u64, left: f32) {
     let app = s.apps[i]
     let cli = app.kind == "CLI"
     let warning = app.name == "bludcord"
     let info = if i < s.info.len() { s.info[i].clone() } else { Info { about: app.summary.clone(), features: app.features.clone() } }
     v.col("left", ui.Box { w: px(left), gap: 32.0 }) { mut v =>
-        if warning {
-            let note = v.style(ui.Style { bg: .Some(rgb(0x261f1b)), radius: 12.0, border: .Some(rgb(0x493525)), border_w: 1.0 })
-            v.col("notice", ui.Box { w: .Fill, gap: 6.0, pad: ui.Insets.all(16.0), style: note }) { mut v =>
-                words(mut v, "heading", "Before signing in", 14.5, SEMIBOLD, 0xf3c591)
-                prose(mut v, "warning", app.note, 14.5, 0xe7d9ca, .Fill)
-            }
+        if warning { notice(mut v, "signing", "Before signing in", app.note) }
+        if on_windows() && app.guide != "" && (cli || app.kind == "Desktop") {
+            notice(mut v, "missing", "No Windows version to install here", "Its page may offer one, or the steps to build it yourself.")
         }
         if s.preview_ratio > 0.0 { screenshot_view(mut v, s, i, left) }
         v.col("about", ui.Box { w: .Fill, gap: 12.0 }) { mut v =>

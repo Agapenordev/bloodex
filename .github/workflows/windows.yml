@@ -38,7 +38,7 @@ jobs:
       - name: Try the commands
         run: |
           cd target/release
-          llvm-objdump -p bloodex.exe | grep 'DLL Name'
+          ! llvm-objdump -p bloodex.exe | grep -i 'DLL Name: \(vcruntime\|msvcp\)'
           ./bloodex.exe --version | cat
           ./bloodex.exe search grep | cat
           ./bloodex.exe install bgrep | cat
@@ -46,6 +46,26 @@ jobs:
           powershell -Command "[Environment]::GetEnvironmentVariable('Path','User')" | tr ';' '\n' | grep -c 'Bloodex.bin'
           ./bloodex.exe remove bgrep | cat
           sha256sum bloodex.exe | tee bloodex.exe.sha256
+
+      - name: Install every project once
+        run: |
+          cd target/release
+          for name in $("$(command -v python3 || command -v python)" -c "import json; print(*(a['name'] for a in json.load(open('../../assets/windows.json'))))"); do
+            ./bloodex.exe install "$name" > out.txt 2>&1 || { echo "FAILED $name: $(cat out.txt)"; continue; }
+            cmd=$(ls -t "$LOCALAPPDATA/Bloodex/bin" | head -1)
+            case $name in bludcord|hemoglobin|blood-office|transfuse|switchblade|ichr|bloodterm|hemoglobird|bloodasr|bloodclicker|bloodsnap) echo "ok $name ($cmd)" ;;
+            *) echo "ok $name ($cmd): $(timeout 10 cmd //c "$LOCALAPPDATA\\Bloodex\\bin\\$cmd" --version 2>&1 < /dev/null | head -1)" ;; esac
+            ./bloodex.exe remove "$name" > out.txt 2>&1 || echo "NOT REMOVED $name: $(cat out.txt)"
+          done
+          ls "$LOCALAPPDATA/Bloodex" "$LOCALAPPDATA/Bloodex/bin"
+
+      - name: Build and try the installer
+        run: |
+          iscc=$(ls "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" 2>/dev/null) || { choco install innosetup -y --no-progress | tail -2; iscc="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"; }
+          MSYS2_ARG_CONV_EXCL='*' "$iscc" /Q "/DVersion=$(sed -n 's/^ *version: "\(.*\)".*/\1/p' package.blood)" 'tools\setup.iss'
+          MSYS2_ARG_CONV_EXCL='*' ./target/release/bloodex-setup.exe /VERYSILENT /SUPPRESSMSGBOXES
+          "$LOCALAPPDATA/Programs/Bloodex/bloodex.exe" --version | cat
+          ls "$APPDATA/Microsoft/Windows/Start Menu/Programs/Bloodex.lnk"
 
       - name: Look at the window
         if: '!cancelled()'
@@ -59,4 +79,5 @@ jobs:
           path: |
             target/release/bloodex.exe
             target/release/bloodex.exe.sha256
+            target/release/bloodex-setup.exe
             shots

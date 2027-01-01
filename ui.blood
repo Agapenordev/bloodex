@@ -186,7 +186,7 @@ priv const SECOND: u64 = 1_000_000_000
 
 pub fn phrases() -> Vec<str> { ["desktop apps", "developer tools", "a faster grep", "pixel art", "JSON tools", "a Discord client"] }
 // Projects that Discover shows with a screenshot, best first.
-priv fn desktop_picks() -> Vec<str> { ["bludcord", "blodo", "blood-office", "transfuse", "bloodlust", "fullbleed"] }
+priv fn desktop_picks() -> Vec<str> { if on_windows() { return ["blood-office", "transfuse", "hemoglobird", "bloodsnap"] }; ["bludcord", "blodo", "blood-office", "transfuse", "bloodlust", "fullbleed"] }
 priv fn maker_picks() -> Vec<str> { ["serumui", "duniya", "heme", "batatui", "baku", "oxy"] }
 priv fn pictured() -> Vec<str> {
     let all = desktop_picks()
@@ -194,7 +194,7 @@ priv fn pictured() -> Vec<str> {
     all
 }
 priv const THUMB: u64 = 1_000_000
-priv fn highlights() -> Vec<str> { ["bloodshot", "switchblade", "hemoglobin"] }
+priv fn highlights() -> Vec<str> { if on_windows() { return ["switchblade", "hemoglobin", "bludcord"] }; ["bloodshot", "switchblade", "hemoglobin"] }
 
 pub fn Store.busy(s: Store, i: u64) -> bool {
     for job in s.queue { if job.0 == i { return true } }
