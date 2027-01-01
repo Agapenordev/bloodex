@@ -618,9 +618,10 @@ priv fn picture_card(mut v: ui.View<Msg>, s: Store, i: u64, w: f32) {
         v.row("foot", ui.Box { h: px(76.0), gap: 12.0, align: .Center, pad: ui.Insets { left: 16.0, right: 14.0 } }) { mut v =>
             v.image("icon", ui.Size.new(40.0, 40.0), s.icons[i])
             handoff(mut v, s, i)
+            let room = if s.busy(i) { w - 20.0 } else { w } // "Installing" is wider than "Install"
             v.col("id", ui.Box { gap: 4.0 }) { mut v =>
-                words(mut v, "name", fit(project_name(app), 15.0, w - 190.0), 15.0, SEMIBOLD, TEXT)
-                versus(mut v, s, i, 12.5, w - 176.0)
+                words(mut v, "name", fit(project_name(app), 15.0, room - 190.0), 15.0, SEMIBOLD, TEXT)
+                versus(mut v, s, i, 12.5, room - 176.0)
             }
             main_action(mut v, s, i, false)
         }
@@ -635,9 +636,10 @@ priv fn tile(mut v: ui.View<Msg>, s: Store, i: u64, w: f32) {
         v.on_click(.Detail(i))
         v.image("icon", ui.Size.new(40.0, 40.0), s.icons[i])
         handoff(mut v, s, i)
+        let room = if s.busy(i) { w - 20.0 } else { w }
         v.col("id", ui.Box { gap: 4.0 }) { mut v =>
-            words(mut v, "name", fit(project_name(app), 15.0, w - 170.0), 15.0, SEMIBOLD, TEXT)
-            versus(mut v, s, i, 12.5, w - 160.0)
+            words(mut v, "name", fit(project_name(app), 15.0, room - 170.0), 15.0, SEMIBOLD, TEXT)
+            versus(mut v, s, i, 12.5, room - 160.0)
         }
         main_action(mut v, s, i, false)
     }

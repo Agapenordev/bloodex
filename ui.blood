@@ -910,6 +910,10 @@ pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, ui.Wi
             let spent = (std.sys.Clock.now() - start) / 1_000_000
             wait = if moving { if spent < 4 { 4 - spent } else { 0 } } else { idle(s) }
         }
+        // The window goes first, so closing never waits for the network. Only a running install or update gets to finish.
+        sh.close()
+        if s.quit && !spawn(program, []) { std.sys.Stdio.eprintln("Updated. Start Bloodex again to use it.") }
+        if !s.sent && !(s.upgrade is .Fetching(_)) { std.os.exit(0) }
         std.sync.Channel.close(requests)
         std.tasks.Task.join_ok(move refresh)
         std.sync.Channel.close(lookups)
@@ -927,6 +931,5 @@ pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, ui.Wi
     std.sync.Channel.release(move done)
     std.sync.Channel.release(move painter)
     std.sync.Channel.release(move art)
-    if s.quit && !spawn(program, []) { std.sys.Stdio.eprintln("Updated. Start Bloodex again to use it.") }
     0
 }
