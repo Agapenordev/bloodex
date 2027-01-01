@@ -37,7 +37,7 @@ pub fn executable(a: App, archive: [u8]) -> Vec<u8> fails { Problem } {
     }
 }
 
-priv fn bundled(a: App) -> bool { if on_windows() { return a.asset.ends_with(".zip") };  a.kind == "Desktop" && (a.asset == "" || a.asset.ends_with(".tar.gz")) }
+priv fn bundled(a: App) -> bool { if on_windows() { return a.asset.ends_with(".zip") };  (a.kind == "Desktop" || a.bundle) && (a.asset == "" || a.asset.ends_with(".tar.gz")) }
 
 priv fn download(a: App) -> Vec<u8> needs { std.sys.Process } fails { Problem } {
     if bundled(a) { fetch(a.url(), a.name, 134_217_728, "180")? } else { fetch(a.url(), a.name, 33_554_432, "90")? }
@@ -106,7 +106,7 @@ pub fn publish(a: App, home: str, data: [u8]) needs { std.sys.Fs } fails { std.s
     std.sys.Fs.symlink(dest, a.path(home))?
 }
 
-// Desktop releases need sibling libraries, fonts and helpers. Only regular files
+// Desktop releases and some commands need sibling libraries, fonts and helpers. Only regular files
 // enter a newly created private directory. Never follow archive links or run setup scripts.
 pub fn bundle(a: App, home: str, archive: [u8]) needs { std.sys.Fs } fails { Problem, std.sys.IoError } {
     verify(a, archive)?

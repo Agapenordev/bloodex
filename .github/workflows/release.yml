@@ -99,6 +99,9 @@ jobs:
           cmd //c "$LOCALAPPDATA\\Bloodex\\bin\\bgrep.cmd" --version
           powershell -Command "[Environment]::GetEnvironmentVariable('Path','User')" | tr ';' '\n' | grep -c 'Bloodex.bin'
           ./bloodex.exe remove bgrep | cat
+          ./bloodex.exe install bloodmotion | cat
+          cmd //c "$LOCALAPPDATA\\Bloodex\\bin\\bloodmotion.cmd" --version
+          ./bloodex.exe remove bloodmotion | cat
           sha256sum bloodex.exe | tee bloodex.exe.sha256
 
       - name: Build and try the installer

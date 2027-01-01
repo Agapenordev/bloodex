@@ -1,6 +1,8 @@
+import hashlib
 import io
 import json
 import unittest
+import zlib
 from unittest.mock import patch
 from urllib.error import HTTPError
 
@@ -21,6 +23,8 @@ class RegistryTest(unittest.TestCase):
 
     def test_unsafe_fields(self):
         catalog.validate(self.app)
+        with self.assertRaises(ValueError):
+            catalog.validate({**self.app, "asset": "sample", "folder": "", "bundle": True})
         for key, value in (("name", "../app"), ("folder", "bin/../"), ("repo", "a/b/c"),
                            ("guide", "file:///etc"), ("sha", "x" * 64), ("asset", "--help")):
             with self.subTest(key=key), self.assertRaises(ValueError):
@@ -45,12 +49,45 @@ class RegistryTest(unittest.TestCase):
         catalog.github("owner/sample")
         self.assertEqual(urlopen.call_args[0][0].get_header("Authorization"), "Bearer secret")
 
+    def test_old_apps_get_a_link_instead_of_a_bundle(self):
+        feed = catalog.build(3)
+        new, old = json.loads(feed), json.loads(catalog.for_old_apps(feed))
+        self.assertEqual([a["name"] for a in new["apps"]], [a["name"] for a in old["apps"]])
+        self.assertTrue(next(a for a in new["apps"] if a["name"] == "bloodmotion")["bundle"])
+        for app in old["apps"]:
+            app.pop("icon", None)
+            catalog.validate(app)
+        self.assertEqual(next(a for a in old["apps"] if a["name"] == "bloodmotion")["guide"], "https://github.com/bikinmotion/bloodmotion")
+
+    def test_icons(self):
+        def part(kind, data):
+            return len(data).to_bytes(4, "big") + kind + data + zlib.crc32(kind + data).to_bytes(4, "big")
+
+        def png(width, height):
+            head = part(b"IHDR", width.to_bytes(4, "big") + height.to_bytes(4, "big") + b"\x08\x06\0\0\0")
+            return b"\x89PNG\r\n\x1a\n" + head + part(b"IDAT", b"picture") + part(b"IEND", b"")
+
+        good = png(256, 256)
+        catalog.check_icon(good)
+        for bad in (b"", b"<svg/>", png(256, 200), png(64, 64), png(4096, 4096), good[:-4], good + b"extra", good.replace(b"picture", b"Picture"), good + b"x" * 200000):
+            with self.subTest(bad=bad[:40]), self.assertRaises(ValueError):
+                catalog.check_icon(bad)
+        app = next(a for a in json.loads(catalog.build(1))["apps"] if a["name"] == "bloodmotion")
+        self.assertEqual(app["icon"], hashlib.sha256((catalog.ROOT / "icons/bloodmotion.png").read_bytes()).hexdigest())
+
+    @patch("catalog.subprocess.check_output")
+    def test_icon_goes_with_its_project(self, diff):
+        for files in (b"registry/icons/bloodmotion.png\0", b"registry/apps/bloodmotion.json\0registry/icons/bloodmotion.png\0"):
+            diff.return_value = files
+            self.assertEqual(catalog.changed_apps("base", True), [catalog.ROOT / "apps/bloodmotion.json"])
+
     @patch("catalog.subprocess.check_output")
     def test_only_one_manifest_per_submission(self, diff):
         app = b"registry/apps/timbre-blood.json\0"
         diff.return_value = app
         self.assertEqual(catalog.changed_apps("base", True), [catalog.ROOT / "apps/timbre-blood.json"])
-        diff.return_value = app + b"registry/catalog.py\0"
-        with self.assertRaisesRegex(ValueError, "exactly one"):
-            catalog.changed_apps("base", True)
+        for extra in (b"registry/catalog.py\0", b"registry/icons/other.png\0", b"registry/icons/timbre-blood.svg\0"):
+            diff.return_value = app + extra
+            with self.assertRaisesRegex(ValueError, "one project"):
+                catalog.changed_apps("base", True)
         self.assertEqual(catalog.changed_apps("base", False), [catalog.ROOT / "apps/timbre-blood.json"])

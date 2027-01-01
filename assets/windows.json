@@ -105,6 +105,13 @@
   "path": "bloodmcp.exe"
  },
  {
+  "name": "bloodmotion",
+  "version": "0.5.0",
+  "asset": "bloodmotion-0.5.0-windows-x86_64.zip",
+  "sha": "58ce39f8a9d78d338fc0312b24ada10e8effeda209a5ab98de020636aec819ac",
+  "path": "bloodmotion/bloodmotion.exe"
+ },
+ {
   "name": "bloodpdf",
   "version": "1.7.0",
   "asset": "bloodpdf-v1.7.0-windows-x86_64.zip",

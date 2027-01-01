@@ -85,7 +85,7 @@ bloodex update              # get the newest Bloodex
 
 If it's written in Blood and the source is public, it can be listed.
 
-1. Add one small JSON file to [`registry/apps`](registry/apps).
+1. Add one small JSON file to [`registry/apps`](registry/apps), and an icon to [`registry/icons`](registry/icons) if it has one.
 2. Open a pull request.
 
 The [submission guide](registry/CONTRIBUTING.md) has the format, an example to copy and a badge for your README if you'd like one. A maintainer reads the source and checks the claims before merging. That review isn't a security audit, so still look at a project before you trust it.

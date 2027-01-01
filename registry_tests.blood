@@ -31,6 +31,9 @@ test "catalog refuses unsafe releases and duplicate command names" {
     a.sha = "1234"
     assert !valid_entry(a)
     a = submission()
+    a.icon = "../../etc/passwd"
+    assert !valid_entry(a)
+    a = submission()
     a.repo = "bad/repo?x"
     assert !valid_entry(a)
     a = submission()
@@ -72,4 +75,23 @@ test "alternative labels keep brand spelling and match secondary products" {
         }
     }
     assert checked == 2
+}
+
+test "a submitted icon is used only when it matches its checksum" {
+    provide { std.sys.Host } {
+        let .Ok(dir) = try std.r#test.TempDir.with_prefix("icons") else { assert false; return }
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let home = dir.path()
+        let data = std.sys.Fs.read("registry/icons/bloodmotion.png") ?? []
+        let icon = std.enc.hex_str(std.crypto.sha256(data))
+        let file = icon_file(home, icon)
+        std.sys.Fs.make_dir_all("${data_dir(home)}/icons") ?? ()
+        std.sys.Fs.write("$file.part", std.bytes.of_str("something else")) ?? ()
+        keep_icon(home, icon)
+        assert !(std.sys.Fs.exists(file) ?? true) && !(std.sys.Fs.exists("$file.part") ?? true)
+        std.sys.Fs.write("$file.part", data) ?? ()
+        keep_icon(home, icon)
+        assert (std.sys.Fs.read(file) ?? []) == data
+        assert icon_art([], home, "no-such-project", icon, 96).w == 256
+    }
 }

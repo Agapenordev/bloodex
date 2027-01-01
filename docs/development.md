@@ -56,7 +56,7 @@ Every few hours, and when it opens, the app asks GitHub for the newest `v*` rele
 
 ## Installing
 
-Direct installs are Linux x86-64 releases from [Anomaly](https://anoma.ly) or a project's GitHub Releases, each pinned by version and SHA-256. A command-line install keeps one executable. A desktop app keeps its libraries beside it in a versioned folder. Links inside archives are skipped. Tools without a pinned release open the maintainer's guide instead.
+Direct installs are Linux x86-64 releases from [Anomaly](https://anoma.ly) or a project's GitHub Releases, each pinned by version and SHA-256. A command-line install keeps one executable, or its whole folder if the entry says `bundle`. A desktop app keeps its libraries beside it in a versioned folder. Links inside archives are skipped. Tools without a pinned release open the maintainer's guide instead.
 
 ### On Windows
 
@@ -68,7 +68,7 @@ Installs go to `AppData\Local\Bloodex`, one folder per version. `bin` holds a sm
 
 ## Catalog updates
 
-The app downloads `index.json` from this repository's `registry` release when it starts, or when you choose **Settings → Refresh now**. New listings appear right away. Changes to existing ones show up after a restart. An update never installs or upgrades anything.
+The app downloads `catalog.json` from this repository's `registry` release when it starts, or when you choose **Settings → Refresh now**. New listings appear right away. Changes to existing ones show up after a restart. An update never installs or upgrades anything. Icons of submitted projects come from `registry/icons` on `main`; the catalog lists each one's SHA-256, and a file that doesn't match is thrown away.
 
 The release is published by [`catalog.yml`](../.github/workflows/catalog.yml) after the owner merges a submission. [The registry guide](../registry/README.md) walks through reviewing one.
 

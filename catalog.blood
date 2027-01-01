@@ -23,6 +23,10 @@ pub struct App {
     repo: str = ""
     asset: str = ""
     folder: str = ""
+    // A command that needs the files around it, so its whole folder is kept.
+    bundle: bool = false
+    // SHA-256 of the icon that came with a submission.
+    icon: str = ""
 }
 
 pub fn App.command(a: App) -> str {

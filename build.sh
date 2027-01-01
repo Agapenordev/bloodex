@@ -40,6 +40,10 @@ for file in assets/thumbs/*.jpg; do
     name=${file##*/}
     set -- "$@" "thumb.${name%.*}=$file"
 done
+for file in registry/icons/*.png; do
+    name=${file##*/}
+    set -- "$@" "icon.${name%.*}=$file"
+done
 set -- "$@" "registry=$fetched/index.json" "version=$fetched/version" icon_notices=assets/icons/NOTICES.txt \
     github=assets/github.json details=assets/details.json serum_license=assets/SerumUI-LICENSE.txt \
     regular=assets/fonts/Inter-Regular.ttf medium=assets/fonts/Inter-Medium.ttf semibold=assets/fonts/Inter-SemiBold.ttf \

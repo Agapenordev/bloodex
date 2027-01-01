@@ -1037,7 +1037,7 @@ priv fn facts(mut v: ui.View<Msg>, s: Store, i: u64, w: f32) {
         if app.guide == "" { fact(mut v, "Runs on", if on_windows() { "Windows x86-64" } else { "Linux x86-64" }, w) }
         fact(mut v, "License", if has_license(data) { data.license.clone() } else { "See repository" }, w)
         divider(mut v, "ruleRepo")
-        fact(mut v, if own { "GitHub stars" } else { "Blood repo stars" }, comma_u64(data.stars), w)
+        if data.repo != "" { fact(mut v, if own { "GitHub stars" } else { "Blood repo stars" }, comma_u64(data.stars), w) }
         if own {
             if data.created != "" {
                 fact(mut v, "Forks", comma_u64(data.forks), w)

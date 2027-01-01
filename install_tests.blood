@@ -145,13 +145,16 @@ test "raw desktop executables install as single files and remove cleanly" {
 }
 
 @target(os: "linux")
-test "desktop bundles retain helpers, skip links and roll back incomplete installs" {
+test "bundles retain helpers, skip links and roll back incomplete installs" {
     provide { std.sys.Host } {
         let .Ok(dir) = try std.r#test.TempDir.with_prefix("bundle") else { assert false; return }
         defer std.r#test.TempDir.close_quiet(move dir)
         let home = dir.path()
         let a = catalog()[0]
-        a.kind = "Desktop"
+        assert !bundled(a)
+        a.asset = "bgrep.tar.gz"
+        a.bundle = true
+        assert bundled(a)
         a.folder = "bin/"
         let writer = tar.Writer.new()
         let bytes: Vec<u8> = []

@@ -98,6 +98,7 @@ pub fn main() -> u8 {
                 Problem { message } => { std.sys.Stdio.eprintln(message); return 1 }
                 std.sys.IoError { path, kind } => { std.sys.Stdio.eprintln("Catalog error ($kind) at $path"); return 1 }
             }
+            fetch_icons(std.sys.Fs.read(program) ?? [], home, fresh.apps)
             std.sys.Stdio.write_out("Catalog updated. ${apps.len() + fresh.apps.len()} projects.\n") ?? ()
             return 0
         }

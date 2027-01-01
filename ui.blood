@@ -566,8 +566,10 @@ priv fn upload(mut sh: ui.Window, old: ui.ImageId, art: Picture) -> ui.ImageId n
     sh.replace_image(old, art.pixels, art.w, art.h)
 }
 
-priv fn icon_art(exe: [u8], name: str, size: u64) -> Picture needs { std.sys.Fs } {
-    let bytes = resource(exe, "icon.$name", "")
+priv fn icon_art(exe: [u8], home: str, name: str, icon: str, size: u64) -> Picture needs { std.sys.Fs } {
+    let bytes = if icon == "" { [] } else { std.sys.Fs.read(icon_file(home, icon)) ?? [] }
+    if bytes.is_empty() { bytes = resource(exe, "icon.$name", "") }
+    if bytes.is_empty() && icon != "" { bytes = std.sys.Fs.read("registry/icons/$name.png") ?? [] }
     if bytes.is_empty() {
         for file in ["rendered/$name.png", "$name.png", "$name.svg"] { if bytes.is_empty() { bytes = resource([], "", "icons/$file") } }
     }
@@ -577,11 +579,11 @@ priv fn icon_art(exe: [u8], name: str, size: u64) -> Picture needs { std.sys.Fs 
 }
 
 // Everything drawn before the first frame. None of it needs the window, so it is made while the window opens.
-priv enum Piece { Icon { name: str }, Line { key: str, color: str }, Cover { name: str }, Sheet { key: str, art: str, w: u64, h: u64 } }
+priv enum Piece { Icon { name: str, icon: str }, Line { key: str, color: str }, Cover { name: str }, Sheet { key: str, art: str, w: u64, h: u64 } }
 
 priv fn pieces(apps: [App]) -> Vec<Piece> {
     let list: Vec<Piece> = []
-    for app in apps { list.push(.Icon { name: app.name.clone() }) }
+    for app in apps { list.push(.Icon { name: app.name.clone(), icon: app.icon.clone() }) }
     for (key, color) in glyph_list() { list.push(.Line { key: key.clone(), color: color.clone() }) }
     for name in highlights() { list.push(.Cover { name: name.clone() }) }
     list.push(.Sheet { key: "records", art: records(), w: 544, h: 336 })
@@ -592,10 +594,10 @@ priv fn pieces(apps: [App]) -> Vec<Piece> {
 }
 
 // A picture, and the color it lights its project with.
-priv fn paint(exe: [u8], piece: Piece) -> (Picture, u32) needs { std.sys.Fs } {
+priv fn paint(exe: [u8], home: str, piece: Piece) -> (Picture, u32) needs { std.sys.Fs } {
     match piece {
-        .Icon { name } => {
-            let art = icon_art(exe, name, 96)
+        .Icon { name, icon } => {
+            let art = icon_art(exe, home, name, icon, 96)
             let tint = tint_of(art.pixels)
             (move art, tint)
         }
@@ -735,7 +737,7 @@ priv fn system_still() -> bool needs { Win, std.sys.Process } {
 pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, Win, ui.WindowHost, std.os.Libc, std.sys.Clock, std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio, std.tasks.Tasks } {
     let list = pieces(apps)
     let (sh, pictures, still) = scope {
-        let studio = fork { std.tasks.par_map_dynamic(list, 4, |piece: Piece| -> (Picture, u32) { paint(exe, piece) }) }
+        let studio = fork { std.tasks.par_map_dynamic(list, 4, |piece: Piece| -> (Picture, u32) { paint(exe, home, piece) }) }
         let motionless = fork { system_still() }
         let sh = ui.Window.open(1280.0, 820.0, "Bloodex", .Dark, .Standard {})
         (move sh, std.tasks.Task.join_ok(move studio), std.tasks.Task.join_ok(move motionless))
@@ -767,7 +769,7 @@ pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, Win, 
         let (picture, tint) = pictures[i]
         let image = upload(mut sh, .none(), picture)
         match list[i] {
-            .Icon { name: _ } => { s.tints.push(tint); s.icons.push(image) }
+            .Icon { name: _, icon: _ } => { s.tints.push(tint); s.icons.push(image) }
             .Line { key, color } => { s.glyphs.push(Glyph { key: "$key/$color", image }) }
             .Cover { name: _ } => { s.covers.push((image, if picture.w == 0 { 0.6 } else { picture.h.to_f32() / picture.w.to_f32() })) }
             .Sheet { key, art: _, w: _, h: _ } => { if key == "records" { s.records = image } else { s.glyphs.push(Glyph { key: key.clone(), image }) } }
@@ -782,7 +784,7 @@ pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, Win, 
     let painter = std.sync.Channel.new<(u64, Vec<u8>)>(4)
     let art = std.sync.Channel.new<(u64, Picture)>(64)
     let requests = std.sync.Channel.new<bool>(1)
-    let catalogs = std.sync.Channel.new<(Option<Index>, str, Vec<Repo>)>(1)
+    let catalogs = std.sync.Channel.new<(Option<Index>, str, Vec<Repo>)>(2)
     let lookups = std.sync.Channel.new<Upgrade>(1)
     let answers = std.sync.Channel.new<Upgrade>(1)
     let asked = false
@@ -799,9 +801,12 @@ pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, Win, 
                 if fresh is .Some(index) {
                     for app in apps { let repo = repository(app); if !names.contains(repo) { names.push(repo) } }
                     for app in index.apps { let repo = repository(app); if !names.contains(repo) { names.push(repo) } }
+                    fetch_icons(exe, home, index.apps)
                 }
+                // Star counts can take a while, so the projects don't wait for them.
+                let _ = catalogs.try_send((move fresh, move trouble, []))
                 let rows = github_stats(home, names)
-                let _ = catalogs.try_send((move fresh, move trouble, move rows))
+                if !rows.is_empty() { let _ = catalogs.try_send((.None, "", move rows)) }
             }
         }
         let upgrader = fork {
@@ -871,7 +876,11 @@ pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, Win, 
                 dirty = true
             }
             if s.quit { break }
-            if catalogs.try_recv() is .Ok((result, trouble, rows)) {
+            let news = catalogs.try_recv()
+            if news is .Ok((_, _, rows)) && !rows.is_empty() {
+                apply_stats(mut s, rows)
+                dirty = true
+            } else if news is .Ok((result, trouble, _)) {
                 checking = false
                 s.refreshing = false
                 if result is .Some(index) {
@@ -880,7 +889,7 @@ pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, Win, 
                     for app in s.apps { let _ = names.insert(app.name.clone()) }
                     for app in if on_windows() { for_windows(index.apps, builds(exe)) } else { index.apps.clone() } {
                         if names.contains(app.name) { continue }
-                        let icon = icon_art(exe, app.name, 96)
+                        let icon = icon_art(exe, home, app.name, app.icon, 96)
                         s.tints.push(tint_of(icon.pixels))
                         s.icons.push(upload(mut sh, .none(), icon))
                         s.installed.push(managed(app, home))
@@ -889,7 +898,7 @@ pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, Win, 
                         s.apps.push(app.clone())
                     }
                     s.status = "Up to date"
-                    apply_stats(mut s, rows)
+                    apply_stats(mut s, [])
                     apply_info(mut s, [])
                     if s.apps.len() != before || s.section == 8 { s.layout += 1 }
                     if s.apps.len() == before + 1 { say(mut s, "${project_name(s.apps[before])} added to the catalog") }

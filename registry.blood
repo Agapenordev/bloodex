@@ -2,6 +2,7 @@ namespace bloodex
 
 priv const REGISTRY: str = "https://github.com/Agapenordev/bloodex"
 priv const LIMIT: u64 = 2_097_152
+priv const ICONS: str = "https://raw.githubusercontent.com/Agapenordev/bloodex/main/registry/icons"
 
 @derive(std.Json)
 priv struct Index {
@@ -36,12 +37,14 @@ priv fn valid_entry(a: App) -> bool {
     if a.title != "" && !plain(a.title, 32) || a.features.len() > 6 { return false }
     for line in a.features { if !plain(line, 140) { return false } }
     if a.example != "" && !plain(a.example, 160) || a.output.len() > 1500 { return false }
+    if a.icon != "" && (a.icon.len() != 64 || !std.enc.is_lower_hex(a.icon)) { return false }
     if a.guide != "" {
         let root = "https://github.com/${a.repo}"
         return (a.guide == root || a.guide == "$root#install" || a.guide == "$root#readme" || a.kind == "Web app" && a.guide == "https://${repo[0]}.github.io/${repo[1]}/") &&
-            a.version == "" && a.sha == "" && a.asset == "" && a.folder == ""
+            !a.bundle && a.version == "" && a.sha == "" && a.asset == "" && a.folder == ""
     }
     if a.kind != "Desktop" && a.kind != "CLI" || !component(a.version) || a.version.len() > 48 || !component(a.asset) { return false }
+    if a.bundle && !a.asset.ends_with(".tar.gz") { return false }
     if a.sha.len() != 64 || !std.enc.is_lower_hex(a.sha) { return false }
     if a.folder != "" {
         if !a.asset.ends_with(".tar.gz") || !a.folder.ends_with("/") || a.folder.len() > 200 { return false }
@@ -95,6 +98,32 @@ priv fn save_index(home: str, data: str) -> Index needs { std.sys.Fs } fails { P
     fresh
 }
 
+priv fn icon_file(home: str, icon: str) -> str { "${data_dir(home)}/icons/$icon.png" }
+
+// Downloads the icons of submitted projects that this program doesn't have yet. Each is saved under
+// its SHA-256, so a changed icon is a new file and a damaged one is never used.
+priv fn fetch_icons(exe: [u8], home: str, apps: Vec<App>) needs { std.sys.Fs, std.sys.Process } {
+    let cmd = std.sys.command("curl")
+    cmd.args = ["-q", "--fail", "--silent", "--location", "--proto", "=https", "--parallel", "--max-time", "15", "--max-filesize", "102400"]
+    let wanted: Vec<str> = []
+    for app in apps {
+        if app.icon == "" || wanted.contains(app.icon) || (std.sys.Fs.exists(icon_file(home, app.icon)) ?? true) { continue }
+        if std.enc.hex_str(std.crypto.sha256(resource(exe, "icon.${app.name}", ""))) == app.icon { continue }
+        if wanted.len() == 40 { break } // the next refresh gets the rest
+        for part in ["--output", "${icon_file(home, app.icon)}.part", "$ICONS/${app.name}.png"] { cmd.args.push(part.clone()) }
+        wanted.push(app.icon.clone())
+    }
+    if wanted.is_empty() || (try std.sys.Fs.make_dir_all("${data_dir(home)}/icons")).is_err() { return }
+    let _ = try std.sys.run_bytes(cmd, 4096)
+    for icon in wanted { keep_icon(home, icon) }
+}
+
+priv fn keep_icon(home: str, icon: str) needs { std.sys.Fs } {
+    let file = icon_file(home, icon)
+    let data = std.sys.Fs.read("$file.part") ?? []
+    if std.enc.hex_str(std.crypto.sha256(data)) == icon { std.sys.Fs.rename("$file.part", file) ?? () } else { std.sys.Fs.remove("$file.part") ?? () }
+}
+
 // The new catalog, or the reason there isn't one.
 priv fn refreshed(home: str) -> (Option<Index>, str) needs { std.sys.Fs, std.sys.Process } {
     let index = sync_catalog(home) catch {
@@ -107,7 +136,7 @@ priv fn refreshed(home: str) -> (Option<Index>, str) needs { std.sys.Fs, std.sys
 priv fn sync_catalog(home: str) -> Index needs { std.sys.Fs, std.sys.Process } fails { Problem, std.sys.IoError } {
     let cmd = std.sys.command("curl")
     cmd.args = ["-q", "--fail", "--silent", "--show-error", "--location", "--proto", "=https", "--max-time", "15",
-                "--max-filesize", "$LIMIT", "$REGISTRY/releases/download/registry/index.json"]
+                "--max-filesize", "$LIMIT", "$REGISTRY/releases/download/registry/catalog.json"]
     let result = std.sys.run_bytes(cmd, LIMIT)?
     if result.truncated || (result.status != .Code { code: 0 }) {
         fail Problem { message: "Could not update the catalog. Check your connection." }

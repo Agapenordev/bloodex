@@ -7,13 +7,16 @@
   "instead": "HyperFrames",
   "summary": "Render HTML animations to video without a browser.",
   "features": [
-    "Turn HTML, CSS, SVG, canvas and GSAP pages into MP4, WebM, MOV or GIF.",
+    "Turn HTML, CSS and GSAP pages into MP4, WebM, MOV or GIF.",
     "Render again after a change and only the changed frames are drawn.",
     "Check a page for anything the engine can't draw.",
     "Make many videos from one page and a list of texts."
   ],
-  "note": "Needs ffmpeg for anything above draft quality. Runs on Linux, Windows 10 and later, and Macs with Apple silicon. WebGL pages don't work on macOS yet. A page can run scripts and read your files, so only render pages you trust.",
-  "guide": "https://github.com/bikinmotion/bloodmotion#install",
-  "version": "",
+  "note": "Needs ffmpeg for anything above draft quality. On Linux it runs on Ubuntu 24.04, Debian 13, Fedora 40 and newer. A page can run scripts and read your files, so only render pages you trust.",
+  "version": "0.5.0",
+  "asset": "bloodmotion-0.5.0-linux-x86_64.tar.gz",
+  "folder": "bloodmotion/",
+  "bundle": true,
+  "sha": "1089797b9d43df5fc242bb8ad3edf863209f16d5238208325377248e1626b206",
   "example": "bloodmotion render film/ -o film.mp4"
 }

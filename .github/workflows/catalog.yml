@@ -2,7 +2,7 @@ name: Catalog
 on:
   pull_request:
     branches: [main]
-    paths: ['registry/apps/**']
+    paths: ['registry/apps/**', 'registry/icons/**']
   push:
     paths: ['registry/**', '.github/workflows/catalog.yml']
     branches: [main]
@@ -37,7 +37,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: python3 -m unittest discover -s registry
-      - run: python3 registry/catalog.py --publish > index.json
+      - run: python3 registry/catalog.py --publish
         env:
           BEFORE: ${{ github.event.before }}
           GH_TOKEN: ${{ github.token }}
@@ -46,7 +46,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view registry >/dev/null 2>&1; then
-            gh release upload registry index.json --clobber
+            gh release upload registry catalog.json index.json --clobber
           else
-            gh release create registry index.json --target main --title "Bloodex catalog" --notes "Reviewed projects for Bloodex." --prerelease
+            gh release create registry catalog.json index.json --target main --title "Bloodex catalog" --notes "Reviewed projects for Bloodex." --prerelease
           fi
