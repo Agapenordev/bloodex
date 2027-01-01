@@ -1,3 +1,4 @@
+import io
 import json
 import unittest
 from unittest.mock import patch
@@ -36,6 +37,13 @@ class RegistryTest(unittest.TestCase):
         self.app["sha"] = "b" * 64
         with self.assertRaisesRegex(ValueError, "digest"):
             catalog.check_submission(self.app)
+
+    @patch.dict("os.environ", {"GH_TOKEN": "secret"})
+    @patch("catalog.urllib.request.urlopen")
+    def test_signed_in_requests(self, urlopen):
+        urlopen.return_value.__enter__.return_value = io.StringIO("{}")
+        catalog.github("owner/sample")
+        self.assertEqual(urlopen.call_args[0][0].get_header("Authorization"), "Bearer secret")
 
     @patch("catalog.subprocess.check_output")
     def test_only_one_manifest_per_submission(self, diff):

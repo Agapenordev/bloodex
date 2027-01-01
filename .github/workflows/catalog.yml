@@ -22,6 +22,8 @@ jobs:
           persist-credentials: false
       - run: python3 -m unittest discover -s registry
       - run: python3 registry/catalog.py "${{ github.event.pull_request.base.sha }}" > "$RUNNER_TEMP/index.json"
+        env:
+          GH_TOKEN: ${{ github.token }}
 
   publish:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
@@ -38,6 +40,7 @@ jobs:
       - run: python3 registry/catalog.py --publish > index.json
         env:
           BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
       - name: Publish reviewed catalog
         env:
           GH_TOKEN: ${{ github.token }}

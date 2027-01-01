@@ -60,6 +60,8 @@ def validate(app):
 
 def github(path):
     request = urllib.request.Request("https://api.github.com/repos/" + path)
+    if token := os.getenv("GH_TOKEN"):  # anonymous requests from GitHub's shared runners hit the rate limit
+        request.add_unredirected_header("Authorization", "Bearer " + token)
     with urllib.request.urlopen(request, timeout=15) as result:
         return json.load(result)
 
