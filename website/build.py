@@ -11,6 +11,7 @@ import re
 import shutil
 import posixpath
 import subprocess
+import sys
 import tempfile
 
 site = Path(__file__).resolve().parent
@@ -38,8 +39,15 @@ digest = hashlib.sha256(binary.read_bytes()).hexdigest()
 on_windows = {b["name"] for b in json.loads((assets / "windows.json").read_text())} if builds["Windows"][2] else set()
 
 # An empty home keeps personal data on this computer out of the build.
+# The app reads submitted projects from the catalog it last downloaded, so it gets today's here.
 with tempfile.TemporaryDirectory() as home:
+    saved = Path(home, ".local/share/bloodex/catalog.json")
+    saved.parent.mkdir(parents=True)
+    saved.write_bytes(subprocess.check_output([sys.executable, root / "registry/catalog.py"]))
     apps, drawn = (json.loads(subprocess.check_output([binary, "catalog", what], env={"HOME": home, "PATH": os.defpath})) for what in ("--json", "--icons"))
+missing = {p.stem for p in (root / "registry/apps").iterdir()} - {a["name"] for a in apps}
+if missing:
+    sys.exit(f"Bloodex did not accept the submitted projects, so {sorted(missing)} would be left out")
 drawn = {d["name"]: d["svg"].strip() for d in drawn}
 github = {r["repo"].lower(): r for r in json.loads((assets / "github.json").read_text())}
 platforms = json.loads((site / "platforms.json").read_text())
@@ -87,7 +95,7 @@ for a in apps:
     a["maker"] = a["repo"].split("/")[0] or "Anomaly"
     a["swap"] = spelled(a["instead"]) if a["instead"] else ""
     a["direct"] = not a["guide"]
-    a["systems"] = platforms.get((a["repo"] or key).lower(), [])
+    a["systems"] = platforms.get((a["repo"] or key).lower(), ["Linux"] if a["direct"] else [])
     a["icon"] = a["shot"] = a["thumb"] = ""
     for path in [root / "registry/icons" / (key + ".png"), *(assets / "icons" / f / (key + e) for f in ("rendered", "") for e in (".png", ".svg"))]:
         if path.is_file():

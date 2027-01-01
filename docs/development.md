@@ -84,6 +84,6 @@ Needs Python 3.12+ and a finished `./build.sh`. Links leave out `.html`, so prev
 
 `python3 website/platforms.py` refreshes `website/platforms.json`, which records the systems each project publishes downloads for. Put a `bloodex-setup.exe` or `bloodex-macos` beside `target/release/bloodex` and the download page offers it. Until then that system says "Coming soon".
 
-[`website.yml`](../.github/workflows/website.yml) publishes the site to [bloodex.org](https://bloodex.org) after every release, and when something in `website/` changes on `main`. It builds from the released app, so the checksum on the download page is the released file's. While the version in `package.blood` has no release, it uses the newest build from `main` and the site says the download is coming.
+[`website.yml`](../.github/workflows/website.yml) publishes the site to [bloodex.org](https://bloodex.org) after every release, when a submitted project is merged, and when something in `website/` changes on `main`. It builds from the released app, so the checksum on the download page is the released file's. While the version in `package.blood` has no release, it uses the newest build from `main` and the site says the download is coming.
 
 The blood cells are drawn with WebGL in `website/cells.js`. They pause offscreen, hold still with reduced motion, lower their resolution and then hold still on slow graphics, and fall back to `still.jpg` without WebGL. Their icons are in `cells.jpg`, in the order listed in `build.py`.

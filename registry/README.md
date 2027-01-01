@@ -38,4 +38,4 @@ For an AI-assisted review, give the reviewer the PR URL and ask it to compare th
 
 The repository owner merges the accepted PR into `main`. Check [Catalog runs](https://github.com/Agapenordev/bloodex/actions/workflows/catalog.yml) for a successful **publish** job. It uploads [catalog.json](https://github.com/Agapenordev/bloodex/releases/download/registry/catalog.json) to the `registry` release, and an `index.json` for Bloodex 0.1.3 and older. If a different collaborator merges, the owner must run **Catalog → Run workflow** on `main`.
 
-Use **Settings → Refresh now** or run `bloodex sync`, then `bloodex search my-player`. A new listing appears without replacing the desktop binary. Edits to existing listings take effect on restart. The website is a separate build snapshot.
+Use **Settings → Refresh now** or run `bloodex sync`, then `bloodex search my-player`. A new listing appears without replacing the desktop binary. Edits to existing listings take effect on restart. The [website](https://bloodex.org) rebuilds itself after the publish job and lists the project a few minutes later.
