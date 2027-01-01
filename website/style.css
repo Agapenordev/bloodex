@@ -93,13 +93,11 @@ h2 + .lead { margin-top: 12px; }
 .round { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 10px; background: none; color: var(--soft); transition: background-color .15s, color .15s; }
 .round:hover { background: #f3ece90d; color: var(--text); }
 .more { display: none; }
-.repo { display: flex; align-items: center; height: 40px; border-radius: 10px; background: #f3ece90d; box-shadow: inset 0 0 0 1px var(--line); color: var(--text); font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; transition: background-color .15s; }
-.repo:hover { background: #f3ece91a; }
+.repo { display: flex; align-items: center; height: 40px; border-radius: 10px; background: #f3ece91a; box-shadow: inset 0 0 0 1px var(--line); color: var(--text); font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; transition: background-color .15s; }
+.repo:hover { background: #f3ece926; }
 .repo > svg { margin: 0 10px; }
 .repo span { display: flex; align-items: center; gap: 6px; height: 20px; padding: 0 12px 0 10px; border-left: 1px solid var(--strong); }
-.repo span svg { width: 16px; height: 16px; color: #e6a94a; }
-.repo span path { stroke: currentColor; stroke-width: 1.75; stroke-linejoin: round; fill-opacity: 0; transition: fill-opacity .18s; }
-.repo:hover span path { fill-opacity: 1; }
+.repo span svg { width: 18px; height: 18px; color: #e6a94a; }
 .nav .only-menu { display: none; }
 .finder { width: min(600px, 100% - 32px); margin: 96px auto auto; padding: 0; border: 0; overflow: visible; background: none; color: inherit; }
 .finder .search { height: 60px; background: #1a1515; border-radius: 16px; font-size: 18px; }
