@@ -1,0 +1,107 @@
+namespace bloodex
+
+priv const REGISTRY: str = "https://github.com/Agapenordev/bloodex"
+priv const LIMIT: u64 = 2_097_152
+
+@derive(std.Json)
+priv struct Index {
+    schema: u64
+    revision: u64
+    apps: Vec<App>
+}
+
+// These values become URL components, archive members and local file names.
+priv fn component(value: str) -> bool {
+    if value.is_empty() || value.len() > 160 || !std.text.is_ascii_alnum(std.bytes.of_str(value)[0]) { return false }
+    for b in std.bytes.of_str(value) {
+        if !std.text.is_ascii_alnum(b) && b != 45 && b != 46 && b != 95 { return false }
+    }
+    true
+}
+
+priv fn plain(value: str, max: u64) -> bool {
+    if value.trim() == "" || value.len() > max { return false }
+    for b in std.bytes.of_str(value) { if b < 32 || b == 127 { return false } }
+    true
+}
+
+priv fn valid_entry(a: App) -> bool {
+    if !component(a.name) || a.name.len() > 32 || a.name != std.text.ascii_lower_str(a.name) { return false }
+    let repo = a.repo.split("/")
+    if repo.len() != 2 || !component(repo[0]) || !component(repo[1]) { return false }
+    let kinds: Vec<str> = ["CLI", "Desktop", "Source", "Library", "Toolkit", "Web app"]
+    if !groups().contains(a.group) || a.group == "All" || !kinds.contains(a.kind) { return false }
+    if !plain(a.summary, 120) || !plain(a.note, 800) || !plain(a.instead, 32) || !plain(a.alternative, 160) { return false }
+    if !a.alternative.split(" • ").contains(a.instead) || a.alternative.contains("/") { return false }
+    if a.title != "" && !plain(a.title, 32) || a.features.len() > 6 { return false }
+    for line in a.features { if !plain(line, 140) { return false } }
+    if a.example != "" && !plain(a.example, 160) || a.output.len() > 1500 { return false }
+    if a.guide != "" {
+        let root = "https://github.com/${a.repo}"
+        return (a.guide == root || a.guide == "$root#install" || a.guide == "$root#readme" || a.kind == "Web app" && a.guide == "https://${repo[0]}.github.io/${repo[1]}/") &&
+            a.version == "" && a.sha == "" && a.asset == "" && a.folder == ""
+    }
+    if a.kind != "Desktop" && a.kind != "CLI" || !component(a.version) || a.version.len() > 48 || !component(a.asset) { return false }
+    if a.sha.len() != 64 || !std.enc.is_lower_hex(a.sha) { return false }
+    if a.folder != "" {
+        if !a.asset.ends_with(".tar.gz") || !a.folder.ends_with("/") || a.folder.len() > 200 { return false }
+        let prefix = a.folder[0..a.folder.len() - 1].clone()
+        for part in prefix.split("/") { if !component(part) { return false } }
+    }
+    true
+}
+
+priv fn parse_index(data: str) -> Index fails { Problem } {
+    let bad = Problem { message: "Invalid registry. Keeping the last catalog." }
+    if data.len() > LIMIT { fail bad }
+    let .Ok(index) = try std.json.decode<Index>(data) else { fail bad }
+    if index.schema != 1 || index.revision == 0 || index.apps.len() > 2000 { fail bad }
+    let seen = std.Set.new<str>()
+    for app in catalog() {
+        let _ = seen.insert(app.name.clone())
+        let _ = seen.insert(app.command())
+    }
+    for app in index.apps {
+        if !valid_entry(app) || !seen.insert(app.name.clone()) { fail bad }
+    }
+    index
+}
+
+priv fn cached(home: str) -> Index needs { std.sys.Fs } {
+    let file = "$home/.local/share/bloodbank/catalog.json"
+    if (try std.sys.Fs.stat(file)) is .Ok(info) && info.len <= LIMIT {
+        if (try parse_index(std.sys.Fs.read_text(file) ?? "")) is .Ok(index) { return index }
+    }
+    Index { schema: 1, revision: 0, apps: [] }
+}
+
+priv fn save_index(home: str, data: str) -> Index needs { std.sys.Fs } fails { Problem, std.sys.IoError } {
+    let fresh = parse_index(data)?
+    let prior = cached(home)
+    if fresh.revision < prior.revision { fail Problem { message: "Registry is older than the local catalog." } }
+    // A changed or delisted release must remain removable until the user uninstalls it.
+    for old in prior.apps {
+        if !managed(old, home) { continue }
+        let found = for i in 0..fresh.apps.len() {
+            if fresh.apps[i].name == old.name { fresh.apps[i] = old.clone(); break true }
+        } else { false }
+        if !found { fresh.apps.push(old.clone()) }
+    }
+    let dir = "$home/.local/share/bloodbank"
+    std.sys.Fs.make_dir_all(dir)?
+    let json = std.json.encode(fresh)
+    if json.len() > LIMIT { fail Problem { message: "Catalog exceeds the cache size limit." } }
+    std.sys.Fs.write_atomic("$dir/catalog.json", std.bytes.of_str(json))?
+    fresh
+}
+
+priv fn sync_catalog(home: str) -> Index needs { std.sys.Fs, std.sys.Process } fails { Problem, std.sys.IoError } {
+    let cmd = std.sys.command("curl")
+    cmd.args = ["-q", "--fail", "--silent", "--show-error", "--location", "--proto", "=https", "--max-time", "15",
+                "--max-filesize", "$LIMIT", "$REGISTRY/releases/download/registry/index.json"]
+    let result = std.sys.run_bytes(cmd, LIMIT)?
+    if result.truncated || (result.status != .Code { code: 0 }) {
+        fail Problem { message: "Could not update the catalog. Check your connection." }
+    }
+    save_index(home, result.stdout.view_of().to_str() ?? "")?
+}

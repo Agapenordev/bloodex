@@ -1,0 +1,137 @@
+namespace bloodex
+
+@derive(std.Json)
+priv struct Repo {
+    repo: str = ""
+    stars: u64 = 0
+    license: str = ""
+    pushed: str = ""
+    latest: str = ""
+    published: str = ""
+    forks: u64 = 0
+    issues: u64 = 0
+    created: str = ""
+    releases: u64 = 0
+    site: str = ""
+}
+
+// What a project page says beyond the catalog entry. Written from each project's own README.
+@derive(std.Json)
+priv struct Info {
+    name: str = ""
+    about: str = ""
+    features: Vec<str> = []
+}
+
+priv fn load_info(exe: [u8]) -> Vec<Info> needs { std.sys.Fs } {
+    let source = resource(exe, "details", "details.json")
+    std.json.decode<Vec<Info>>(source.view_of().to_str() ?? "") ?? []
+}
+
+// Keeps one entry per project. Projects that arrive with a refresh describe themselves.
+priv fn apply_info(mut s: Store, rows: Vec<Info>) {
+    let lookup = std.Map.new<str, Info>()
+    for row in rows { lookup.insert(row.name.clone(), row.clone()) }
+    while s.info.len() < s.apps.len() {
+        let app = s.apps[s.info.len()]
+        let own = Info { name: app.name.clone(), about: app.summary.clone(), features: app.features.clone() }
+        s.info.push(lookup.get(app.name) ?? own)
+    }
+}
+
+priv fn repository(a: App) -> str { if a.repo == "" { "anomalyco/blood" } else { a.repo.clone() } }
+
+priv fn comma_u64(n: u64) -> str {
+    let s = "$n"
+    if s.len() <= 3 { return s }
+    let first = s.len() % 3
+    let parts: Vec<str> = []
+    if first > 0 { parts.push(s[0..first].clone()) }
+    let i = first
+    while i < s.len() { parts.push(s[i..i + 3].clone()); i += 3 }
+    std.text.join(parts, ",")
+}
+
+priv fn star_compact(n: u64) -> str {
+    if n < 10_000 { return comma_u64(n) }
+    if n < 1_000_000 {
+        let t = n / 100
+        if t % 10 == 0 { return "${t / 10}k" }
+        return "${t / 10}.${t % 10}k"
+    }
+    "${n / 1_000_000}m"
+}
+
+priv fn load_stats(home: str, exe: [u8]) -> Vec<Repo> needs { std.sys.Fs } {
+    let source = resource(exe, "github", "github.json")
+    let rows = std.json.decode<Vec<Repo>>(source.view_of().to_str() ?? "") ?? []
+    let file = "$home/.local/share/bloodbank/github.json"
+    if (try std.sys.Fs.stat(file)) is .Ok(info) && info.len < LIMIT {
+        let saved = std.json.decode<Vec<Repo>>(std.sys.Fs.read_text(file) ?? "") ?? []
+        for row in saved { rows.push(row.clone()) }
+    }
+    rows
+}
+
+priv fn apply_stats(mut s: Store, rows: Vec<Repo>) {
+    // Live updates only append projects. Index each one once, outside the draw loop.
+    while s.search_text.len() < s.apps.len() {
+        let text = s.apps[s.search_text.len()].search_text()
+        s.search_text.push(move text)
+    }
+    let lookup = std.Map.new<str, Repo>()
+    for row in s.stats { lookup.insert(std.text.ascii_lower_str(row.repo), row.clone()) }
+    for row in rows { lookup.insert(std.text.ascii_lower_str(row.repo), row.clone()) }
+    s.stats = []
+    for app in s.apps {
+        s.stats.push(lookup.get(std.text.ascii_lower_str(repository(app))) ?? Repo {})
+    }
+}
+
+// One authenticated query per batch, using the GitHub CLI login if there is one.
+priv fn github_stats(home: str, names: Vec<str>) -> Vec<Repo> needs { std.sys.Process, std.sys.Fs } {
+    let rows: Vec<Repo> = []
+    let fields: Vec<str> = []
+    for i in 0..names.len() {
+        let parts = names[i].split("/")
+        if parts.len() == 2 && component(parts[0]) && component(parts[1]) {
+            fields.push("r$i:repository(owner:${std.json.encode(parts[0])},name:${std.json.encode(parts[1])}){nameWithOwner stargazerCount licenseInfo{spdxId} pushedAt createdAt forkCount homepageUrl issues(states:OPEN){totalCount} releases{totalCount} latestRelease{tagName publishedAt}}")
+        }
+        if fields.is_empty() || fields.len() < 40 && i + 1 < names.len() { continue }
+        let cmd = std.sys.command("timeout")
+        cmd.args = ["8", "gh", "api", "--hostname", "github.com", "graphql", "-f", "query=query {${std.text.join(fields, " ")}}", "--jq",
+                    "[.data[] | select(. != null) | {repo:.nameWithOwner,stars:.stargazerCount,license:(.licenseInfo.spdxId // \"\"),pushed:((.pushedAt // \"\")[0:10]),latest:(.latestRelease.tagName // \"\"),published:((.latestRelease.publishedAt // \"\")[0:10]),forks:.forkCount,issues:.issues.totalCount,created:((.createdAt // \"\")[0:10]),releases:.releases.totalCount,site:(.homepageUrl // \"\")}]"]
+        fields = []
+        let .Ok(result) = try std.sys.run_bytes(cmd, LIMIT) else { continue }
+        if result.truncated || !(result.status is .Code { code: 0 }) { continue }
+        let .Ok(batch) = try std.json.decode<Vec<Repo>>(result.stdout.view_of().to_str() ?? "") else { continue }
+        for row in batch { rows.push(row.clone()) }
+    }
+    if !rows.is_empty() {
+        let dir = "$home/.local/share/bloodbank"
+        std.sys.Fs.make_dir_all(dir) ?? ()
+        std.sys.Fs.write_atomic("$dir/github.json", std.bytes.of_str(std.json.encode(rows))) ?? ()
+    }
+    rows
+}
+
+@derive(std.Json, Copy)
+priv struct Preferences {
+    auto_sync: bool = true
+    motion: bool = true
+    hints: bool = true
+    lists: bool = false
+    show_stars: bool = true
+    show_counts: bool = true
+    confirm_remove: bool = true
+}
+
+priv fn preferences(home: str) -> Preferences needs { std.sys.Fs } {
+    std.json.decode<Preferences>(std.sys.Fs.read_text("$home/.local/share/bloodbank/settings.json") ?? "") ?? Preferences {}
+}
+
+priv fn save_preferences(home: str, prefs: Preferences) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let dir = "$home/.local/share/bloodbank"
+    std.sys.Fs.make_dir_all(dir)?
+    std.sys.Fs.write_atomic("$dir/settings.json", std.bytes.of_str(std.json.encode(prefs)))?
+}

@@ -1,0 +1,17 @@
+Package {
+    name: "bloodex"
+    version: "0.1.0"
+    entry: "bloodex.main"
+    toolchain: "0.0.28"
+    ffi: Ffi { symbols: ["memfd_create"] }
+    deps: [
+        Dep { name: "tar", source: .Blood }
+        Dep { name: "binfmt", source: .Blood }
+        Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
+        Dep { name: "motion", source: .Blood }
+        Dep { name: "ui.tokens", source: .Blood }
+        Dep { name: "ui.authority", source: .Blood }
+        Dep { name: "image", source: .Blood }
+        Dep { name: "svg", source: .Blood }
+    ]
+}

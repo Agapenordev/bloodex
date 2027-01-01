@@ -1,0 +1,850 @@
+namespace bloodex
+
+priv fn sections() -> Vec<str> { ["Discover", "All projects", "On this PC", "Installed", "Saved", "Desktop apps", "Command line", "Community", "Most starred", "Settings", "New in the catalog", "Libraries", "Build tools"] }
+priv fn groups() -> Vec<str> { ["All", "Desktop", "Files", "Text", "Data", "Dev", "Media", "System"] }
+
+priv fn project_name(app: App) -> str {
+    if app.title != "" { return app.title.clone() }
+    match app.name {
+        "hemoglobin" => "Hemoglobin"
+        "fullbleed" => "FullBleed"
+        "platelet" => "Platelet"
+        "bludcord" => "Bludcord"
+        "octopus" => "Octopus"
+        "blood-office" => "Blood Office"
+        "transfuse" => "Transfuse"
+        "bloodchart" => "BloodChart"
+        "blooddb" => "BloodDB"
+        "fcb" => "Firecrawl Local"
+        "blood-scanner" => "Blood Scanner"
+        "flowscope" => "FlowScope"
+        "bloodjs" => "BloodJS"
+        "baws" => "Blood AWS"
+        "coagula" => "Coagula"
+        "undermind" => "Undermind"
+        "blood-triage" => "BloodTriage"
+        "bloodlust" => "BloodLust"
+        "blood-transfusion" => "Blood Transfusion"
+        "serumui" => "SerumUI"
+        "blood-native" => "Blood Native"
+        "blood-by-example" => "Blood by Example"
+        "switchblade" => "Switchblade"
+        "blooddisk" => "BloodDisk"
+        "bloodterm" => "Bloodterm"
+        "hemopty" => "Hemopty"
+        "ichr" => "Ichr"
+        "blodo" => "Blodo"
+        "hemoglobird" => "Hemoglobird"
+        "bloodshot" => "Bloodshot"
+        _ => app.name.clone()
+    }
+}
+
+priv fn command_prefix(example: str, count: u64) -> str {
+    let bytes = std.bytes.of_str(example)
+    let end = count
+    if end >= bytes.len() { return example.clone() }
+    while end > 0 && bytes[end] >= 128 && bytes[end] < 192 { end -= 1 }
+    example[0..end]
+}
+
+priv fn load_bookmarks(home: str, apps: Vec<App>) -> Vec<str> needs { std.sys.Fs } {
+    let saved = (std.sys.Fs.read_text("$home/.local/share/bloodbank/saved") ?? "").lines()
+    let names: Vec<str> = []
+    for app in apps {
+        if saved.contains(app.name) { names.push(app.name.clone()) }
+    }
+    names
+}
+
+priv fn save_bookmarks(home: str, names: Vec<str>) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let dir = "$home/.local/share/bloodbank"
+    std.sys.Fs.make_dir_all(dir)?
+    std.sys.Fs.write_atomic("$dir/saved", std.bytes.of_str(std.text.join(names, "\n")))?
+}
+
+priv fn scan(apps: Vec<App>) -> Vec<str> needs { std.sys.Env, std.sys.Fs } {
+    let found: Vec<str> = []
+    for app in apps { found.push(app.detect()) }
+    found
+}
+
+pub extern service Native {
+    fn memory(name: std.ffi.CStr, flags: i32) -> i32 = "memfd_create"
+}
+
+pub enum Msg {
+    Nav(u64)
+    Detail(u64)
+    Back
+    Group(u64)
+    Mode(bool)
+    Filter(u64)
+    Zoom
+    Save(u64)
+    Install(u64)
+    Launch(u64)
+    Confirm
+    Keep
+    Remove(u64)
+    Slide(u64)
+    Categories(bool)
+    Toggle(u64)
+    Package
+    Edit(ui.FieldChange)
+    Clear
+    Escape
+    Find
+    Replay
+    Copy { text: str, note: str }
+    Open(str)
+    Refresh
+    SortKey(u64)
+    SortDir(bool)
+    SortMenu(bool)
+    LibGroup(u64)
+    ResetSettings
+}
+
+// Work that touches the system. `update` queues it and the event loop carries it out.
+priv enum Task { Copy(str), Open(str), Launch(u64), Bookmarks, Settings, Scan, Artwork(u64) }
+
+priv struct Glyph { key: str, image: ui.ImageId }
+
+// The search box types these out and deletes them again while it is empty.
+@derive(Copy)
+priv struct Hint { phrase: u64 = 0, chars: u64 = 0, erasing: bool = false, at: u64 = 0 }
+
+pub struct Store {
+    apps: Vec<App>
+    home: str = ""
+    section: u64 = 0
+    group: u64 = 0
+    query: ui.TextField = ui.TextField {}
+    detail: Option<u64> = .None
+    history: Vec<u64> = []
+    confirm: bool = false
+    compact: bool = false
+    search_list: bool = true
+    filter: u64 = 0
+    sort_by: u64 = 0
+    sort_asc: bool = false
+    sorted: bool = false
+    sort_menu: bool = false
+    lib_group: u64 = 0
+    zoom: bool = false
+    slide: u64 = 0
+    categories: Option<bool> = .None
+    technical: bool = false
+    prefs: Preferences = Preferences {}
+    system_still: bool = false
+    stats: Vec<Repo> = []
+    info: Vec<Info> = []
+    search_text: Vec<str> = []
+    searching: bool = false
+    status: str = "Offline catalog"
+    // A new namespace prevents unrelated layout changes from moving icons.
+    layout: u64 = 0
+    installed: Vec<bool> = []
+    saved: Vec<str> = []
+    detected: Vec<str> = []
+    // Installs and removals in the order they were asked for. The first one is running.
+    queue: Vec<(u64, bool)> = []
+    sent: bool = false
+    refreshing: bool = false
+    todo: Vec<Task> = []
+    hint: Hint = Hint {}
+    typed: u64 = 0
+    type_at: u64 = 0
+    toast: str = ""
+    toast_until: u64 = 0
+    now: u64 = 0
+    still: bool = false
+    icons: Vec<ui.ImageId> = []
+    tints: Vec<u32> = []
+    glyphs: Vec<Glyph> = []
+    covers: Vec<(ui.ImageId, f32)> = []
+    // Small screenshots for the cards on Discover. They arrive after the window opens.
+    thumbs: Vec<ui.ImageId> = []
+    records: ui.ImageId = ui.ImageId.none()
+    preview: ui.ImageId = ui.ImageId.none()
+    preview_ratio: f32 = 0.0
+    shown: Option<u64> = .None
+    loading: bool = false
+    // Another window has the keyboard, so decoration stops.
+    away: bool = false
+}
+
+pub fn Store.lively(s: Store) -> bool { !s.still && !s.away }
+
+priv const SECOND: u64 = 1_000_000_000
+
+pub fn phrases() -> Vec<str> { ["desktop apps", "developer tools", "a faster grep", "pixel art", "JSON tools", "a Discord client"] }
+// Projects that Discover shows with a screenshot, best first.
+priv fn desktop_picks() -> Vec<str> { ["bludcord", "blodo", "blood-office", "transfuse", "bloodlust", "fullbleed"] }
+priv fn maker_picks() -> Vec<str> { ["serumui", "duniya", "heme", "batatui", "baku", "oxy"] }
+priv fn pictured() -> Vec<str> {
+    let all = desktop_picks()
+    for name in maker_picks() { all.push(name.clone()) }
+    all
+}
+priv const THUMB: u64 = 1_000_000
+priv fn highlights() -> Vec<str> { ["bloodshot", "switchblade", "hemoglobin"] }
+
+pub fn Store.busy(s: Store, i: u64) -> bool {
+    for job in s.queue { if job.0 == i { return true } }
+    false
+}
+
+priv fn say(mut s: Store, move text: str) {
+    s.toast = text
+    s.toast_until = s.now + 4 * SECOND
+}
+
+priv fn date_key(iso: str) -> u64 {
+    if iso.len() < 10 { return 0 }
+    let parts = iso.split("-")
+    if parts.len() < 3 { return 0 }
+    let y = std.num.parse_u64(parts[0]) ?? 0
+    let m = std.num.parse_u64(parts[1]) ?? 0
+    let d = std.num.parse_u64(parts[2]) ?? 0
+    y * 10000 + m * 100 + d
+}
+
+priv fn cmp_text(a: str, b: str) -> std.Ordering {
+    let ab = std.bytes.of_str(a)
+    let bb = std.bytes.of_str(b)
+    let n = std.num.min(ab.len(), bb.len())
+    for i in 0..n {
+        if ab[i] < bb[i] { return std.Ordering.Less }
+        if ab[i] > bb[i] { return std.Ordering.Greater }
+    }
+    ab.len().cmp(bb.len())
+}
+
+priv fn sorted_items(s: Store, source: [u64]) -> Vec<u64> {
+    let found = source.to_vec()
+    if found.len() < 2 { return found }
+    let names = Vec.filled<str>(s.apps.len(), "")
+    let dates = Vec.filled<u64>(s.apps.len(), 0)
+    for i in source {
+        names[i] = std.text.ascii_lower_str(project_name(s.apps[i]))
+        if s.sort_by == 2 {
+            let r = s.stats[i]
+            dates[i] = date_key(if r.published != "" { r.published.clone() } else { r.pushed.clone() })
+        }
+    }
+    let key = s.sort_by
+    let asc = s.sort_asc
+    found.sort_by(|a: u64, b: u64| -> std.Ordering {
+        let ord = if key == 1 {
+            cmp_text(names[a], names[b])
+        } else if key == 2 {
+            dates[a].cmp(dates[b])
+        } else {
+            let sa = if s.apps[a].repo != "" { s.stats[a].stars } else { 0 }
+            let sb = if s.apps[b].repo != "" { s.stats[b].stars } else { 0 }
+            sa.cmp(sb)
+        }
+        let base = if key != 1 && ord is .Equal { cmp_text(names[a], names[b]) } else { ord }
+        if asc { base } else { match base { .Less => .Greater, .Greater => .Less, .Equal => .Equal } }
+    })
+    found
+}
+
+priv fn is_lib(a: App) -> bool { a.kind == "Library" || a.name == "blood-web" || a.name == "blood-native" || a.name == "oxy" }
+
+priv fn is_builder_tool(a: App) -> bool { a.kind == "Toolkit" && !is_lib(a) }
+
+priv fn lib_cat(a: App) -> str {
+    match a.name {
+        "rune-kit-blood-port" | "serumui" | "ichor" | "batatui" | "blood-native" | "oxy" => "UI & interface"
+        "blood-web" | "discord.blood" | "wikibot.blood" | "bite" | "redd" | "hemorva" | "blood-oath" | "bloody-auth" | "bloodchat-core" => "Web & bots"
+        "heme" | "korotkoff" | "angiogram" | "ferritin" => "Media"
+        "hematite" | "blood-lapack" | "bloodspark" | "mapblood" => "Data"
+        _ => "More libraries"
+    }
+}
+
+priv fn tool_cat(a: App) -> str {
+    match a.name {
+        "bpack" | "blood-napi" => "Packaging"
+        "baku" | "bloodblender" | "bloodyframes" | "duniya" => "3D & scripting"
+        _ => "Code & learning"
+    }
+}
+
+// Section, category and search filters; explicit sort order applies once chosen.
+priv fn lib_cats() -> Vec<str> { ["All", "UI & interface", "Web & bots", "Media", "Data", "More libraries"] }
+priv fn tool_cats() -> Vec<str> { ["All", "Packaging", "Code & learning", "3D & scripting"] }
+
+priv fn lib_match(a: App, lg: u64) -> bool {
+    if lg == 0 { return true }
+    let cats = lib_cats()
+    if lg >= cats.len() { return true }
+    lib_cat(a) == cats[lg]
+}
+
+priv fn tool_match(a: App, lg: u64) -> bool {
+    if lg == 0 { return true }
+    let cats = tool_cats()
+    if lg >= cats.len() { return true }
+    tool_cat(a) == cats[lg]
+}
+
+pub fn picks(s: Store) -> Vec<u64> {
+    let query = s.query.value.trim()
+    let searching = query != ""
+    let terms = std.text.ascii_lower_str(query).split(" ")
+    let found: Vec<u64> = []
+    let section = sections()[s.section].clone()
+    let group = groups()[s.group].clone()
+    let global_search = s.section == 0 || (s.section == 1 && s.group == 0)
+    for i in 0..s.apps.len() {
+        let app = s.apps[i]
+        let in_section = match section {
+            "Installed" => s.installed[i]
+            "Saved" => s.saved.contains(app.name)
+            "On this PC" => !s.detected[i].is_empty()
+            "Desktop apps" => app.kind == "Desktop"
+            "Command line" => app.kind == "CLI" || app.kind == "Source"
+            "Community" => app.repo != ""
+            "Most starred" => app.repo != "" && s.stats[i].repo != ""
+            "Libraries" => is_lib(app) && lib_match(app, s.lib_group)
+            "Build tools" => is_builder_tool(app) && tool_match(app, s.lib_group)
+            "New in the catalog" => true
+            "Discover" => true
+            _ => s.group == 0 || app.group == group
+        }
+        let show = if !searching || !global_search { in_section } else { match s.filter {
+            1 => app.kind == "Desktop"
+            2 => app.kind == "CLI" || app.kind == "Source"
+            3 => app.guide == ""
+            _ => true
+        } }
+        if !show { continue }
+        if searching {
+            let text = if i < s.search_text.len() { s.search_text[i].clone() } else { app.search_text() }
+            if !app.matches_words(text, terms) { continue }
+        }
+        found.push(i)
+    }
+    if !s.sorted && !searching {
+        if section == "Community" || section == "New in the catalog" { found.reverse() }
+        if section == "Most starred" {
+            std.sort.sort_by_key(mut found, |i: u64| -> u64 { s.stats[i].stars })
+            found.reverse()
+        }
+    }
+    if s.sorted { return sorted_items(s, found) }
+    found
+}
+
+priv fn show_project(mut s: Store, i: u64) {
+    s.zoom = false
+    s.detail = .Some(i)
+    s.technical = false
+    s.typed = if s.apps[i].kind == "CLI" && !s.still { 0 } else { s.apps[i].example.len() + 1 }
+    s.type_at = s.now + 160_000_000
+    s.todo.push(.Artwork(i))
+}
+
+priv fn back(mut s: Store) {
+    if s.history.is_empty() { s.detail = .None; return }
+    let previous = s.history[s.history.len() - 1]
+    let _ = s.history.try_remove(s.history.len() - 1)
+    show_project(mut s, previous)
+}
+
+pub fn update(mut s: Store, move msg: Msg, mut cmds: ui.Cmds<Msg>) {
+    match msg {
+        .Confirm => { s.confirm = true; return }
+        .Nav(_) | .Group(_) | .Filter(_) | .Slide(_) | .Edit(_) | .Clear | .Zoom | .SortKey(_) | .SortDir(_) | .LibGroup(_) | .Toggle(_) | .ResetSettings => { s.layout += 1 }
+        .Escape if s.zoom || s.detail.is_none() => { s.layout += 1 }
+        .Save(_) if s.section == 4 => { s.layout += 1 }
+        _ => {}
+    }
+    s.confirm = false
+    match msg {
+        .SortMenu(_) | .SortKey(_) | .SortDir(_) | .Escape => {}
+        _ => { s.sort_menu = false }
+    }
+    match move msg {
+        .Zoom => { if s.preview_ratio > 0.0 && !s.loading { s.zoom = !s.zoom } }
+        .Filter(index) => { s.filter = index }
+        .SortKey(k) => {
+            if k < 3 {
+                if !s.sorted || s.sort_by != k { s.sort_by = k; s.sort_asc = k == 1 }
+                s.sorted = true
+            }
+        }
+        .SortDir(asc) => { s.sort_asc = asc; s.sorted = true }
+        .SortMenu(open) => { s.sort_menu = open }
+        .LibGroup(n) => { s.lib_group = n }
+        .ResetSettings => {
+            s.prefs = Preferences {}
+            s.still = s.system_still || !s.prefs.motion
+            s.compact = s.prefs.lists
+            s.sort_menu = false
+            s.todo.push(.Settings)
+            say(mut s, "Settings restored to defaults")
+        }
+        .Categories(open) => { s.categories = .Some(open) }
+        .Package => { s.technical = !s.technical }
+        .Toggle(n) => {
+            match n {
+                0 => { s.prefs.auto_sync = !s.prefs.auto_sync }
+                1 => { s.prefs.motion = !s.prefs.motion; s.still = s.system_still || !s.prefs.motion }
+                2 => { s.prefs.hints = !s.prefs.hints }
+                3 => { s.prefs.lists = !s.prefs.lists; s.compact = s.prefs.lists }
+                4 => { s.prefs.show_stars = !s.prefs.show_stars }
+                5 => { s.prefs.show_counts = !s.prefs.show_counts }
+                _ => { s.prefs.confirm_remove = !s.prefs.confirm_remove }
+            }
+            s.todo.push(.Settings)
+        }
+        .Refresh => { s.refreshing = true }
+        .Nav(i) => {
+            s.zoom = false
+            s.filter = 0
+            s.history = []
+            s.section = i
+            s.group = 0
+            s.lib_group = 0
+            s.detail = .None
+            s.query.set("")
+            if sections()[i] == "On this PC" { s.todo.push(.Scan) }
+        }
+        .Detail(i) => {
+            if s.detail is .Some(previous) {
+                if s.history.len() >= 32 { let _ = s.history.try_remove(0) }
+                s.history.push(previous)
+            }
+            show_project(mut s, i)
+        }
+        .Back => { back(mut s) }
+        .Group(i) => {
+            s.history = []
+            s.section = 1
+            s.detail = .None
+            s.zoom = false
+            s.filter = 0
+            s.query.set("")
+            s.group = i
+            s.lib_group = 0
+        }
+        .Mode(compact) => { if s.query.value.trim() == "" { s.compact = compact } else { s.search_list = compact } }
+        .Save(i) => {
+            let name = s.apps[i].name.clone()
+            if (try s.saved.index_of(name)) is .Ok(at) { let _ = s.saved.try_remove(at) }
+            else { s.saved.push(name) }
+            s.todo.push(.Bookmarks)
+        }
+        .Install(i) => { if !s.busy(i) { s.queue.push((i, false)) } }
+        .Remove(i) => { if !s.busy(i) { s.queue.push((i, true)) } }
+        .Launch(i) => { s.todo.push(.Launch(i)) }
+        .Slide(i) => {
+            s.slide = i
+        }
+        .Edit(change) => {
+            let before = s.query.value.trim()
+            let _ = s.query.apply_change(change)
+            if s.query.value.trim() != before { s.detail = .None; s.zoom = false; if s.query.value.trim() == "" { s.filter = 0 } }
+            // Start the hint from an empty line next time the field is cleared.
+            s.hint = Hint { phrase: s.hint.phrase, at: s.now + SECOND }
+        }
+        .Clear => { s.query.set(""); s.filter = 0 }
+        .Escape => {
+            if s.sort_menu { s.sort_menu = false } else if s.zoom { s.zoom = false } else if s.detail.is_some() { back(mut s) } else { s.query.set(""); s.filter = 0 }
+        }
+        .Find => { if s.detail.is_some() || s.section == 9 { s.layout += 1; s.history = []; s.detail = .None; s.zoom = false; if s.section == 9 { s.section = 1 } }; cmds.focus(search_id()) }
+        .Replay => {
+            s.typed = 0
+            s.type_at = s.now + 120_000_000
+        }
+        .Copy { text, note } => {
+            s.todo.push(.Copy(move text))
+            say(mut s, move note)
+        }
+        .Open(url) => { s.todo.push(.Open(move url)) }
+        .Keep | .Confirm => {}
+    }
+}
+
+// Advance whatever runs on a timer. Returns true when the window has to be drawn again.
+priv fn show_hints(s: Store) -> bool {
+    s.section == 0 && !s.searching && s.detail.is_none() && s.prefs.hints && s.lively() && s.query.value == ""
+}
+
+pub fn tick(mut s: Store, now: u64) -> bool {
+    s.now = now
+    let changed = false
+    if s.toast != "" && now >= s.toast_until {
+        s.toast = ""
+        changed = true
+    }
+    if s.detail is .Some(i) {
+        let example = s.apps[i].example
+        if s.still { s.typed = example.len() + 1 }
+        while s.typed <= example.len() && now >= s.type_at {
+            s.typed += 1
+            s.type_at += if s.typed > example.len() { 160_000_000 } else { 26_000_000 }
+            changed = true
+        }
+    }
+    if !show_hints(s) { return changed }
+    if now >= s.hint.at {
+        let word = phrases()[s.hint.phrase]
+        if s.hint.erasing {
+            if s.hint.chars > 0 { s.hint.chars -= 1 }
+            s.hint.at = now + 28_000_000
+            if s.hint.chars == 0 {
+                s.hint.erasing = false
+                s.hint.phrase = (s.hint.phrase + 1) % phrases().len()
+                s.hint.at = now + 380_000_000
+            }
+        } else {
+            s.hint.chars += 1
+            // Slightly uneven keystrokes read as typing rather than as a ticker.
+            s.hint.at = now + 52_000_000 + (s.hint.chars * 37 % 5) * 13_000_000
+            if s.hint.chars >= word.len() {
+                s.hint.chars = word.len()
+                s.hint.erasing = true
+                s.hint.at = now + 2 * SECOND
+            }
+        }
+        changed = true
+    }
+    changed
+}
+
+// Milliseconds the loop may sleep before `tick` has something to do.
+pub fn idle(s: Store) -> u64 {
+    let due = s.now + SECOND
+    if s.toast != "" { due = std.num.min(due, s.toast_until) }
+    if s.detail is .Some(i) {
+        if s.typed <= s.apps[i].example.len() { due = std.num.min(due, s.type_at) }
+    }
+    if show_hints(s) {
+        due = std.num.min(due, s.hint.at)
+    }
+    if s.sent || s.loading || s.refreshing { due = std.num.min(due, s.now + 16_000_000) }
+    if due <= s.now { 1 } else { std.num.max((due - s.now) / 1_000_000, 1) }
+}
+
+priv struct Picture { w: u64, h: u64, pixels: Vec<u8> }
+
+priv fn draw_svg(source: str, w: u64, h: u64) -> Picture {
+    let .Ok(art) = try svg.render(std.bytes.of_str(source), w, h) else { return Picture { w: 0, h: 0, pixels: [] } }
+    Picture { w, h, pixels: move art.pixels }
+}
+
+priv fn decode(bytes: [u8]) -> Picture {
+    let .Ok(art) = try image.decode(bytes, image.Caps.default()) else { return Picture { w: 0, h: 0, pixels: [] } }
+    Picture { w: art.w.to_u64(), h: art.h.to_u64(), pixels: move art.pixels }
+}
+
+priv fn upload(mut sh: ui.Window, old: ui.ImageId, art: Picture) -> ui.ImageId needs { ui.WindowHost } {
+    if art.w == 0 { return old }
+    sh.replace_image(old, art.pixels, art.w, art.h)
+}
+
+priv fn icon_art(exe: [u8], name: str, size: u64) -> Picture needs { std.sys.Fs } {
+    let bytes = resource(exe, "icon.$name", "")
+    if bytes.is_empty() {
+        for file in ["rendered/$name.png", "$name.png", "$name.svg"] { if bytes.is_empty() { bytes = resource([], "", "icons/$file") } }
+    }
+    if bytes.is_empty() { return draw_svg(fallback_icon(name), size, size) }
+    let art = decode(bytes)
+    if art.w > 0 { art } else { draw_svg(bytes.view_of().to_str() ?? "", size, size) }
+}
+
+// The color a project is lit with: the average of its icon, weighted towards saturated pixels.
+pub fn tint_of(pixels: [u8]) -> u32 {
+    let sum: [f64; 3] = [0.0, 0.0, 0.0]
+    let total = 0.0
+    for p in 0..pixels.len() / 4 {
+        let (r, g, b) = (pixels[p * 4].to_f64(), pixels[p * 4 + 1].to_f64(), pixels[p * 4 + 2].to_f64())
+        let high = std.num.max(r, std.num.max(g, b))
+        let low = std.num.min(r, std.num.min(g, b))
+        let weight = (high - low) * (high - low) * pixels[p * 4 + 3].to_f64()
+        sum[0] += r * weight
+        sum[1] += g * weight
+        sum[2] += b * weight
+        total += weight
+    }
+    let high = std.num.max(sum[0], std.num.max(sum[1], sum[2]))
+    let low = std.num.min(sum[0], std.num.min(sum[1], sum[2]))
+    // Grey icons fall back to Blood red.
+    if total <= 0.0 || high <= 0.0 || (high - low) / high < 0.25 { return 0xf0364f }
+    let hex: u32 = 0
+    for c in sum { hex = hex << 8 | (c / high * 240.0).to_u32() }
+    hex
+}
+
+priv fn load_font(mut sh: ui.Window, exe: [u8], face: u8, key: str, file: str) needs { Native, std.os.Libc, std.sys.Fs, ui.WindowHost } {
+    // FreeType opens fonts by path. An unnamed memory file has one and leaves nothing on disk.
+    let raw = Native.memory(c"font", 1)
+    if raw < 0 { return }
+    let fd = std.os.from_raw(raw)
+    if (try std.os.write_all(fd, resource(exe, key, "fonts/$file"))).is_ok() { let _ = sh.font(face, "/proc/self/fd/$raw", 0) }
+    // Stays open for as long as the window does.
+    let _ = std.os.into_raw(move fd)
+}
+
+pub fn launch_args(a: App) -> Vec<str> {
+    let args: Vec<str> = []
+    if a.asset.ends_with(".AppImage") || a.asset.ends_with(".appimage") { args.push("--appimage-extract-and-run") }
+    args
+}
+
+priv fn spawn(program: str, args: Vec<str>) -> bool needs { std.sys.Process } {
+    // setsid detaches the program, so it outlives Bloodex and never blocks it.
+    let cmd = std.sys.command("setsid")
+    cmd.args = ["-f", program.clone()]
+    for a in args { cmd.args.push(a.clone()) }
+    // An inherited pipe would keep `run` waiting until the program quits.
+    cmd.stdout = .Null
+    cmd.stderr = .Null
+    if (try std.sys.Process.run_status(cmd)) is .Ok(out) { out.status == .Code { code: 0 } } else { false }
+}
+
+priv fn carry_out(mut s: Store, mut sh: ui.Window, exe: [u8], home: str, painter: std.sync.Channel<(u64, Vec<u8>)>, task: Task) needs { std.sys.Env, std.sys.Fs, std.sys.Process, ui.WindowHost } {
+    match task {
+        .Copy(text) => { if !sh.clipboard_write(text) { say(mut s, "Could not copy to the clipboard.") } }
+        .Open(url) => { if !spawn("xdg-open", [url.clone()]) { say(mut s, "Could not open $url") } }
+        .Launch(i) => {
+            let app = s.apps[i].clone()
+            if app.name == "octopus" && (std.os.env("OCTOPUS_BROWSER_BIN") ?? "") == "" && !std.sys.which("octopus-browser", .BinaryOnly).is_some() {
+                say(mut s, "Octopus needs a browser runtime. Set OCTOPUS_BROWSER_BIN to your Firefox executable.")
+            } else if !managed(app, home) || !spawn(app.path(home), launch_args(app)) { say(mut s, "Could not launch ${project_name(app)}.") }
+        }
+        .Settings => { if (try save_preferences(home, s.prefs)).is_err() { say(mut s, "Could not save settings.") } }
+        .Bookmarks => { if (try save_bookmarks(home, s.saved)).is_err() { say(mut s, "Could not save the bookmark.") } }
+        .Scan => { s.detected = scan(s.apps) }
+        .Artwork(i) => {
+            if s.shown == .Some(i) { return }
+            s.shown = .Some(i)
+            s.loading = false
+            if (try highlights().index_of(s.apps[i].name)) is .Ok(n) {
+                s.preview_ratio = s.covers[n].1
+                return
+            }
+            s.preview_ratio = 0.0
+            let bytes = screenshot(exe, s.apps[i].name)
+            if image.probe(bytes, image.Caps.default()) is .Some(head) {
+                if painter.try_send((i, move bytes)) is .Ok(_) {
+                    s.preview_ratio = head.h.to_f32() / head.w.to_f32()
+                    s.loading = true
+                }
+            }
+        }
+    }
+}
+
+priv fn screenshot(exe: [u8], name: str) -> Vec<u8> needs { std.sys.Fs } {
+    let shot = resource(exe, "preview.$name", "")
+    for ext in ["png", "jpg"] { if shot.is_empty() { shot = resource([], "", "previews/$name.$ext") } }
+    shot
+}
+
+pub fn desktop(apps: Vec<App>, home: str) -> u8 needs { Native, ui.WindowHost, std.os.Libc, std.sys.Clock, std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio, std.tasks.Tasks } {
+    let sh = ui.Window.open(1280.0, 820.0, "Bloodex", .Dark, .Standard {})
+    if !sh.is_open() {
+        std.sys.Stdio.eprintln("Could not open a window. It needs a display and a Vulkan driver. Use --help for CLI commands.")
+        return 1
+    }
+    defer sh.close()
+    let _ = sh.set_min_size(920.0, 600.0)
+    let exe = std.sys.Fs.read("/proc/self/exe") ?? []
+    load_font(mut sh, exe, REGULAR, "regular", "Inter-Regular.ttf")
+    load_font(mut sh, exe, MEDIUM, "medium", "Inter-Medium.ttf")
+    load_font(mut sh, exe, SEMIBOLD, "semibold", "Inter-SemiBold.ttf")
+    load_font(mut sh, exe, DISPLAY, "display", "Inter-Display.ttf")
+    load_font(mut sh, exe, MONO, "mono", "OpenMono.ttf")
+    let s = Store { apps: apps.clone(), home: home.clone(), saved: load_bookmarks(home, apps), detected: scan(apps) }
+    let setting = std.sys.command("gsettings")
+    setting.args = ["get", "org.gnome.desktop.interface", "enable-animations"]
+    if (try std.sys.run_bytes(setting, 64)) is .Ok(answer) { s.still = answer.stdout.view_of().starts_with(std.bytes.of_str("false")) }
+    s.system_still = s.still
+    s.prefs = preferences(home)
+    s.still = s.system_still || !s.prefs.motion
+    s.compact = s.prefs.lists
+    apply_stats(mut s, load_stats(home, exe))
+    apply_info(mut s, load_info(exe))
+    for app in apps {
+        s.thumbs.push(ui.ImageId.none())
+        s.installed.push(managed(app, home))
+        let art = icon_art(exe, app.name, 96)
+        s.tints.push(tint_of(art.pixels))
+        s.icons.push(upload(mut sh, .none(), art))
+    }
+    for (key, color) in glyph_list() {
+        s.glyphs.push(Glyph { key: "$key/$color", image: upload(mut sh, .none(), draw_svg(glyph(key, ink(color), 40), 40, 40)) })
+    }
+    for name in highlights() {
+        let cover = decode(screenshot(exe, name))
+        let ratio = if cover.w == 0 { 0.6 } else { cover.h.to_f32() / cover.w.to_f32() }
+        s.covers.push((upload(mut sh, .none(), cover), ratio))
+    }
+    s.records = upload(mut sh, .none(), draw_svg(records(), 544, 336))
+    s.glyphs.push(Glyph { key: "mark", image: upload(mut sh, .none(), draw_svg(mark(), 68, 76)) })
+    for key in ["Saved", "Installed", "On this PC", "bgrep"] { s.glyphs.push(Glyph { key: "tab/$key", image: upload(mut sh, .none(), draw_svg(tab(key), 544, 336)) }) }
+    let scene = ui.Scene.new<Msg>(1280.0, 820.0)
+    if s.still { scene.prefer(.Reduced) }
+    let reduced = s.still
+    let events = Vec.filled<ui.engine.HostEvent>(32, ui.engine.HostEvent { kind: 0, mods: 0, a: 0, b: 0, t_ns: 0 })
+    let jobs = std.sync.Channel.new<(u64, bool, App)>(64)
+    let done = std.sync.Channel.new<(u64, bool, str)>(64)
+    let painter = std.sync.Channel.new<(u64, Vec<u8>)>(4)
+    let art = std.sync.Channel.new<(u64, Picture)>(64)
+    let requests = std.sync.Channel.new<bool>(1)
+    let catalogs = std.sync.Channel.new<(Option<Index>, Vec<Repo>)>(1)
+    let manual = !s.prefs.auto_sync
+    let checking = false
+    s.refreshing = s.prefs.auto_sync
+    scope {
+        let refresh = fork {
+            while (try requests.recv()) is .Ok(_) {
+                let fresh: Option<Index> = try sync_catalog(home)
+                let names: Vec<str> = []
+                if fresh is .Some(index) {
+                    for app in apps { let repo = repository(app); if !names.contains(repo) { names.push(repo) } }
+                    for app in index.apps { let repo = repository(app); if !names.contains(repo) { names.push(repo) } }
+                }
+                let rows = github_stats(home, names)
+                let _ = catalogs.try_send((move fresh, move rows))
+            }
+        }
+        // One worker, so installs run in the order they were clicked and never freeze the window.
+        let worker = fork {
+            loop {
+                let .Ok((i, remove, app)) = try jobs.recv() else { break }
+                let _ = done.try_send((i, remove, perform(app, home, remove)))
+            }
+        }
+        // Decoding a page's pictures takes longer than a frame, so it happens beside the window.
+        let studio = fork {
+            for i in 0..apps.len() {
+                if !pictured().contains(apps[i].name) { continue }
+                let shot = resource(exe, "thumb.${apps[i].name}", "thumbs/${apps[i].name}.jpg")
+                if !shot.is_empty() { let _ = art.try_send((THUMB + i, decode(shot))) }
+            }
+            loop {
+                let .Ok(job) = try painter.recv() else { break }
+                while painter.try_recv() is .Ok(newer) { job = newer }
+                let (i, bytes) = job
+                let _ = art.try_send((i, decode(bytes)))
+            }
+        }
+        let wait: u64 = 0
+        let moving = false
+        while sh.poll_inputs_with(wait, mut events, mut scene, mut s, ui.OutlineText {}, { s, mut v => draw(s, mut v) }, { mut s, move m, move c => { update(mut s, move m, mut c); move c } }) {
+            let start = std.sys.Clock.now()
+            // The window's own ticks stop at 120 a second. One per frame keeps motion even on faster screens.
+            if moving { scene.input_with(mut s, .Tick { now_ns: start }, { s, mut v => draw(s, mut v) }, { mut s, move m, move c => { update(mut s, move m, mut c); move c } }) }
+            for n in 0..events.len() {
+                let kind = events[n].kind
+                if kind == ui.engine.EV_BLUR || kind == ui.engine.EV_FOCUS {
+                    s.away = kind == ui.engine.EV_BLUR
+                    scene.invalidate()
+                }
+                events[n].kind = 0
+            }
+            let focused = scene.focused() == search_id()
+            let focus_changed = focused != s.searching
+            s.searching = focused
+            let dirty = tick(mut s, start) || focus_changed
+            for task in std.mem.take(mut s.todo) {
+                carry_out(mut s, mut sh, exe, home, painter, task)
+                dirty = true
+            }
+            if s.refreshing && !checking {
+                let _ = requests.try_send(true)
+                checking = true
+            }
+            if catalogs.try_recv() is .Ok((result, rows)) {
+                checking = false
+                s.refreshing = false
+                if result is .Some(index) {
+                    let before = s.apps.len()
+                    let names = std.Set.new<str>()
+                    for app in s.apps { let _ = names.insert(app.name.clone()) }
+                    for app in index.apps {
+                        if names.contains(app.name) { continue }
+                        let icon = icon_art(exe, app.name, 96)
+                        s.tints.push(tint_of(icon.pixels))
+                        s.icons.push(upload(mut sh, .none(), icon))
+                        s.installed.push(managed(app, home))
+                        s.detected.push(app.detect())
+                        s.thumbs.push(ui.ImageId.none())
+                        s.apps.push(app.clone())
+                    }
+                    s.status = "Catalog up to date"
+                    apply_stats(mut s, rows)
+                    apply_info(mut s, [])
+                    if s.apps.len() != before || s.section == 8 { s.layout += 1 }
+                    if s.apps.len() == before + 1 { say(mut s, "${project_name(s.apps[before])} added to All projects") }
+                    else if s.apps.len() > before { say(mut s, "${s.apps.len() - before} new projects in All projects") }
+                    else if manual { say(mut s, "Catalog refreshed") }
+                } else {
+                    s.status = "Offline catalog"
+                    if manual { say(mut s, "Could not update the catalog. Check your connection.") }
+                }
+                manual = true
+                dirty = true
+            }
+            if done.try_recv() is .Ok((i, remove, error)) {
+                let _ = s.queue.try_remove(0)
+                s.sent = false
+                if s.section == 3 { s.layout += 1 }
+                s.installed[i] = managed(s.apps[i], home)
+                let name = project_name(s.apps[i])
+                say(mut s, move if error != "" { error } else if remove { "$name removed" } else if s.apps[i].kind == "Desktop" { "$name is ready to open" } else { "$name is ready. Run ${s.apps[i].command()} in a terminal." })
+                dirty = true
+            }
+            while art.try_recv() is .Ok((i, picture)) {
+                if i >= THUMB {
+                    s.thumbs[i - THUMB] = upload(mut sh, s.thumbs[i - THUMB], picture)
+                    dirty = true
+                } else if s.shown == .Some(i) {
+                    if picture.w == 0 { s.preview_ratio = 0.0 }
+                    else { s.preview = upload(mut sh, s.preview, picture) }
+                    s.loading = false
+                    dirty = true
+                }
+            }
+            if !s.sent && !s.queue.is_empty() {
+                let (i, remove) = s.queue[0]
+                let _ = jobs.try_send((i, remove, s.apps[i].clone()))
+                s.sent = true
+            }
+            if reduced != s.still { reduced = s.still; scene.prefer(if reduced { .Reduced } else { .Full }) }
+            if dirty { scene.invalidate() }
+            let kind = scene.step_host_with(s, mut sh, { s, mut v => draw(s, mut v) })
+            moving = scene.wants_frame_now()
+            if !(kind is .Idle) || moving { let _ = sh.present(mut scene, kind, moving) }
+            // Showing a frame waits for the screen, so there is nothing to add. The rest only guards a hidden window.
+            if s.away { let _ = sh.set_cursor(ui.PointerCursor.Default) } else {
+                let hov = scene.hovered()
+                let shape = if hov == search_id() { ui.PointerCursor.Text } else if hov != ui.Id.none() { ui.PointerCursor.Pointer } else { ui.PointerCursor.Default }
+                let _ = sh.set_cursor(shape)
+            }
+            let spent = (std.sys.Clock.now() - start) / 1_000_000
+            wait = if moving { if spent < 4 { 4 - spent } else { 0 } } else { idle(s) }
+        }
+        std.sync.Channel.close(requests)
+        std.tasks.Task.join_ok(move refresh)
+        std.sync.Channel.close(jobs)
+        std.sync.Channel.close(painter)
+        std.tasks.Task.join_ok(move worker)
+        std.tasks.Task.join_ok(move studio)
+    }
+    std.sync.Channel.release(move requests)
+    std.sync.Channel.release(move catalogs)
+    std.sync.Channel.release(move jobs)
+    std.sync.Channel.release(move done)
+    std.sync.Channel.release(move painter)
+    std.sync.Channel.release(move art)
+    0
+}

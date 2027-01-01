@@ -1,0 +1,90 @@
+<p align="center">
+  <img src=".github/images/banner.jpg" alt="Bloodex, the index of apps written in Blood. Red blood cells carry app icons across a black background.">
+</p>
+
+<p align="center">
+  <b>Find apps written in <a href="https://github.com/anomalyco/blood">Blood</a>, see what they can replace, and install them from one place.</b>
+</p>
+
+<p align="center">
+  <a href="#get-it">Get it</a> ·
+  <a href="#what-it-does">What it does</a> ·
+  <a href="#in-the-terminal">In the terminal</a> ·
+  <a href="#add-your-project">Add your project</a> ·
+  <a href="docs/development.md">Development</a>
+</p>
+
+![The Discover page, with Bloodshot in the showcase and desktop apps below it](.github/images/discover.png)
+
+People have written a file manager, an office suite, a web browser and a lot of command-line tools in Blood. They're spread over more than a hundred repositories. Bloodex collects them in one desktop app and tells you plainly what each one does.
+
+It lists 161 projects today. 93 of them install with one click.
+
+## What it does
+
+**Starts from what you already use.** Search for Discord, Spotify or `grep` and you get the Blood project that does a similar job. Bloodex can also look at the commands on your PATH and suggest counterparts. That check stays on your computer.
+
+**Tells you before you install.** Every project has a page with a written description, its features, a screenshot where there is one, the license, the last release and the things that might trip you up, like a missing library or an account you need.
+
+![A project page with a screenshot, a description and a details panel](.github/images/project.png)
+
+**Installs carefully.** Downloads are pinned to a SHA-256 checksum. If it doesn't match, nothing is installed. Apps go in your home folder, existing commands are left alone, and setup scripts inside archives are never run. You can remove an app from the same page you installed it.
+
+**Works offline.** The catalog, icons and screenshots are inside the program. You only need a connection to install something or refresh the list.
+
+## Get it
+
+| System | Status |
+| --- | --- |
+| Linux x86-64 | Works, build it from source for now |
+| Windows | Planned |
+| macOS | Planned |
+
+You need Blood 0.0.28, Python 3.10+, Clang 16+, binutils, curl, GTK 3, Fontconfig, GdkPixbuf with SVG support and a Vulkan driver.
+
+```sh
+git clone https://github.com/Agapenordev/bloodex
+cd bloodex
+./build.sh
+target/release/bloodex
+```
+
+To run it by name, copy `target/release/bloodex` to `~/.local/bin`.
+
+Many of the listed projects publish their own Windows and macOS builds. Their pages link to them.
+
+## In the terminal
+
+The window and the command line are the same program.
+
+```sh
+bloodex search notes        # search the catalog
+bloodex suggest             # match the commands you already have
+bloodex info bgrep          # read about a project
+bloodex install bgrep       # download, verify, install
+bloodex list                # what you have installed
+bloodex remove bgrep        # take it off again
+bloodex sync                # fetch new listings
+```
+
+## Add your project
+
+If it's written in Blood and the source is public, it can be listed.
+
+1. Add the Bloodex badge to your README.
+2. Add one small JSON file to [`registry/apps`](registry/apps).
+3. Open a pull request.
+
+The [submission guide](registry/CONTRIBUTING.md) has the badge, the format and an example to copy. A maintainer reads the source and checks the claims before merging. That review isn't a security audit, so still look at a project before you trust it.
+
+## Built with Blood
+
+The app is written in Blood too, using its own UI toolkit. It has no browser engine inside. The [website](website) is a static site generated from the same catalog, and the blood cells at the top of this page are a frame from its home page.
+
+[`docs/development.md`](docs/development.md) covers the code layout, the build and how the catalog is published.
+
+## Credits
+
+Every listed app belongs to its author. Screenshots and icons come from those projects, with sources in [`assets/previews/sources.txt`](assets/previews/sources.txt) and [`assets/icons/NOTICES.txt`](assets/icons/NOTICES.txt). Some interface effects are adapted from [SerumUI](https://github.com/rishabhx29/serumui) ([license](assets/SerumUI-LICENSE.txt)). The app uses [Inter](https://github.com/rsms/inter) and OpenMono, and the website uses Funnel and Geist Mono, all under the Open Font License.
+
+Bloodex is an independent project and isn't run by the makers of Blood.

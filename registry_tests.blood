@@ -1,0 +1,75 @@
+namespace bloodex
+
+priv fn submission() -> App {
+    App { name: "sample", repo: "owner/sample", kind: "Desktop", group: "Files", version: "1.0", asset: "sample.tar.gz",
+        sha: "562f034cba1792410887b7cbe9b3895b40094836a716873cde7580ff1619b349", folder: "release/bin/",
+        summary: "Browse files.", note: "Requires Vulkan.", alternative: "Nautilus • Dolphin", instead: "Nautilus", example: "" }
+}
+
+test "index accepts a project guide without release fields" {
+    let json = """
+{"schema":1,"revision":1,"apps":[{"name":"new-project","title":"New Project","repo":"someone/new-project","kind":"Desktop","group":"Files","alternative":"Nautilus","instead":"Nautilus","summary":"A browser.","note":"Build from source.","guide":"https://github.com/someone/new-project","example":"","version":""}]}
+"""
+    let .Ok(index) = try parse_index(json) else { assert false; return }
+    assert project_name(index.apps[0]) == "New Project"
+    assert index.apps[0].matches("nautilus")
+}
+
+test "catalog refuses unsafe releases and duplicate command names" {
+    let a = submission()
+    assert valid_entry(a)
+    for name in ["..", ".hidden", "../sample", "hemo", "bgrep", "x/y", "-option"] {
+        a.name = name.clone()
+        assert (try parse_index(std.json.encode(Index { schema: 1, revision: 1, apps: [a.clone()] }))).is_err()
+    }
+    a = submission()
+    for path in ["../", "bin/../../", "/etc/", "bin//", "bin"] {
+        a.folder = path.clone()
+        assert !valid_entry(a)
+    }
+    a = submission()
+    a.sha = "1234"
+    assert !valid_entry(a)
+    a = submission()
+    a.repo = "bad/repo?x"
+    assert !valid_entry(a)
+    a = submission()
+    a.guide = "file:///tmp/no"
+    assert !valid_entry(a)
+    assert (try parse_index(std.json.encode(Index { schema: 1, revision: 1, apps: [submission(), submission()] }))).is_err()
+}
+
+test "cache ignores invalid updates and rollbacks" {
+    provide { std.sys.Host } {
+        let .Ok(dir) = try std.r#test.TempDir.with_prefix("registry") else { assert false; return }
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let home = dir.path()
+        assert cached(home).apps.is_empty()
+        let index = Index { schema: 1, revision: 5, apps: [submission()] }
+        let saved: Option<Index> = try save_index(home, std.json.encode(index))
+        assert saved.is_some()
+        let broken: Option<Index> = try save_index(home, "{")
+        assert !broken.is_some()
+        index.revision = 4
+        index.apps = []
+        let older: Option<Index> = try save_index(home, std.json.encode(index))
+        assert !older.is_some()
+        assert cached(home).apps[0].name == "sample"
+    }
+}
+
+test "alternative labels keep brand spelling and match secondary products" {
+    let s = Store { apps: catalog() }
+    let checked: u64 = 0
+    for i in 0..s.apps.len() {
+        if s.apps[i].name == "bludcord" { assert comparison(s, i) == "Alternative to Discord"; checked += 1 }
+        if s.apps[i].name == "hemoglobin" {
+            assert comparison(s, i) == "Alternative to Chromium"
+            s.query.set("Google Chrome")
+            assert s.apps[i].matches(s.query.value)
+            assert comparison(s, i) == "Alternative to Google Chrome"
+            checked += 1
+        }
+    }
+    assert checked == 2
+}

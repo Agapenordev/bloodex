@@ -1,0 +1,533 @@
+{
+ "0xkernveil/blooddb": [
+  "Linux",
+  "macOS"
+ ],
+ "0xkernveil/bloodtriage": [
+  "Linux",
+  "macOS"
+ ],
+ "adityuhkapoor/ffmpeg-blood": [],
+ "aerox0/bloody-auth": [],
+ "afomera/fullbleed": [
+  "Linux",
+  "macOS"
+ ],
+ "ahmed-dev25/bloodmcp": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "ahmetsirim/biopsy": [
+  "Linux",
+  "macOS"
+ ],
+ "ahmetsirim/hematoma": [
+  "Linux",
+  "macOS"
+ ],
+ "ahmetsirim/tahlil": [
+  "Linux",
+  "macOS"
+ ],
+ "aikhe/bloodterm": [
+  "Linux",
+  "Windows"
+ ],
+ "anartz/fleam-code-editor": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "andrea-cavallo/tourniquet": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "anomalyco/baku": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "anomalyco/blood": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "anomalyco/blood-web": [],
+ "anomalyco/bloodshot": [
+  "Linux",
+  "macOS"
+ ],
+ "anomalyco/bpack": [],
+ "anomalyco/casket": [
+  "Linux",
+  "macOS"
+ ],
+ "anomalyco/crypt": [],
+ "anomalyco/switchblade": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "anomalyco/thorn": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "anttikissa/bite": [],
+ "anveld-dev/bandage": [
+  "Linux",
+  "macOS"
+ ],
+ "arinborgamer/potato-code": [
+  "Linux",
+  "Windows"
+ ],
+ "auhely/blood-by-example": [
+  "Linux"
+ ],
+ "azgdo/flex": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "baku": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "baronunread/blood-oath": [],
+ "bawk": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "bbat": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "bcsv": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "bdiff": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "bdu": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "belweave/duniya": [
+  "Linux",
+  "macOS"
+ ],
+ "bfd": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "bgrep": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "binoverfl0w/bludcord": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "bjq": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "blood-tools": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "bloodchat/core": [],
+ "bloodshot": [
+  "Linux",
+  "macOS"
+ ],
+ "bona-sh/bloodjs": [
+  "Linux",
+  "macOS"
+ ],
+ "bpm": [
+  "Linux",
+  "macOS"
+ ],
+ "bsed": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "bsort": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "btoml": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "butttons/dora": [
+  "Linux",
+  "macOS"
+ ],
+ "bwc": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "cinderflaer/octopus": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "corasan/platelet": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "cyronius/type-a": [
+  "Windows"
+ ],
+ "deenbee/bottlebeats_8blood-bits": [
+  "Linux",
+  "Windows"
+ ],
+ "den1zzdev/bliggity": [
+  "Linux"
+ ],
+ "desboisgit/hematite": [],
+ "duosrx/heme": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "ebastos/plasmin": [
+  "Linux",
+  "macOS"
+ ],
+ "eleqz/bxxd": [],
+ "eliasdevai/bloodrig": [
+  "Linux"
+ ],
+ "eliaskc/kajji": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "erkamyaman/blood-native": [],
+ "exodus941/bloodblender": [
+  "Windows"
+ ],
+ "eznix86/undermind": [
+  "Linux",
+  "macOS"
+ ],
+ "fahmiirsyadk/devour": [
+  "Linux",
+  "macOS"
+ ],
+ "felsilva15/blood-form": [],
+ "flazouh/ichor": [],
+ "g-man3207/hemoglobin": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "galfrevn/typ0": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "gambit-agent/gambit": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "gidixi/blood-rsa": [],
+ "gl00mt1t4n/bloodspark": [],
+ "grandbusta/gush": [
+  "Linux",
+  "macOS"
+ ],
+ "guizmaii-opensource/blood-aws": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "hashgraph-online/blood-scanner": [
+  "Linux",
+  "macOS"
+ ],
+ "hemorva-hq/hemorva": [],
+ "heves-si/mri": [
+  "Linux",
+  "macOS"
+ ],
+ "hgenix20/plexus": [],
+ "hgenix20/sweat": [],
+ "hgenix20/tears": [],
+ "hu553in/garrote": [
+  "Linux",
+  "macOS"
+ ],
+ "iarley0/blood-napi": [],
+ "icmedev/blood-dlp": [],
+ "ilyasakin/bloodpdf": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "infinitytmbots/discord.blood": [],
+ "int3/oxozone": [],
+ "ishaan-jindal/btree": [
+  "Linux"
+ ],
+ "islambaraka90/bloodchart": [],
+ "isturiz/zoxblood": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "its-ernest/redd": [],
+ "itsnyoty/wikibot.blood": [],
+ "jgarzik/bpython": [
+  "Linux"
+ ],
+ "jimnguyendev/cyclops": [
+  "Linux",
+  "macOS"
+ ],
+ "jramirez-codes/blood-transfuse": [
+  "Linux"
+ ],
+ "kaumnen/uq": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "kitfre/kea": [],
+ "kllymx/firecrawl-blood": [
+  "Linux",
+  "macOS"
+ ],
+ "komplexkonjugat/bloath": [
+  "Linux"
+ ],
+ "lkukec22/blood-search": [
+  "Linux",
+  "macOS"
+ ],
+ "m7b-io/snav": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "madster456/bloody": [
+  "Linux",
+  "macOS"
+ ],
+ "mahdikalantari555/capillary": [
+  "Linux",
+  "macOS"
+ ],
+ "mahdikalantari555/mapblood": [],
+ "manzoliw/bfff": [
+  "Linux",
+  "macOS"
+ ],
+ "matwunder/bchess": [],
+ "mehdifanai/blood-acp": [
+  "Linux",
+  "macOS"
+ ],
+ "mehdifanai/blood-dev-engines": [
+  "Linux"
+ ],
+ "minpeter/batuin": [
+  "Linux",
+  "macOS"
+ ],
+ "mo22bary/hemostat": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "mouhand-kaddo/bloodclicker": [
+  "Linux",
+  "Windows"
+ ],
+ "mouhand-kaddo/bloodetcher": [
+  "Linux",
+  "Windows"
+ ],
+ "mysbryce/oxy": [
+  "Linux",
+  "Windows"
+ ],
+ "nathbns/hemopty": [
+  "Linux"
+ ],
+ "navinor/bloodsnap": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "nazeeh111/blood-anything": [],
+ "nicosuave/iceblood": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "nikanzeyaei/hemoglobird": [
+  "Linux",
+  "Windows"
+ ],
+ "nsram/blood-lapack": [],
+ "ohernandezdev/pdfblood": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "oorestisime/slaughterhouse": [
+  "Linux",
+  "macOS"
+ ],
+ "orhun/batatui": [],
+ "pondpilot/flowscope": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "pruthivithejan/r10n": [
+  "Linux",
+  "macOS"
+ ],
+ "regueiroangel/arteria": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "renmeow1/liquidctl-blood": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "rishabhx29/serumui": [],
+ "robby56962354/ichr": [
+  "Linux",
+  "Windows"
+ ],
+ "robzilla1738/blood-transfusion": [
+  "Linux",
+  "macOS"
+ ],
+ "s-kris/transfuse": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "saadel/bctx": [
+  "Linux",
+  "macOS"
+ ],
+ "saboorsarem/blood-office": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "saddexrnx/bloodasr": [
+  "Linux",
+  "Windows"
+ ],
+ "satyakwok/runut": [
+  "Linux"
+ ],
+ "sauryagur/bloodtop": [
+  "Linux"
+ ],
+ "sergiotapia/vrakhir": [
+  "Linux",
+  "Windows"
+ ],
+ "serjaimelannister/blood-btop": [],
+ "sithtoast/angiogram": [],
+ "sithtoast/ferritin": [],
+ "sithtoast/korotkoff": [],
+ "siyfion/coagula": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "smolcars/bloody-tsc": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "sogik/blodo": [
+  "Linux"
+ ],
+ "steven-n/bmd": [
+  "Linux",
+  "macOS"
+ ],
+ "stolinski/blsd": [
+  "Linux",
+  "macOS"
+ ],
+ "supercurio/rune-kit-blood-port": [],
+ "sxnzs/bloodborne": [
+  "Linux",
+  "macOS"
+ ],
+ "techhqusa/bloodcad": [
+  "Linux",
+  "macOS"
+ ],
+ "tibixdev/blooddisk": [
+  "Linux"
+ ],
+ "tinkerbaj/pocketblood": [],
+ "tryalan-ai/bpip": [
+  "Linux",
+  "macOS"
+ ],
+ "tuancookiez-hub/bloodyframes": [
+  "Windows"
+ ],
+ "v2nt/bleedability": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "v4rm4n/bleditor": [],
+ "warp143-cyber/bloodypdf": [],
+ "webville-dev/timbre-blood": [],
+ "wlkr-si/bgit": [
+  "Linux",
+  "macOS"
+ ],
+ "yanstd888/bloodwall": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ],
+ "yappologistic/bloodlust": [
+  "Linux",
+  "Windows",
+  "macOS"
+ ]
+}

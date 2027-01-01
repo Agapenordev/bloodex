@@ -1,0 +1,57 @@
+# Development
+
+## Code layout
+
+| File | What's in it |
+| --- | --- |
+| `main.blood` | Command line entry point |
+| `catalog.blood` | The bundled catalog and search |
+| `registry.blood` | Downloading and caching new listings |
+| `install.blood` | Downloads, checksums, installing and removing |
+| `social.blood` | GitHub figures, project descriptions and saved preferences |
+| `ui.blood`, `view.blood`, `art.blood` | App state, screens, and images |
+| `assets/details.json` | The description and features on each project page |
+| `assets/github.json` | Offline copy of stars, licenses and release dates |
+| `registry/` | Community submissions and the script that checks them |
+| `website/` | The website generator |
+
+## Build
+
+`./build.sh` checks, lints and tests the code, builds `target/release/bloodex`, then puts the fonts, icons, screenshots and catalog inside it with `objcopy`. The first build downloads the locked Blood packages and any icon that isn't in the repository. Each icon is checked against the SHA-256 in `assets/icons/sources.txt`.
+
+On Ubuntu 24.04 the runtime packages include `libgtk-3-0t64` and `librsvg2-common`.
+
+## Where data is kept
+
+Everything is under `~/.local/share/bloodbank`, with links to installed commands in `~/.local/bin`. The folder uses an earlier name of the project, so that older installs keep working.
+
+- `catalog.json`: listings fetched since the last build
+- `github.json`: GitHub figures
+- `settings.json`: preferences
+- `saved`: bookmarks
+
+Bloodex falls back to the bundled copies when a cache is missing or damaged.
+
+## Installing
+
+Direct installs are Linux x86-64 releases from [Anomaly](https://anoma.ly) or a project's GitHub Releases, each pinned by version and SHA-256. A command-line install keeps one executable. A desktop app keeps its libraries beside it in a versioned folder. Links inside archives are skipped. Tools without a pinned release open the maintainer's guide instead.
+
+## Catalog updates
+
+The app downloads `index.json` from this repository's `registry` release when it starts, or when you choose **Settings → Refresh now**. New listings appear right away. Changes to existing ones show up after a restart. An update never installs or upgrades anything.
+
+The release is published by [`catalog.yml`](../.github/workflows/catalog.yml) after the owner merges a submission. [The registry guide](../registry/README.md) walks through reviewing one.
+
+Star counts are refreshed through the GitHub CLI if you're signed in to it. Without it you see the bundled figures. Tools that live in the main Blood repository show that repository's stars on their page, labeled "Blood repo stars", and no count on their cards.
+
+## Website
+
+```sh
+python3 website/build.py
+```
+
+Needs Python 3.12+ and a finished `./build.sh`. Open `website/dist/index.html` or serve the folder from any static host. It has a page for every project and for every program with a counterpart.
+
+`python3 website/platforms.py` refreshes `website/platforms.json`, which records the systems each project publishes downloads for. Put a `bloodex.exe` or `bloodex-macos` beside `target/release/bloodex` and the download page offers it. Until then that system says "Coming soon".
+
+The blood cells are drawn with WebGL in `website/cells.js`. They pause offscreen, hold still with reduced motion, lower their resolution and then hold still on slow graphics, and fall back to `still.jpg` without WebGL. Their icons are in `cells.jpg`, in the order listed in `build.py`.

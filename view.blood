@@ -1,0 +1,1337 @@
+namespace bloodex
+
+priv const REGULAR: u8 = 16
+priv const MEDIUM: u8 = 17
+priv const SEMIBOLD: u8 = 18
+priv const DISPLAY: u8 = 19
+priv const MONO: u8 = 20
+
+priv const TEXT: u32 = 0xf4f3f5
+priv const SOFT: u32 = 0xadacb5
+priv const FAINT: u32 = 0x82818b
+priv const ACCENT: u32 = 0xff5267
+priv const FILL: u32 = 0xd3263f
+
+priv const SIDE: f32 = 224.0
+priv const EDGE: f32 = 32.0
+priv const GAP: f32 = 16.0
+
+priv fn ink(role: str) -> str {
+    match role {
+        "gold" => "#efbd64"
+        "accent" => "#ff5267"
+        "white" => "#ffffff"
+        _ => "#adacb5"
+    }
+}
+
+// Every line icon the window draws, in the colors it needs.
+priv fn glyph_list() -> Vec<(str, str)> {
+    let list: Vec<(str, str)> = []
+    list.push(("star", "gold"))
+    list.push(("down", "soft"))
+    for name in groups() {
+        if name != "Desktop" { list.push((name.clone(), "soft")) }
+        list.push((name.clone(), "accent"))
+        list.push((name.clone(), "white"))
+    }
+    for name in sections() {
+        list.push((name.clone(), "soft"))
+        list.push((name.clone(), "accent"))
+    }
+    for name in ["expand", "CLI", "Desktop", "Web app", "Toolkit", "Library", "Source", "copy", "replay", "external", "close", "linux", "list", "search", "next", "tag", "shield", "clock", "info", "branch", "install", "sort", "send", "Layers"] { list.push((name.clone(), "soft")) }
+    for name in ["install", "external", "back", "prev", "next", "list", "All projects", "tag", "branch", "Layers", "Web app", "Installed"] { list.push((name.clone(), "white")) }
+    for name in ["check", "bookmarked", "info", "sort", "Layers", "search", "send"] { list.push((name.clone(), "accent")) }
+    list
+}
+
+priv fn Store.glyph(s: Store, key: str) -> ui.ImageId {
+    for g in s.glyphs { if g.key == key { return g.image } }
+    ui.ImageId.none()
+}
+
+priv fn rgb(hex: u32) -> ui.Color { ui.Color.from_rgb(hex, 1.0) }
+// A white wash with the strength a design tool would give it. The renderer blends in linear light, where
+// a plain 8% white over black turns out as mid grey.
+priv fn white(alpha: f32) -> ui.Color { ui.Color.from_rgb(0xffffff, std.f32.pow(0.93 * alpha + 0.07, 2.2) - 0.0029 * (1.0 - alpha)) }
+priv fn px(n: f32) -> ui.Sizing { .Fixed { pt: n } }
+priv fn search_id() -> ui.Id { ui.key("root").child("body").child("main").child("top").child("search").child("field") }
+
+// Motion the app shares: quick for feedback, slower for things that arrive.
+priv fn glide() -> ui.Transition { .Curve(motion.GLIDE.enter) }
+priv fn arrive(order: f32) -> ui.Style {
+    // Later items wait for a larger share of the same fade, which staggers them without timers.
+    ui.Style { fade_enter: true, enter_dy: 10.0 + order * 5.0, transition: .Curve(motion.REFLOW.enter), opacity_window: ui.OpacityWindow.new(std.num.min(order * 0.12, 0.6), 1.0) }
+}
+
+priv fn face(size: f32, weight: u8, color: u32) -> ui.Style {
+    ui.Style { font: ui.Font.sized(size, weight), color: .Some(rgb(color)) }
+}
+
+priv fn words(mut v: ui.View<Msg>, key: str, text: str, size: f32, weight: u8, color: u32) {
+    let st = v.style(face(size, weight, color))
+    v.text(key, text, st)
+}
+
+// A paragraph with a fixed line height, wrapped to the width it is given.
+priv fn prose(mut v: ui.View<Msg>, key: str, text: str, size: f32, color: u32, width: ui.Sizing) {
+    let st = v.style(ui.Style { font: ui.Font { line_height: std.f32.round(size * 1.45), ..ui.Font.sized(size, REGULAR) }, color: .Some(rgb(color)) })
+    v.text_box(key, text, width, .Hug, st)
+}
+
+priv fn mono_prose(mut v: ui.View<Msg>, key: str, text: str, size: f32, color: u32, width: ui.Sizing) {
+    let st = v.style(ui.Style { font: ui.Font { line_height: std.f32.round(size * 1.45), ..ui.Font.sized(size, MONO) }, color: .Some(rgb(color)) })
+    v.text_box(key, text, width, .Hug, st)
+}
+
+priv fn group_title(g: str) -> str { if g == "Dev" { "Development" } else { g.clone() } }
+
+priv fn pill(mut v: ui.View<Msg>, key: str, text: str, bg_hex: u32, fg: u32) {
+    let st = v.style(ui.Style { bg: .Some(rgb(bg_hex)), radius: 8.0, border_w: 1.0, border: .Some(white(0.08)) })
+    v.row(key, ui.Box { w: .Hug, h: px(26.0), align: .Center, pad: ui.Insets.xy(9.0, 0.0), style: st }) { mut v =>
+        words(mut v, "t", text, 12.0, MEDIUM, fg)
+    }
+}
+
+priv fn symbol(mut v: ui.View<Msg>, s: Store, key: str, size: f32) { v.image(key, ui.Size.new(size, size), s.glyph(key)) }
+
+@derive(Copy, Eq)
+priv enum Look { Primary, Plain, Small, Quiet }
+
+priv fn look(kind: Look) -> ui.Style {
+    let base = ui.Style { radius: 9.0, transition: .Curve(motion.SWIFT.enter) }
+    match kind {
+        .Primary => ui.Style { bg: .Some(rgb(FILL)), hover_bg: .Some(rgb(0xe23650)), pressed_bg: .Some(rgb(0xb51d34)), ..base }
+        .Plain => ui.Style { bg: .Some(white(0.09)), hover_bg: .Some(white(0.15)), pressed_bg: .Some(white(0.06)), border_w: 1.0, border: .Some(white(0.10)), ..base }
+        .Small => ui.Style { bg: .Some(white(0.085)), hover_bg: .Some(rgb(FILL)), pressed_bg: .Some(rgb(0xb51d34)), radius: 9.0, ..base }
+        .Quiet => ui.Style { bg: .Some(ui.Color.clear()), hover_bg: .Some(white(0.08)), pressed_bg: .Some(white(0.04)), ..base }
+    }
+}
+
+priv fn button(mut v: ui.View<Msg>, s: Store, key: str, text: str, icon: str, kind: Look, move msg: Msg) {
+    let (h, pad, size): (f32, f32, f32) = if kind == .Small { (32.0, 13.0, 13.0) } else if kind == .Quiet { (32.0, 10.0, 13.0) } else { (40.0, 18.0, 14.0) }
+    let st = v.style(look(kind))
+    v.row(key, ui.Box { w: .Hug, h: px(h), gap: 8.0, align: .Center, pad: ui.Insets.xy(pad, 0.0), style: st }) { mut v =>
+        if icon != "" && !icon.starts_with("next/") { symbol(mut v, s, icon, 16.0) }
+        words(mut v, "label", text, size, MEDIUM, if kind == .Quiet { SOFT } else { TEXT })
+        if icon.starts_with("next/") { symbol(mut v, s, icon, 14.0) }
+    }
+    v.on_click(move msg)
+    v.describe_label(text)
+}
+
+priv fn icon_button(mut v: ui.View<Msg>, s: Store, key: str, title: str, icon: str, kind: Look, size: f32, move msg: Msg) {
+    let st = v.style(ui.Style { radius: if key == "clear" { size / 2.0 } else if size > 34.0 { 9.0 } else { 8.0 }, ..look(kind) })
+    v.row(key, ui.Box { w: px(size), h: px(size), align: .Center, justify: .Center, style: st }) { mut v => symbol(mut v, s, icon, 17.0) }
+    v.on_click(move msg)
+    v.describe_label(title)
+}
+
+priv fn bookmark(mut v: ui.View<Msg>, s: Store, i: u64, kind: Look, size: f32) {
+    let on = s.saved.contains(s.apps[i].name)
+    icon_button(mut v, s, "save", if on { "Remove from Saved" } else { "Save for later" }, if on { "bookmarked/accent" } else { "Saved/soft" }, kind, size, .Save(i))
+}
+
+// Install, the progress of an install, and what the project can do once it is there.
+priv fn main_action(mut v: ui.View<Msg>, s: Store, i: u64, large: bool) {
+    let app = s.apps[i]
+    let kind = if large { Look.Primary } else { Look.Small }
+    if s.busy(i) {
+        let h: f32 = if large { 40.0 } else { 32.0 }
+        let st = v.style(ui.Style { ..look(.Plain) })
+        let running = s.queue[0].0 == i
+        v.row("busy", ui.Box { w: .Hug, h: px(h), gap: 10.0, align: .Center, pad: ui.Insets.xy(if large { 18.0 } else { 12.0 }, 0.0), style: st }) { mut v =>
+            v.canvas_static("spin", ui.Size.new(14.0, 14.0)) { mut c =>
+                let middle = ui.canvas.Pt.new(7.0, 7.0)
+                c.arc(middle, 5.5, 0.0, 6.28, ui.canvas.StrokeStyle { width: 1.8, ink: white(0.16) })
+                if running { c.arc(middle, 5.5, 0.0, 1.7, ui.canvas.StrokeStyle { width: 1.8, ink: rgb(ACCENT), caps: ui.CAP_ROUND, drift: .Spin { rad_per_s: 7.0 } }) }
+            }
+            words(mut v, "label", if !running { "Waiting" } else if s.queue[0].1 { "Removing" } else { "Installing" }, if large { 14.0 } else { 13.0 }, MEDIUM, TEXT)
+        }
+    } else if app.guide != "" {
+        button(mut v, s, "guide", if app.kind == "Web app" { "Open web" } else { "Guide" }, "external/white", kind, .Open(app.guide.clone()))
+    } else if s.installed[i] && app.kind == "Desktop" {
+        button(mut v, s, "launch", "Open", "", kind, .Launch(i))
+    } else if s.installed[i] {
+        let st = v.style(ui.Style { fade_enter: true, enter_dy: 6.0, transition: glide() })
+        v.row("done", ui.Box { w: .Hug, h: px(if large { 40.0 } else { 32.0 }), gap: 8.0, align: .Center, pad: ui.Insets.xy(4.0, 0.0), style: st }) { mut v =>
+            symbol(mut v, s, "check/accent", 16.0)
+            words(mut v, "label", "Installed", if large { 14.0 } else { 13.0 }, MEDIUM, TEXT)
+        }
+    } else { button(mut v, s, "install", "Install", "install/white", kind, .Install(i)) }
+}
+
+priv fn author(app: App) -> str { if app.repo == "" || app.repo.starts_with("anomalyco/") { "Anomaly" } else { app.repo.split("/")[0].clone() } }
+
+priv fn side_rule(mut v: ui.View<Msg>, key: str) {
+    let wrap_st = v.style(ui.Style { gradient: .Some(ui.Gradient { from: rgb(0x3c2834), to: rgb(0x18181d), vertical: false }) })
+    v.col(key, ui.Box { w: .Fill, pad: ui.Insets { left: 10.0, right: 10.0, top: 9.0, bottom: 4.0 } }) { mut v =>
+        v.rect("line", ui.Box { w: .Fill, h: px(1.0), style: wrap_st })
+    }
+}
+
+priv fn side_item(mut v: ui.View<Msg>, s: Store, label: str, icon: str, on: bool, count: u64, move msg: Msg) {
+    let st = v.style(ui.Style { radius: 9.0, bg: .Some(if on { rgb(0x302027) } else { ui.Color.clear() }), hover_bg: .Some(white(0.08)), transition: .Curve(motion.SWIFT.enter) })
+    v.row(label, ui.Box { h: px(36.0), align: .Center, gap: 11.0, pad: ui.Insets.xy(12.0, 0.0), style: st }) { mut v =>
+        v.on_click(move msg)
+        symbol(mut v, s, "$icon/${if on { "accent" } else { "soft" }}", 17.0)
+        words(mut v, "name", label, 14.0, MEDIUM, if on { TEXT } else { SOFT })
+        v.space()
+        if count > 0 && s.prefs.show_counts { words(mut v, "count", "$count", 12.0, MEDIUM, if on { TEXT } else { FAINT }) }
+    }
+    v.describe_label(label)
+}
+
+priv fn sidebar(mut v: ui.View<Msg>, s: Store) {
+    let names = sections()
+    let mine: u64 = 0
+    for there in s.installed { if there { mine += 1 } }
+    let found: u64 = 0
+    for command in s.detected { if !command.is_empty() { found += 1 } }
+    let lib_n: u64 = 0
+    for app in s.apps { if is_lib(app) { lib_n += 1 } }
+    let tool_n: u64 = 0
+    for app in s.apps { if is_builder_tool(app) { tool_n += 1 } }
+    let active = if s.query.value.trim() == "" { s.section } else { 99u64 }
+    let expanded = s.categories ?? (v.height() >= 680.0)
+    let panel = v.style(ui.Style { bg: .Some(rgb(0x141417)) })
+    v.col("side", ui.Box { w: px(SIDE), h: .Fill, gap: 8.0, pad: ui.Insets.xy(12.0, 14.0), style: panel }) { mut v =>
+        v.row("brand", ui.Box { h: px(44.0), gap: 11.0, align: .Center, pad: ui.Insets.xy(12.0, 0.0) }) { mut v =>
+            v.on_click(.Nav(0))
+            v.image("mark", ui.Size.new(25.0, 28.0), s.glyph("mark"))
+            words(mut v, "name", "Bloodex", 20.0, SEMIBOLD, TEXT)
+        }
+        v.spacer("brandGap", px(1.0), px(10.0))
+        v.scroll("nav", ui.Box { h: .Fill, gap: 2.0 }) { mut v =>
+            side_item(mut v, s, names[0], names[0], active == 0, 0, .Nav(0))
+            side_rule(mut v, "ruleDiscover")
+            let head = v.style(ui.Style { radius: 9.0, bg: .Some(if active == 1 && s.group != 0 && !expanded { white(0.05) } else { ui.Color.clear() }), hover_bg: .Some(white(0.08)) })
+            v.row("projectsToggle", ui.Box { h: px(36.0), align: .Center, gap: 11.0, pad: ui.Insets.xy(12.0, 0.0), style: head }) { mut v =>
+                v.on_click(.Categories(!expanded))
+                symbol(mut v, s, "All/${if active == 1 && s.group != 0 { "accent" } else { "soft" }}", 17.0)
+                words(mut v, "name", "Projects", 14.0, SEMIBOLD, if active == 1 && s.group != 0 { TEXT } else { SOFT })
+                v.space()
+                symbol(mut v, s, if expanded { "down/soft" } else { "next/soft" }, 14.0)
+            }
+            v.describe_click_label(if expanded { "Collapse projects" } else { "Expand projects" })
+            if expanded {
+                let cats = groups()
+                v.col("categories", ui.Box { pad: ui.Insets { left: 12.0, right: 2.0, top: 1.0, bottom: 2.0 }, gap: 1.0 }) { mut v =>
+                    for n in 0..cats.len() {
+                        let count = if n == 0 { s.apps.len() } else {
+                            let c: u64 = 0
+                            for app in s.apps { if app.group == cats[n] { c += 1 } }
+                            c
+                        }
+                        let on = active == 1 && n == s.group
+                        let st = v.style(ui.Style { radius: 7.0, hover_bg: .Some(white(0.065)), bg: .Some(if on { white(0.06) } else { ui.Color.clear() }) })
+                        v.row_ix(n, ui.Box { h: px(28.0), pad: ui.Insets.xy(10.0, 0.0), align: .Center, gap: 8.0, style: st }) { mut v =>
+                            v.on_click(.Group(n))
+                            let dot = v.style(ui.Style { radius: 3.0, bg: .Some(if on { rgb(ACCENT) } else { ui.Color.clear() }) })
+                            v.rect("dot", ui.Box { w: px(5.0), h: px(5.0), style: dot })
+                            words(mut v, "name", group_title(cats[n]), 13.0, MEDIUM, if on { 0xff95a3 } else { SOFT })
+                            v.space()
+                            if s.prefs.show_counts { words(mut v, "number", "$count", 12.0, MEDIUM, if on { 0xffb0bb } else { FAINT }) }
+                        }
+                    }
+                }
+            }
+            side_rule(mut v, "ruleProjects")
+            v.col("bloodLabel", ui.Box { w: .Fill, pad: ui.Insets { left: 12.0, top: 4.0, bottom: 5.0 } }) { mut v =>
+                words(mut v, "title", "Blood", 12.0, MEDIUM, FAINT)
+            }
+            side_item(mut v, s, "Libraries", "Layers", active == 11, lib_n, .Nav(11))
+            side_item(mut v, s, "Build tools", "Installed", active == 12, tool_n, .Nav(12))
+            side_rule(mut v, "libRule")
+            v.col("library", ui.Box { w: .Fill, pad: ui.Insets { left: 12.0, top: 4.0, bottom: 5.0 } }) { mut v =>
+                words(mut v, "title", "Library", 12.0, MEDIUM, FAINT)
+            }
+            side_item(mut v, s, names[3], names[3], active == 3, mine, .Nav(3))
+            side_item(mut v, s, names[4], names[4], active == 4, s.saved.len(), .Nav(4))
+            side_item(mut v, s, names[2], names[2], active == 2, found, .Nav(2))
+        }
+        side_item(mut v, s, "Settings", "Settings", active == 9, 0, .Nav(9))
+        divider(mut v, "rule")
+        v.row("links", ui.Box { w: .Fill, h: px(36.0), gap: 4.0, align: .Center }) { mut v =>
+            let star = v.style(ui.Style { radius: 9.0, bg: .Some(ui.Color.clear()), hover_bg: .Some(white(0.06)), pressed_bg: .Some(white(0.04)), transition: .Curve(motion.SWIFT.enter) })
+            v.row("starRepo", ui.Box { w: .Fill, h: .Fill, align: .Center, justify: .Center, gap: 8.0, style: star }) { mut v =>
+                v.on_click(.Open(REGISTRY.clone()))
+                symbol(mut v, s, "star/gold", 17.0)
+                words(mut v, "label", "Star", 13.5, SEMIBOLD, 0xffdfa2)
+            }
+            v.describe_click_label("Star Bloodex on GitHub")
+            let submit = v.style(ui.Style { radius: 9.0, bg: .Some(ui.Color.clear()), hover_bg: .Some(white(0.06)), pressed_bg: .Some(white(0.04)), transition: .Curve(motion.SWIFT.enter) })
+            v.row("submitLink", ui.Box { w: .Fill, h: .Fill, align: .Center, justify: .Center, gap: 8.0, style: submit }) { mut v =>
+                v.on_click(.Open("$REGISTRY/blob/main/registry/CONTRIBUTING.md"))
+                symbol(mut v, s, "send/accent", 16.0)
+                words(mut v, "label", "Submit", 13.5, SEMIBOLD, 0xffacb9)
+            }
+            v.describe_click_label("Submit a project")
+        }
+    }
+}
+
+priv fn search(mut v: ui.View<Msg>, s: Store, w: f32) {
+    let empty = s.query.value == ""
+    let active = s.searching || !empty
+    let shell = v.style(ui.Style {
+        radius: 22.0, clip_children: true, bg: .Some(rgb(if active { 0x221b22 } else { 0x1d1d23 }))
+        border_w: 1.0, border: .Some(rgb(if s.searching { 0xe34963 } else { 0x35353e }))
+        hover_border: .Some(rgb(if s.searching { 0xff6782 } else { 0x535360 }))
+    })
+    v.stack("search", ui.Box { w: px(w), h: px(44.0), style: shell }) { mut v =>
+        v.row("hint", ui.Box { h: .Fill, gap: 10.0, align: .Center, pad: ui.Insets.xy(16.0, 0.0) }) { mut v =>
+            symbol(mut v, s, if active { "search/accent" } else { "search/soft" }, 18.0)
+            if empty {
+                let shown = if s.searching { "Search…" }
+                    else if s.section != 0 { "Search ${std.text.ascii_lower_str(page_name(s))}" }
+                    else if !s.prefs.hints || s.still { "Find a project" }
+                    else { "Try “${command_prefix(phrases()[s.hint.phrase], s.hint.chars)}”" }
+                words(mut v, "typed", shown, 14.0, REGULAR, SOFT)
+            }
+        }
+        let clear = v.style(ui.Style { radius: 22.0, bg: .Some(ui.Color.clear()), border: .Some(ui.Color.clear()), color: .Some(rgb(TEXT)), caret_ink: .Some(rgb(ACCENT)), pad: ui.Insets { left: 44.0, right: 40.0 } })
+        v.text_field("field", " ", s.query, ui.FieldSpec { h: .Fill, font: .Some(ui.Font.sized(14.0, REGULAR)), style: clear }) { move change => .Edit(move change) }
+        v.describe_label("Search projects")
+        if !empty {
+            v.row("end", ui.Box { h: .Fill, align: .Center, justify: .End, pad: ui.Insets { right: 6.0 } }) { mut v =>
+                icon_button(mut v, s, "clear", "Clear search", "close/soft", .Quiet, 30.0, .Clear)
+            }
+        }
+    }
+}
+
+priv fn page_name(s: Store) -> str {
+    if s.query.value.trim() != "" && (s.section == 0 || (s.section == 1 && s.group == 0)) { return "Search results" }
+    if s.section == 1 && s.group != 0 { return group_title(groups()[s.group]) }
+    sections()[s.section].clone()
+}
+
+priv fn compact(s: Store) -> bool { if s.query.value.trim() != "" { s.search_list } else { s.compact } }
+
+priv fn topbar(mut v: ui.View<Msg>, s: Store, margin: f32, sw: f32) {
+    v.row("top", ui.Box { h: px(82.0), gap: 12.0, align: .Center, pad: ui.Insets { left: margin, right: margin } }) { mut v =>
+        if s.detail is .Some(i) {
+            if s.zoom {
+                button(mut v, s, "close", "Back to ${project_name(s.apps[i])}", "back/white", .Quiet, .Zoom)
+            } else {
+                button(mut v, s, "back", if s.history.is_empty() { page_name(s) } else { project_name(s.apps[s.history[s.history.len() - 1]]) }, "back/white", .Quiet, .Back)
+                if v.width() > 1060.0 && project_name(s.apps[i]).len() <= 26 {
+                    symbol(mut v, s, "next/soft", 13.0)
+                    words(mut v, "here", project_name(s.apps[i]), 14.0, MEDIUM, TEXT)
+                }
+            }
+        } else {
+            let st = v.style(ui.Style { fade_enter: true, transition: glide(), ..face(26.0, DISPLAY, TEXT) })
+            v.text("title ${page_name(s)}", page_name(s), st)
+        }
+        v.space()
+        if s.detail.is_none() && s.section != 9 && page_name(s) != "Discover" {
+            let frame = v.style(ui.Style { bg: .Some(white(0.05)), radius: 10.0 })
+            v.stack("mode", ui.Box { w: px(76.0), h: px(40.0), style: frame }) { mut v =>
+                v.row("track", ui.Box { h: .Fill, align: .Center, pad: ui.Insets.xy(4.0, 0.0) }) { mut v =>
+                    v.spacer("offset", px(if compact(s) { 34.0 } else { 0.0 }), px(1.0))
+                    let knob = v.style(ui.Style { bg: .Some(white(0.12)), radius: 7.0, animate: true, transition: .Curve(motion.POP.enter) })
+                    v.rect("knob", ui.Box { w: px(34.0), h: px(32.0), style: knob })
+                }
+                v.row("pair", ui.Box { h: .Fill, align: .Center, pad: ui.Insets.xy(4.0, 0.0) }) { mut v =>
+                    icon_button(mut v, s, "grid", "Grid view", if compact(s) { "All projects/soft" } else { "All projects/white" }, .Quiet, 34.0, .Mode(false))
+                    icon_button(mut v, s, "list", "List view", if compact(s) { "list/white" } else { "list/soft" }, .Quiet, 34.0, .Mode(true))
+                }
+            }
+        }
+        if s.detail.is_none() && s.section != 9 {
+            if s.section != 0 || s.query.value.trim() != "" { sort_button(mut v, s) }
+            search(mut v, s, sw)
+        }
+    }
+}
+
+priv fn stars(mut v: ui.View<Msg>, s: Store, i: u64) {
+    let data = s.stats[i]
+    if !s.prefs.show_stars || data.repo == "" || s.apps[i].repo == "" { return }
+    v.row("stars", ui.Box { w: .Hug, gap: 4.0, align: .Center }) { mut v =>
+        symbol(mut v, s, "star/gold", 13.0)
+        words(mut v, "count", star_compact(data.stars), 12.5, MEDIUM, 0xe8e2d2)
+    }
+    v.describe_label("${comma_u64(data.stars)} GitHub stars for ${data.repo}")
+}
+
+priv fn handoff(mut v: ui.View<Msg>, s: Store, i: u64) {
+    if !s.still { v.shared("icon/${s.layout}/${s.history.len()}/$i") }
+}
+
+priv fn handoff_next(mut v: ui.View<Msg>, s: Store, j: u64) {
+    if !s.still { v.shared("icon/${s.layout}/${s.history.len() + 1}/$j") }
+}
+
+priv fn tint_wash(tint: u32, k: f32) -> u32 {
+    let r = (((tint >> 16) & 255).to_f32() * k + 16.0).to_u32()
+    let g = (((tint >> 8) & 255).to_f32() * (k * 0.85) + 14.0).to_u32()
+    let b = ((tint & 255).to_f32() * k + 18.0).to_u32()
+    (r << 16) | (g << 8) | b
+}
+
+priv fn sort_button(mut v: ui.View<Msg>, s: Store) {
+    let on = s.sort_menu || s.sorted
+    let st = v.style(ui.Style {
+        radius: 10.0, border_w: 1.0,
+        bg: .Some(if on { rgb(0x34202a) } else { white(0.05) }),
+        hover_bg: .Some(if on { rgb(0x432633) } else { white(0.11) }),
+        border: .Some(if on { rgb(0x7c3548) } else { white(0.09) })
+    })
+    v.row("sortBtn", ui.Box { w: px(40.0), h: px(40.0), align: .Center, justify: .Center, style: st }) { mut v =>
+        symbol(mut v, s, if on { "sort/accent" } else { "sort/soft" }, 18.0)
+    }
+    v.on_click(.SortMenu(!s.sort_menu))
+    v.describe_label(if s.sort_menu { "Close sort menu" } else { "Sort projects" })
+}
+
+priv fn sort_popover(mut v: ui.View<Msg>, s: Store, margin: f32, sw: f32) {
+    let stack_st = v.style(ui.Style { overlay: true, blocks_input: true, bg: .Some(ui.Color.from_rgb(0x000000, 0.14)) })
+    v.stack("sortOverlay", ui.Box { style: stack_st, w: .Fill, h: .Fill }) { mut v =>
+        let bd_st = v.style(ui.Style { bg: .Some(ui.Color.clear()) })
+        v.rect("backdrop", ui.Box { style: bd_st, w: .Fill, h: .Fill })
+        v.on_click(.SortMenu(false))
+        v.decorative()
+        v.col("pos", ui.Box { w: .Fill, h: .Fill, align: .End, justify: .Start, pad: ui.Insets { left: 0.0, top: 86.0, right: margin + sw + 12.0, bottom: 0.0 } }) { mut v =>
+            let pop_st = v.style(ui.Style {
+                bg: .Some(rgb(0x1e1e25)), radius: 14.0, border_w: 1.0, border: .Some(white(0.13)),
+                shadow_blur: 34.0, shadow_dy: 14.0, shadow_alpha: 0.55,
+                fade_enter: true, enter_dy: -8.0, transition: .Curve(motion.POP.enter)
+            })
+            v.col("sortPopup", ui.Box { w: px(252.0), gap: 4.0, pad: ui.Insets.all(10.0), style: pop_st }) { mut v =>
+                v.row("head", ui.Box { w: .Fill, h: px(32.0), align: .Center, pad: ui.Insets.xy(8.0, 0.0) }) { mut v =>
+                    words(mut v, "title", "Sort by", 12.5, SEMIBOLD, FAINT)
+                    v.space()
+                    icon_button(mut v, s, "closeSort", "Close sort menu", "close/soft", .Quiet, 26.0, .SortMenu(false))
+                }
+                let names: Vec<str> = ["Stars", "Name", "Date"]
+                let icons: Vec<str> = ["star/gold", "Text/soft", "clock/soft"]
+                for n in 0..3 {
+                    let on = s.sorted && s.sort_by == n
+                    let st = v.style(ui.Style { radius: 9.0, bg: .Some(if on { rgb(0x38222c) } else { ui.Color.clear() }), hover_bg: .Some(if on { rgb(0x452834) } else { white(0.07) }) })
+                    v.row(names[n], ui.Box { w: .Fill, h: px(38.0), gap: 11.0, align: .Center, pad: ui.Insets.xy(10.0, 0.0), style: st }) { mut v =>
+                        v.on_click(.SortKey(n))
+                        symbol(mut v, s, icons[n], 15.5)
+                        words(mut v, "label", names[n], 13.5, MEDIUM, if on { TEXT } else { 0xd6d5dd })
+                        v.space()
+                        v.row("chk", ui.Box { w: px(16.0), h: px(18.0), align: .Center, justify: .Center }) { mut v =>
+                            if on { symbol(mut v, s, "check/accent", 15.0) }
+                        }
+                    }
+                    v.describe_label("Sort by ${names[n]}")
+                }
+                let rule_st = v.style(ui.Style { bg: .Some(white(0.08)) })
+                v.rect("rule", ui.Box { w: .Fill, h: px(1.0), style: rule_st })
+                v.row("dirLabel", ui.Box { w: .Fill, pad: ui.Insets { left: 10.0, top: 4.0, bottom: 2.0 } }) { mut v =>
+                    words(mut v, "t", "Order", 11.5, MEDIUM, FAINT)
+                }
+                let track_st = v.style(ui.Style { bg: .Some(rgb(0x141419)), radius: 9.0 })
+                v.row("orderSeg", ui.Box { w: .Fill, h: px(36.0), gap: 4.0, align: .Center, pad: ui.Insets.xy(3.0, 0.0), style: track_st }) { mut v =>
+                    for n in 0..2 {
+                        let asc = n == 0
+                        let on = s.sort_asc == asc
+                        let st = v.style(ui.Style { radius: 7.0, bg: .Some(if on { rgb(0x3c222d) } else { ui.Color.clear() }), hover_bg: .Some(if on { rgb(0x3c222d) } else { white(0.05) }), border_w: 1.0, border: .Some(if on { rgb(0x6e3143) } else { ui.Color.clear() }) })
+                        v.row_ix(n, ui.Box { w: .Fill, h: px(30.0), align: .Center, justify: .Center, style: st }) { mut v =>
+                            v.on_click(.SortDir(asc))
+                            words(mut v, "label", if asc { "Ascending" } else { "Descending" }, 12.5, MEDIUM, if on { 0xffb3bd } else { SOFT })
+                        }
+                        v.describe_label(if asc { "Sort ascending" } else { "Sort descending" })
+                    }
+                }
+            }
+        }
+    }
+}
+
+// The featured project. Words on the left, its window rising from the bottom edge on the right.
+priv fn feature(mut v: ui.View<Msg>, s: Store, w: f32) {
+    let choices: Vec<u64> = []
+    for name in highlights() { for j in 0..s.apps.len() { if s.apps[j].name == name { choices.push(j) } } }
+    if choices.len() != 3 || s.slide >= 3 { return }
+    let slide = s.slide
+    let i = choices[slide]
+    let app = s.apps[i]
+    let pad: f32 = if w > 860.0 { 40.0 } else { 24.0 }
+    let left: f32 = std.num.min(std.num.max(248.0, w * 0.36), 480.0)
+    let stage: f32 = w - pad * 2.0 - left - 32.0
+    let h: f32 = std.num.min(std.num.max(stage * 0.6, 312.0), 420.0)
+    let top: f32 = 36.0
+    let (_, raw_ratio) = s.covers[slide]
+    let ratio = if raw_ratio > 0.0 { raw_ratio } else { 0.6 }
+    // Always taller than the space it has, so the bottom edge crops it like a window sliding up.
+    let img_w = std.num.max(std.num.min(stage, 860.0), (h - top + 12.0) / ratio)
+    let frame = v.style(ui.Style { radius: 18.0, clip_children: true, border: .Some(white(0.09)), border_w: 1.0, bg: .Some(rgb(0x18181b)) })
+    v.col("spotlight", ui.Box { style: frame }) { mut v =>
+        let room = v.style(ui.Style { clip_children: true, gradient: .Some(ui.Gradient { from: rgb(0x19191c), to: rgb(tint_wash(s.tints[i], 0.17)), vertical: false }) })
+        v.row("showcase", ui.Box { w: px(w), h: px(h), gap: 32.0, pad: ui.Insets { left: pad, right: pad }, style: room }) { mut v =>
+            let enter = v.style(arrive(0.0))
+            v.col("pitch$slide", ui.Box { w: px(left), h: .Fill, justify: .Center, style: enter }) { mut v =>
+                v.row("title", ui.Box { gap: 16.0, align: .Center }) { mut v =>
+                    v.image("icon", ui.Size.new(56.0, 56.0), s.icons[i])
+                    words(mut v, "name", project_name(app), if left < 330.0 { 28.0 } else { 36.0 }, DISPLAY, TEXT)
+                }
+                v.spacer("a", px(1.0), px(16.0))
+                prose(mut v, "copy", app.summary, 16.0, 0xd3d2d9, .Fill)
+                v.spacer("b", px(1.0), px(10.0))
+                v.row("meta", ui.Box { w: .Fill, gap: 14.0, align: .Center }) { mut v =>
+                    versus(mut v, s, i, 13.5, left - 90.0)
+                    stars(mut v, s, i)
+                }
+                v.spacer("c", px(1.0), px(26.0))
+                v.row("actions", ui.Box { w: .Hug, gap: 8.0, align: .Center }) { mut v =>
+                    main_action(mut v, s, i, true)
+                    button(mut v, s, "detail", "Details", "", .Plain, .Detail(i))
+                }
+            }
+            v.col("stage", ui.Box { w: px(stage), h: .Fill, pad: ui.Insets { top } }) { mut v =>
+                let window = v.style(ui.Style { radius: 12.0, clip_children: true, bg: .Some(rgb(0x202024)), border_w: 1.0, border: .Some(white(0.16)), hover_border: .Some(white(0.3)), transition: .Curve(motion.SWIFT.enter), shadow_blur: 30.0, shadow_dy: 10.0, shadow_alpha: 0.4, fade_enter: true, enter_dy: 18.0 })
+                v.col("cover$slide", ui.Box { w: px(img_w), h: px(img_w * ratio), style: window }) { mut v =>
+                    v.on_click(.Detail(i))
+                    v.image("shot", ui.Size.new(img_w, img_w * ratio), s.covers[slide].0)
+                }
+                v.describe_label("View ${project_name(app)}")
+            }
+        }
+        let seg = w / choices.len().to_f32()
+        divider(mut v, "line")
+        v.stack("selector", ui.Box { w: px(w), h: px(68.0) }) { mut v =>
+            v.row("track", ui.Box { w: .Fill, h: .Fill }) { mut v =>
+                v.spacer("off", px(slide.to_f32() * seg), px(1.0))
+                let knob = v.style(ui.Style { bg: .Some(rgb(0x242428)), animate: true, transition: .Curve(motion.POP.enter) })
+                v.col("knob", ui.Box { w: px(seg), h: .Fill, style: knob }) { mut v =>
+                    let mark = v.style(ui.Style { bg: .Some(rgb(ACCENT)) })
+                    v.rect("mark", ui.Box { h: px(2.0), style: mark })
+                }
+            }
+            v.row("tabs", ui.Box { w: .Fill, h: .Fill }) { mut v =>
+                for n in 0..choices.len() {
+                    let other = s.apps[choices[n]]
+                    let st = v.style(ui.Style { hover_bg: .Some(white(0.05)), transition: .Curve(motion.SWIFT.enter) })
+                    v.row_ix(n, ui.Box { w: px(seg), h: .Fill, align: .Center, gap: 12.0, pad: ui.Insets.xy(20.0, 0.0), style: st }) { mut v =>
+                        v.on_click(.Slide(n))
+                        v.image("icon", ui.Size.new(32.0, 32.0), s.icons[choices[n]])
+                        v.col("id", ui.Box { gap: 3.0 }) { mut v =>
+                            words(mut v, "title", fit(project_name(other), 14.0, seg - 84.0), 14.0, SEMIBOLD, if n == slide { TEXT } else { 0xd0cfd6 })
+                            words(mut v, "kind", fit(category(other), 12.5, seg - 84.0), 12.5, REGULAR, FAINT)
+                        }
+                    }
+                    v.describe_label("Show ${project_name(other)}")
+                }
+            }
+        }
+    }
+}
+
+priv fn comparison(s: Store, i: u64) -> str {
+    let app = s.apps[i]
+    if s.query.value.trim() == "" && s.section != 2 { return "Alternative to ${product(app.instead)}" }
+    let query = std.text.ascii_lower_str(s.query.value.trim())
+    for item in app.alternative.split(" • ") {
+        if query != "" && std.text.ascii_lower_str(product(item)) == query || s.section == 2 && s.detected[i].split(", ").contains(item) {
+            return "Alternative to ${product(item)}"
+        }
+    }
+    "Alternative to ${product(app.instead)}"
+}
+
+// One line of text, shortened to the width it has.
+priv fn fit(text: str, size: f32, w: f32) -> str {
+    let room = std.num.max(w / (size * 0.53), 4.0).to_u64()
+    if text.len() <= room { return text.clone() }
+    "${command_prefix(text, room - 1).trim()}…"
+}
+
+// "Alternative to grep", with the familiar name carrying the color.
+priv fn versus(mut v: ui.View<Msg>, s: Store, i: u64, size: f32, w: f32) {
+    let text = comparison(s, i)
+    let what = text["Alternative to ".len()..text.len()].clone()
+    // "For Discord" where the full line would be cut.
+    let long = w >= size * 6.9 + what.len().to_f32() * size * 0.53
+    v.row("versus", ui.Box { w: .Hug, gap: size * 0.3, align: .Baseline }) { mut v =>
+        words(mut v, "to", if long { "Alternative to" } else { "For" }, size, REGULAR, FAINT)
+        words(mut v, "what", fit(what, size, if long { w } else { w - size * 2.0 }), size, MEDIUM, 0xf0a3ae)
+    }
+    v.describe_label(text)
+}
+
+priv fn card_style(mut v: ui.View<Msg>) -> ui.StyleId {
+    v.style(ui.Style {
+        bg: .Some(rgb(0x18181b)), hover_bg: .Some(rgb(0x1f1f23)), pressed_bg: .Some(rgb(0x1b1b1f))
+        border_w: 1.0, border: .Some(white(0.065)), hover_border: .Some(white(0.16))
+        radius: 14.0, clip_children: true, transition: .Curve(motion.SWIFT.enter)
+    })
+}
+
+priv fn card(mut v: ui.View<Msg>, s: Store, i: u64, w: f32, next: bool) {
+    let app = s.apps[i]
+    let st = card_style(mut v)
+    v.col_at("card", i, ui.Box { h: px(178.0), pad: ui.Insets { left: 18.0, top: 18.0, right: 12.0, bottom: 12.0 }, style: st }) { mut v =>
+        v.on_click(.Detail(i))
+        v.row("head", ui.Box { gap: 14.0, align: .Center }) { mut v =>
+            v.image("icon", ui.Size.new(44.0, 44.0), s.icons[i])
+            if next { handoff_next(mut v, s, i) } else { handoff(mut v, s, i) }
+            v.col("id", ui.Box { gap: 4.0 }) { mut v =>
+                words(mut v, "name", fit(project_name(app), 16.0, w - 92.0), 16.0, SEMIBOLD, TEXT)
+                versus(mut v, s, i, 13.0, w - 92.0)
+            }
+        }
+        v.spacer("air", px(1.0), px(14.0))
+        prose(mut v, "summary", app.summary, 14.0, SOFT, px(w - 36.0))
+        v.space()
+        v.row("foot", ui.Box { h: px(32.0), gap: 4.0, align: .Center }) { mut v =>
+            if app.repo != "" && s.prefs.show_stars { stars(mut v, s, i) } else { words(mut v, "kind", fit(category(app), 12.5, w - 190.0), 12.5, MEDIUM, FAINT) }
+            v.space()
+            bookmark(mut v, s, i, .Quiet, 32.0)
+            main_action(mut v, s, i, false)
+        }
+    }
+}
+
+// A project with a picture of it running.
+priv fn picture_card(mut v: ui.View<Msg>, s: Store, i: u64, w: f32) {
+    let app = s.apps[i]
+    let st = card_style(mut v)
+    v.col_at("card", i, ui.Box { style: st }) { mut v =>
+        v.on_click(.Detail(i))
+        let (pw, ph) = (w - 2.0, (w - 2.0) * 0.58)
+        let screen = v.style(ui.Style { bg: .Some(rgb(0x121214)), clip_children: true })
+        v.col("screen", ui.Box { w: px(pw), h: px(ph), style: screen }) { mut v =>
+            if s.thumbs[i] != ui.ImageId.none() {
+                let enter = v.style(ui.Style { fade_enter: true, transition: .Curve(motion.SETTLE.enter) })
+                v.image_styled("shot", ui.Size.new(pw, pw * 0.625), s.thumbs[i], enter)
+            }
+        }
+        divider(mut v, "edge")
+        v.row("foot", ui.Box { h: px(76.0), gap: 12.0, align: .Center, pad: ui.Insets { left: 16.0, right: 14.0 } }) { mut v =>
+            v.image("icon", ui.Size.new(40.0, 40.0), s.icons[i])
+            handoff(mut v, s, i)
+            v.col("id", ui.Box { gap: 4.0 }) { mut v =>
+                words(mut v, "name", fit(project_name(app), 15.0, w - 190.0), 15.0, SEMIBOLD, TEXT)
+                versus(mut v, s, i, 12.5, w - 176.0)
+            }
+            main_action(mut v, s, i, false)
+        }
+    }
+}
+
+// A short row for tools that need no picture.
+priv fn tile(mut v: ui.View<Msg>, s: Store, i: u64, w: f32) {
+    let app = s.apps[i]
+    let st = v.style(ui.Style { radius: 12.0, hover_bg: .Some(rgb(0x1f1f23)), pressed_bg: .Some(rgb(0x1b1b1f)), transition: .Curve(motion.SWIFT.enter) })
+    v.row_at("tile", i, ui.Box { h: px(68.0), gap: 14.0, align: .Center, pad: ui.Insets.xy(12.0, 0.0), style: st }) { mut v =>
+        v.on_click(.Detail(i))
+        v.image("icon", ui.Size.new(40.0, 40.0), s.icons[i])
+        handoff(mut v, s, i)
+        v.col("id", ui.Box { gap: 4.0 }) { mut v =>
+            words(mut v, "name", fit(project_name(app), 15.0, w - 170.0), 15.0, SEMIBOLD, TEXT)
+            versus(mut v, s, i, 12.5, w - 160.0)
+        }
+        main_action(mut v, s, i, false)
+    }
+}
+
+priv fn columns(w: f32) -> u64 { if w >= 1240.0 { 4 } else if w >= 840.0 { 3 } else { 2 } }
+
+priv fn column_width(w: f32) -> f32 {
+    let n = columns(w).to_f32()
+    (w - GAP * (n - 1.0)) / n
+}
+
+@derive(Copy, Eq)
+priv enum Shape { Card, Picture, Tile }
+
+priv fn cards(mut v: ui.View<Msg>, s: Store, key: str, w: f32, shape: Shape, picks: Vec<u64>) {
+    let tracks: Vec<ui.GridTrack> = []
+    for _ in 0..columns(w) { tracks.push(.Fr { n: 1.0 }) }
+    let each = column_width(w)
+    v.grid(key, ui.Box { gap: GAP }, tracks) { mut v =>
+        for n in 0..picks.len() {
+            match shape {
+                .Card => card(mut v, s, picks[n], each, false)
+                .Picture => picture_card(mut v, s, picks[n], each)
+                .Tile => tile(mut v, s, picks[n], each)
+            }
+        }
+    }
+}
+
+priv fn shelf(mut v: ui.View<Msg>, s: Store, w: f32, title: str, shape: Shape, move go: Msg, picks: Vec<u64>) {
+    if picks.is_empty() { return }
+    v.col(title, ui.Box { gap: 14.0, pad: ui.Insets { top: 12.0 } }) { mut v =>
+        v.row("head", ui.Box { w: .Fill, h: px(32.0), align: .Center }) { mut v =>
+            words(mut v, "title", title, 20.0, SEMIBOLD, TEXT)
+            v.space()
+            button(mut v, s, "all", "See all", "next/soft", .Quiet, move go)
+        }
+        let items = if s.sorted { sorted_items(s, picks) } else { picks.clone() }
+        if shape == .Tile {
+            let frame = v.style(panel_style())
+            v.col("panel", ui.Box { pad: ui.Insets.all(8.0), style: frame }) { mut v => cards(mut v, s, "cards", w - 16.0, shape, items) }
+        } else { cards(mut v, s, "cards", w, shape, items) }
+    }
+}
+
+priv fn discover(mut v: ui.View<Msg>, s: Store, w: f32) {
+    let room = columns(w)
+    let taken = highlights()
+    let desktop: Vec<u64> = []
+    let makers: Vec<u64> = []
+    for name in desktop_picks() { if desktop.len() < room { for i in 0..s.apps.len() { if s.apps[i].name == name { desktop.push(i); taken.push(name.clone()) } } } }
+    for name in maker_picks() { if makers.len() < room { for i in 0..s.apps.len() { if s.apps[i].name == name { makers.push(i); taken.push(name.clone()) } } } }
+    let here: Vec<u64> = []
+    let tools: Vec<u64> = []
+    let latest: Vec<u64> = []
+    for n in 0..std.num.min(room, s.apps.len()) { latest.push(s.apps.len() - n - 1) }
+    for i in 0..s.apps.len() {
+        if latest.contains(i) || taken.contains(s.apps[i].name) || s.apps[i].kind != "CLI" { continue }
+        if !s.detected[i].is_empty() && here.len() < room * 2 { here.push(i) }
+        else if tools.len() < room { tools.push(i) }
+    }
+    feature(mut v, s, w)
+    shelf(mut v, s, w, "Desktop apps", .Picture, .Group(1), desktop)
+    shelf(mut v, s, w, "Replace what you already use", .Tile, .Nav(2), here)
+    shelf(mut v, s, w, "New in the catalog", .Card, .Nav(10), latest)
+    shelf(mut v, s, w, "For building with Blood", .Picture, .Nav(11), makers)
+    shelf(mut v, s, w, "Command-line picks", .Card, .Nav(6), tools)
+}
+
+priv fn empty(mut v: ui.View<Msg>, s: Store, h: f32) {
+    let searching = s.query.value.trim() != ""
+    let key = if searching { "bgrep" } else { sections()[s.section].clone() }
+    let (heading, hint) = match key {
+        "bgrep" => ("No matching projects", "Try a project name or a command like grep or jq")
+        "On this PC" => ("No matching commands", "Bloodex checks your PATH for tools with Blood alternatives")
+        "Saved" => ("No saved projects yet", "Select the bookmark on a project to keep it here")
+        "Installed" => ("No projects installed", "Projects you install with Bloodex will appear here")
+        _ => ("No projects in this category", "Explore the rest of the catalog")
+    }
+    v.col("empty", ui.Box { h: px(std.num.max(h, 420.0)), align: .Center, justify: .Center, gap: 10.0 }) { mut v =>
+        let sheets = v.style(arrive(0.0))
+        let ribbon = v.style(ui.Style { fade_enter: true, enter_dy: -34.0, transition: .Curve(motion.Spring { duration: 0.62, bounce: 0.28 }), opacity_window: ui.OpacityWindow.new(0.2, 0.7) })
+        v.stack("art", ui.Box { w: px(272.0), h: px(176.0) }) { mut v =>
+            v.image_styled("records", ui.Size.new(272.0, 168.0), s.records, sheets)
+            v.image_styled("tab", ui.Size.new(272.0, 168.0), s.glyph("tab/$key"), ribbon)
+        }
+        let copy = v.style(arrive(2.0))
+        v.col("words", ui.Box { align: .Center, gap: 8.0, style: copy }) { mut v =>
+            words(mut v, "heading", heading, 24.0, DISPLAY, TEXT)
+            words(mut v, "hint", hint, 14.0, REGULAR, SOFT)
+        }
+        v.spacer("air", px(1.0), px(8.0))
+        let last = v.style(arrive(3.0))
+        v.row("actions", ui.Box { w: .Hug, style: last }) { mut v =>
+            if searching { button(mut v, s, "clear", "Clear search", "", .Plain, .Clear) }
+            else { button(mut v, s, "browse", "Browse projects", "next/white", .Primary, .Nav(1)) }
+        }
+    }
+}
+
+priv fn cat_bar(mut v: ui.View<Msg>, s: Store, w: f32, names: Vec<str>, icons: Vec<str>, selected: u64, blood: bool) {
+    let cnt_f = names.len().to_f32()
+    if names.is_empty() { return }
+    let bar_w = std.num.min(std.num.min(w, 900.0), cnt_f * 150.0)
+    let seg_w = (bar_w - 10.0) / cnt_f
+    let cur = std.num.min(selected, names.len() - 1)
+    let shell = v.style(ui.Style { bg: .Some(rgb(0x16161a)), radius: 14.0, border_w: 1.0, border: .Some(white(0.075)) })
+    v.row("catwrap", ui.Box { w: px(w), justify: .Center }) { mut v =>
+        v.stack("catbar", ui.Box { w: px(bar_w), h: px(50.0), style: shell }) { mut v =>
+            v.row("track", ui.Box { w: .Fill, h: .Fill, align: .Center, pad: ui.Insets.xy(5.0, 0.0) }) { mut v =>
+                v.spacer("off", px(cur.to_f32() * seg_w), px(1.0))
+                let knob = v.style(ui.Style { radius: 10.0, bg: .Some(rgb(0x2b2b30)), animate: true, transition: .Curve(motion.POP.enter) })
+                v.rect("knob", ui.Box { w: px(seg_w), h: px(38.0), style: knob })
+            }
+            v.row("cells", ui.Box { w: .Fill, h: .Fill, align: .Center, pad: ui.Insets.xy(5.0, 0.0) }) { mut v =>
+                for n in 0..names.len() {
+                    let on = n == selected
+                    let st = v.style(ui.Style { radius: 10.0, bg: .Some(ui.Color.clear()), hover_bg: .Some(if on { ui.Color.clear() } else { white(0.06) }) })
+                    v.row_ix(n, ui.Box { w: px(seg_w), h: px(38.0), align: .Center, justify: .Center, gap: 7.0, style: st }) { mut v =>
+                        v.on_click(if blood { .LibGroup(n) } else { .Group(n) })
+                        if seg_w >= 126.0 || names[n].len() < 8 { symbol(mut v, s, "${icons[n]}/${if on { "white" } else { "soft" }}", 16.0) }
+                        words(mut v, "name", names[n], 13.0, MEDIUM, if on { TEXT } else { SOFT })
+                    }
+                    v.describe_label(names[n])
+                }
+            }
+        }
+    }
+}
+
+priv fn listing(mut v: ui.View<Msg>, s: Store, w: f32, h: f32) {
+    let searching = s.query.value.trim() != ""
+    let found = picks(s)
+    let global_search = s.section == 0 || (s.section == 1 && s.group == 0)
+    if !searching && s.section == 1 {
+        cat_bar(mut v, s, w, groups(), groups(), s.group, false)
+    } else if !searching && s.section == 11 {
+        let icons: Vec<str> = ["All", "Layers", "Web app", "Media", "Data", "Dev"]
+        cat_bar(mut v, s, w, lib_cats(), icons, s.lib_group, true)
+    } else if !searching && s.section == 12 {
+        let icons: Vec<str> = ["All", "Installed", "Dev", "Media"]
+        cat_bar(mut v, s, w, tool_cats(), icons, s.lib_group, true)
+    }
+    if searching {
+        if global_search {
+            v.row("chips", ui.Box { w: .Fill, gap: 7.0, align: .Center }) { mut v =>
+                let names: Vec<str> = ["All", "Desktop", "Command line", "Installable"]
+                for n in 0..names.len() {
+                    let on = n == s.filter
+                    let st = v.style(ui.Style { radius: 9.0, transition: .Curve(motion.SWIFT.enter), animate: true, bg: .Some(if on { rgb(TEXT) } else { white(0.06) }), hover_bg: .Some(if on { rgb(TEXT) } else { white(0.12) }) })
+                    v.row(names[n], ui.Box { w: .Hug, h: px(34.0), align: .Center, pad: ui.Insets.xy(14.0, 0.0), style: st }) { mut v =>
+                        v.on_click(.Filter(n))
+                        words(mut v, "label", names[n], 13.0, MEDIUM, if on { 0x17171b } else { SOFT })
+                    }
+                }
+                v.space()
+                words(mut v, "count", if found.len() == 1 { "1 result" } else { "${found.len()} results" }, 14.0, REGULAR, SOFT)
+            }
+        } else {
+            v.row("scopeCount", ui.Box { w: .Fill, h: px(32.0), gap: 10.0, align: .Center }) { mut v =>
+                let n = found.len()
+                words(mut v, "count", if n == 1 { "1 match in ${page_name(s)}" } else { "$n matches in ${page_name(s)}" }, 13.5, MEDIUM, SOFT)
+                v.space()
+                button(mut v, s, "clearScope", "Clear search", "", .Quiet, .Clear)
+            }
+        }
+    }
+    if found.is_empty() { empty(mut v, s, h); return }
+    if !compact(s) { cards(mut v, s, "cards", w, .Card, found); return }
+    let surface = v.style(panel_style())
+    v.col("list", ui.Box { w: .Fill, style: surface }) { mut v =>
+        for n in 0..found.len() {
+            let i = found[n]
+            let app = s.apps[i]
+            if n != 0 { divider(mut v, "line$i") }
+            let st = v.style(ui.Style { hover_bg: .Some(rgb(0x242429)), clip_children: true })
+            v.row_at("item", i, ui.Box { min_h: 76.0, gap: 14.0, align: .Center, pad: ui.Insets.xy(16.0, 12.0), style: st }) { mut v =>
+                v.on_click(.Detail(i))
+                v.image("icon", ui.Size.new(40.0, 40.0), s.icons[i])
+                handoff(mut v, s, i)
+                v.col("words", ui.Box { w: .Fill, gap: 4.0 }) { mut v =>
+                    v.row("head", ui.Box { gap: 10.0, align: .Baseline }) { mut v =>
+                        words(mut v, "name", project_name(app), 15.0, SEMIBOLD, TEXT)
+                        versus(mut v, s, i, 13.0, 320.0)
+                    }
+                    prose(mut v, "summary", app.summary, 13.5, SOFT, .Fill)
+                }
+                if app.repo != "" { stars(mut v, s, i) }
+                bookmark(mut v, s, i, .Quiet, 32.0)
+                main_action(mut v, s, i, false)
+            }
+        }
+    }
+}
+
+priv fn divider(mut v: ui.View<Msg>, key: str) {
+    let line = v.style(ui.Style { bg: .Some(rgb(0x2d2d32)) })
+    v.rect(key, ui.Box { h: px(1.0), style: line })
+}
+
+priv fn actions(mut v: ui.View<Msg>, s: Store, i: u64) {
+    v.row("actions", ui.Box { w: .Hug, gap: 10.0, align: .Center }) { mut v =>
+        if s.confirm && !s.busy(i) {
+            button(mut v, s, "remove", "Confirm removal", "", .Primary, .Remove(i))
+            button(mut v, s, "keep", "Cancel", "", .Plain, .Keep)
+        } else {
+            main_action(mut v, s, i, true)
+            if s.installed[i] && !s.busy(i) { button(mut v, s, "confirm", "Remove", "", .Plain, if s.prefs.confirm_remove { .Confirm } else { .Remove(i) }) }
+            bookmark(mut v, s, i, .Plain, 40.0)
+        }
+    }
+}
+
+priv fn has_license(data: Repo) -> bool { data.license != "" && data.license != "NOASSERTION" }
+
+priv fn project_header(mut v: ui.View<Msg>, s: Store, i: u64, wide: bool) {
+    let app = s.apps[i]
+    let data = s.stats[i]
+    let size: f32 = if wide { 96.0 } else { 76.0 }
+    v.col("phead", ui.Box { gap: 18.0, pad: ui.Insets { bottom: 4.0 } }) { mut v =>
+        v.row("intro", ui.Box { w: .Fill, align: .Center, gap: 24.0 }) { mut v =>
+            v.image("icon", ui.Size.new(size, size), s.icons[i])
+            handoff(mut v, s, i)
+            v.col("identity", ui.Box { w: .Fill, gap: 8.0 }) { mut v =>
+                words(mut v, "name", project_name(app), if project_name(app).len() > 21 { 30.0 } else { 36.0 }, DISPLAY, TEXT)
+                prose(mut v, "summary", app.summary, 16.0, 0xd3d2d9, .Fill)
+                v.row("meta", ui.Box { gap: 16.0, align: .Center }) { mut v =>
+                    versus(mut v, s, i, 13.5, 420.0)
+                    if app.repo != "" { stars(mut v, s, i) }
+                    if has_license(data) { words(mut v, "license", data.license, 13.0, REGULAR, FAINT) }
+                }
+            }
+            if wide { actions(mut v, s, i) }
+        }
+        if !wide { actions(mut v, s, i) }
+    }
+}
+
+priv fn panel_style() -> ui.Style { ui.Style { bg: .Some(rgb(0x18181b)), border_w: 1.0, border: .Some(white(0.065)), radius: 14.0, clip_children: true } }
+
+priv fn nice_date(iso: str) -> str {
+    let parts = iso.split("-")
+    if parts.len() != 3 || parts[0].len() != 4 || parts[1].len() != 2 || parts[2].len() != 2 { return iso.clone() }
+    let months: Vec<str> = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    let name = match parts[1] {
+        "01" => months[0], "02" => months[1], "03" => months[2], "04" => months[3],
+        "05" => months[4], "06" => months[5], "07" => months[6], "08" => months[7],
+        "09" => months[8], "10" => months[9], "11" => months[10], "12" => months[11],
+        _ => return iso.clone()
+    }
+    let day = if parts[2].starts_with("0") { parts[2][1..2].clone() } else { parts[2].clone() }
+    "$name $day, ${parts[0]}"
+}
+
+priv fn build_command(note: str) -> str {
+    let bytes = std.bytes.of_str(note)
+    let start = std.bytes.find(bytes, 0u64, bytes.len(), "blood build ")
+    if start >= bytes.len() { return "" }
+    let i = start
+    while i < bytes.len() {
+        let b = bytes[i]
+        let ok_char = (b >= 97 && b <= 122) || (b >= 65 && b <= 90) || (b >= 48 && b <= 57) || b == 95 || b == 45 || b == 47 || b == 46 || b == 32
+        if !ok_char { break }
+        if b == 46 && (i + 1 >= bytes.len() || bytes[i + 1] == 32) { break }
+        i += 1
+    }
+    if i <= start { return "" }
+    note[start..i].trim().clone()
+}
+
+priv fn command_card(mut v: ui.View<Msg>, s: Store, text: str, caption: str, note: str) {
+    let frame = v.style(ui.Style { ..panel_style() })
+    v.col(caption, ui.Box { w: .Fill, style: frame }) { mut v =>
+        v.row("bar", ui.Box { w: .Fill, h: px(44.0), gap: 10.0, align: .Center, pad: ui.Insets { left: 16.0, right: 8.0 } }) { mut v =>
+            symbol(mut v, s, "CLI/soft", 16.0)
+            words(mut v, "title", caption, 14.0, MEDIUM, TEXT)
+            v.space()
+            icon_button(mut v, s, "copyCmd", "Copy command", "copy/soft", .Quiet, 32.0, .Copy { text: text.clone(), note: note.clone() })
+        }
+        let rule = v.style(ui.Style { bg: .Some(white(0.065)) })
+        v.rect("rule", ui.Box { w: .Fill, h: px(1.0), style: rule })
+        let screen = v.style(ui.Style { bg: .Some(ui.Color.from_rgb(0x08080a, 0.55)) })
+        v.row("screen", ui.Box { w: .Fill, gap: 10.0, align: .Start, pad: ui.Insets.all(16.0), style: screen }) { mut v =>
+            v.row("prompt", ui.Box { w: px(10.0), h: px(20.0), align: .Center }) { mut v =>
+                let arrow = v.style(ui.Style { bg: .Some(rgb(ACCENT)), radius: 1.0 })
+                v.rect("mark", ui.Box { w: px(3.0), h: px(14.0), style: arrow })
+            }
+            mono_prose(mut v, "cmd", text, 13.5, TEXT, .Fill)
+        }
+    }
+}
+
+priv fn terminal(mut v: ui.View<Msg>, s: Store, app: App) {
+    let frame = v.style(ui.Style { ..panel_style() })
+    v.col("terminal", ui.Box { w: .Fill, style: frame }) { mut v =>
+        v.row("bar", ui.Box { w: .Fill, h: px(46.0), gap: 10.0, align: .Center, pad: ui.Insets { left: 18.0, right: 8.0 } }) { mut v =>
+            symbol(mut v, s, "CLI/soft", 17.0)
+            words(mut v, "title", if app.output == "" { "Command" } else { "Example" }, 14.0, MEDIUM, TEXT)
+            v.space()
+            if !s.still { icon_button(mut v, s, "replay", "Replay example", "replay/soft", .Quiet, 32.0, .Replay) }
+            icon_button(mut v, s, "copy", "Copy command", "copy/soft", .Quiet, 32.0, .Copy { text: app.example.clone(), note: "Command copied" })
+        }
+        let rule = v.style(ui.Style { bg: .Some(white(0.065)) })
+        v.rect("rule", ui.Box { w: .Fill, h: px(1.0), style: rule })
+        let screen = v.style(ui.Style { bg: .Some(ui.Color.from_rgb(0x08080a, 0.55)) })
+        v.col("screen", ui.Box { w: .Fill, gap: 12.0, pad: ui.Insets.all(18.0), style: screen }) { mut v =>
+            v.row("prompt", ui.Box { h: px(18.0), gap: 9.0, align: .Center }) { mut v =>
+                let arrow = v.style(ui.Style { bg: .Some(rgb(ACCENT)), radius: 1.0 })
+                v.rect("mark", ui.Box { w: px(3.0), h: px(14.0), style: arrow })
+                v.row("line", ui.Box { w: .Hug, align: .Center, gap: 2.0 }) { mut v =>
+                    let typed = command_prefix(app.example, s.typed)
+                    if typed != "" { words(mut v, "typed", typed, 14.0, MONO, TEXT) }
+                    if s.typed <= app.example.len() {
+                        let caret = v.style(ui.Style { bg: .Some(rgb(TEXT)) })
+                        v.rect("caret", ui.Box { w: px(7.0), h: px(15.0), style: caret })
+                    }
+                }
+            }
+            if app.output != "" {
+                // Keeps its place while the command is typed, so nothing below it moves.
+                let shown = s.typed > app.example.len()
+                let result = v.style(ui.Style { opacity: if shown { 1.0 } else { 0.0 }, animate: true, transition: .Curve(motion.SETTLE.enter) })
+                v.col("output", ui.Box { gap: 3.0, style: result }) { mut v =>
+                    let lines = app.output.lines()
+                    for n in 0..lines.len() {
+                        v.row_ix(n, ui.Box { min_h: 18.0, align: .Center }) { mut v =>
+                            let parts: Vec<str> = if app.name == "bgrep" { lines[n].split("TODO") } else { Vec.filled<str>(1, lines[n].clone()) }
+                            for k in 0..parts.len() {
+                                if k > 0 { words(mut v, "hit$k", "TODO", 13.0, MONO, 0xff8292) }
+                                if parts[k] != "" { words(mut v, "part$k", parts[k], 13.0, MONO, SOFT) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+priv fn category(app: App) -> str {
+    if is_lib(app) { return lib_cat(app) }
+    if is_builder_tool(app) { return tool_cat(app) }
+    match app.name {
+        "hemoglobin" | "octopus" => "Web browser"
+        "bludcord" => "Messaging"
+        "fullbleed" => "Writing"
+        "blood-office" => "Productivity"
+        "transfuse" => "API client"
+        "switchblade" => "Launcher"
+        "bloodlust" => "Downloads"
+        "ichr" => "Code editor"
+        "hemopty" | "bloodterm" | "bterm" => "Terminal"
+        "blodo" => "File manager"
+        "bloodshot" => "Film studio"
+        "crypt" => "Email"
+        "timbre-blood" => "Music"
+        "blooddisk" => "Disk usage"
+        "blood-transfusion" => "File transfer"
+        "hemoglobird" => "Games"
+        _ => group_title(app.group)
+    }
+}
+
+// A label and its value on one line.
+priv fn fact(mut v: ui.View<Msg>, key: str, value: str, w: f32) {
+    if value == "" { return }
+    v.row(key, ui.Box { w: .Fill, h: px(38.0), align: .Center }) { mut v =>
+        words(mut v, "label", key, 13.5, REGULAR, FAINT)
+        v.space()
+        words(mut v, "value", fit(value, 13.5, w - 36.0 - key.len().to_f32() * 7.2 - 12.0), 13.5, MEDIUM, 0xe4e3e8)
+    }
+}
+
+priv fn facts(mut v: ui.View<Msg>, s: Store, i: u64, w: f32) {
+    let app = s.apps[i]
+    let data = s.stats[i]
+    let own = app.repo != ""
+    let frame = v.style(panel_style())
+    v.col("facts", ui.Box { w: px(w), pad: ui.Insets { left: 18.0, right: 18.0, top: 16.0, bottom: 16.0 }, style: frame }) { mut v =>
+        v.row("head", ui.Box { w: .Fill, h: px(26.0), align: .Center }) { mut v =>
+            words(mut v, "title", "Details", 16.0, SEMIBOLD, TEXT)
+            v.space()
+            if s.installed[i] { words(mut v, "state", "Installed", 12.5, MEDIUM, 0x7fe0b5) }
+        }
+        v.spacer("air", px(1.0), px(6.0))
+        fact(mut v, "Developer", author(app), w)
+        fact(mut v, "Category", category(app), w)
+        fact(mut v, "Type", if app.kind == "CLI" { "Command line" } else { app.kind.clone() }, w)
+        let has_latest = own && plain(data.latest, 60)
+        let differs = has_latest && app.version != "" && data.latest != "v${app.version}" && data.latest != app.version
+        fact(mut v, "Version", if has_latest { data.latest.clone() } else if app.version != "" { "v${app.version}" } else { "" }, w)
+        if has_latest && data.published != "" { fact(mut v, "Released", nice_date(data.published), w) }
+        if differs && app.guide == "" { fact(mut v, "Installs", "v${app.version}, reviewed", w) }
+        if app.guide == "" { fact(mut v, "Runs on", "Linux x86-64", w) }
+        fact(mut v, "License", if has_license(data) { data.license.clone() } else { "See repository" }, w)
+        divider(mut v, "ruleRepo")
+        fact(mut v, if own { "GitHub stars" } else { "Blood repo stars" }, comma_u64(data.stars), w)
+        if own {
+            if data.created != "" {
+                fact(mut v, "Forks", comma_u64(data.forks), w)
+                fact(mut v, "Open issues", comma_u64(data.issues), w)
+                fact(mut v, "Started", nice_date(data.created), w)
+            }
+            if data.pushed != "" { fact(mut v, "Last update", nice_date(data.pushed), w) }
+        }
+        if app.guide == "" {
+            divider(mut v, "ruleInstall")
+            let hot = v.style(ui.Style { radius: 8.0, hover_opacity: .Some(0.8) })
+            v.row("more", ui.Box { w: .Fill, h: px(40.0), align: .Center, style: hot }) { mut v =>
+                v.on_click(.Package)
+                words(mut v, "label", "Install path and checksum", 13.5, REGULAR, FAINT)
+                v.space()
+                symbol(mut v, s, if s.technical { "down/soft" } else { "next/soft" }, 14.0)
+            }
+            if s.technical {
+                let package = if !launch_args(app).is_empty() { "AppImage" } else if bundled(app) { "Linux bundle" } else { "Executable" }
+                let tech = v.style(ui.Style { bg: .Some(rgb(0x121214)), radius: 9.0 })
+                v.col("tech", ui.Box { w: .Fill, gap: 9.0, pad: ui.Insets.all(12.0), style: tech }) { mut v =>
+                    v.row("fmt", ui.Box { w: .Fill, align: .Center }) { mut v =>
+                        words(mut v, "label", "Package format", 12.0, MEDIUM, FAINT)
+                        v.space()
+                        words(mut v, "value", package, 12.0, MEDIUM, SOFT)
+                    }
+                    v.row("pathHead", ui.Box { w: .Fill, align: .Center }) { mut v =>
+                        words(mut v, "label", "Install path", 12.0, MEDIUM, FAINT)
+                        v.space()
+                        icon_button(mut v, s, "copyPath", "Copy install path", "copy/soft", .Quiet, 26.0, .Copy { text: app.path(s.home), note: "Install path copied" })
+                    }
+                    mono_prose(mut v, "path", "~/.local/bin/${app.command()}", 11.5, SOFT, .Fill)
+                    if app.sha.len() == 64 {
+                        v.row("hashHead", ui.Box { w: .Fill, align: .Center }) { mut v =>
+                            words(mut v, "label", "SHA-256", 12.0, MEDIUM, FAINT)
+                            v.space()
+                            icon_button(mut v, s, "copy", "Copy SHA-256", "copy/soft", .Quiet, 26.0, .Copy { text: app.sha.clone(), note: "SHA-256 copied" })
+                        }
+                        mono_prose(mut v, "one", app.sha[0..32], 11.5, SOFT, .Fill)
+                        mono_prose(mut v, "two", app.sha[32..64], 11.5, SOFT, .Fill)
+                    }
+                }
+            }
+        }
+        v.spacer("gap", px(1.0), px(10.0))
+        v.row("links", ui.Box { w: .Fill, gap: 8.0 }) { mut v =>
+            button(mut v, s, "source", "Source", "branch/soft", .Small, .Open(app.source()))
+            if own && data.site.starts_with("https://") && !data.site.contains(" ") { button(mut v, s, "site", "Website", "external/soft", .Small, .Open(data.site.clone())) }
+            else if own || app.version != "" { button(mut v, s, "release", "Release", "external/soft", .Small, .Open(app.release())) }
+        }
+    }
+}
+
+priv fn related(apps: Vec<App>, index: u64) -> Vec<u64> {
+    let current = apps[index]
+    let matches: Vec<u64> = []
+    let topic: [str] = match current.name {
+        "bludcord" | "crypt" => ["bludcord", "crypt", "discord.blood", "blood-transfusion"]
+        "blodo" | "blooddisk" | "blood-transfusion" | "bloodlust" => ["blodo", "blooddisk", "blood-transfusion", "bloodlust"]
+        "transfuse" => ["coagula", "fcb", "bjq", "blood-scanner"]
+        "bloodshot" | "platelet" | "arteria" | "baku" => ["bloodshot", "arteria", "baku", "platelet"]
+        "blood-office" | "fullbleed" => ["blood-office", "fullbleed", "bmd", "pdfblood"]
+        "ichr" | "switchblade" => ["ichr", "switchblade", "hemopty", "snav"]
+        _ => []
+    }
+    for name in topic {
+        for j in 0..apps.len() {
+            if j != index && apps[j].name == name { matches.push(j); break }
+        }
+        if matches.len() == 3 { return matches }
+    }
+    for i in 0..apps.len() {
+        if matches.len() >= 3 { return matches }
+        if i == index { continue }
+        let app = apps[i]
+        if app.kind == current.kind && (app.alternative.split(" • ").contains(current.instead) || category(app) == category(current)) {
+            if !matches.contains(i) { matches.push(i) }
+        }
+    }
+    for pass in 0..2 {
+        for i in 0..apps.len() {
+            if matches.len() >= 3 { return matches }
+            if i == index || matches.contains(i) { continue }
+            let app = apps[i]
+            let fit = if pass == 0 { app.kind == current.kind } else { app.group == current.group }
+            if fit { matches.push(i) }
+        }
+    }
+    matches
+}
+
+priv fn more_projects(mut v: ui.View<Msg>, s: Store, i: u64, w: f32) {
+    let choices = related(s.apps, i)
+    if choices.is_empty() { return }
+    let each = (w - GAP * 2.0) / 3.0
+    v.col("more", ui.Box { w: .Fill, gap: 14.0, pad: ui.Insets { top: 12.0 } }) { mut v =>
+        words(mut v, "title", "More like this", 20.0, SEMIBOLD, TEXT)
+        v.grid("relRow", ui.Box { gap: GAP }, [.Fr { n: 1.0 }, .Fr { n: 1.0 }, .Fr { n: 1.0 }]) { mut v =>
+            for n in 0..std.num.min(choices.len(), 3) { card(mut v, s, choices[n], each, true) }
+        }
+    }
+}
+
+priv fn screenshot_view(mut v: ui.View<Msg>, s: Store, i: u64, w: f32) {
+    let h = w * s.preview_ratio
+    let frame = v.style(ui.Style { radius: 12.0, clip_children: true, bg: .Some(rgb(0x19191d)), border_w: 1.0, border: .Some(white(0.10)) })
+    v.stack("shot", ui.Box { w: px(w), h: px(h), style: frame }) { mut v =>
+        if !s.loading {
+            v.on_click(.Zoom)
+            let enter = v.style(ui.Style { fade_enter: true, transition: .Curve(motion.SWIFT.enter) })
+            let picture = if (try highlights().index_of(s.apps[i].name)) is .Ok(n) { s.covers[n].0 } else { s.preview }
+            v.image_styled("image$i", ui.Size.new(w, h), picture, enter)
+            v.describe_image("${project_name(s.apps[i])} screenshot")
+            v.row("zoom", ui.Box { h: .Fill, align: .End, justify: .End, pad: ui.Insets.all(12.0) }) { mut v =>
+                let dark = v.style(ui.Style { radius: 8.0, bg: .Some(rgb(0x17171b)) })
+                v.row("bg", ui.Box { w: px(34.0), h: px(34.0), align: .Center, justify: .Center, style: dark }) { mut v =>
+                    symbol(mut v, s, if s.zoom { "close/soft" } else { "expand/soft" }, 18.0)
+                }
+            }
+        }
+    }
+    v.describe_click_label(if s.zoom { "Close screenshot" } else { "Enlarge screenshot" })
+}
+
+priv fn heading(mut v: ui.View<Msg>, text: str) { words(mut v, "title", text, 20.0, SEMIBOLD, TEXT) }
+
+priv fn detail_left(mut v: ui.View<Msg>, s: Store, i: u64, left: f32) {
+    let app = s.apps[i]
+    let cli = app.kind == "CLI"
+    let warning = app.name == "bludcord"
+    let info = if i < s.info.len() { s.info[i].clone() } else { Info { about: app.summary.clone(), features: app.features.clone() } }
+    v.col("left", ui.Box { w: px(left), gap: 32.0 }) { mut v =>
+        if warning {
+            let note = v.style(ui.Style { bg: .Some(rgb(0x261f1b)), radius: 12.0, border: .Some(rgb(0x493525)), border_w: 1.0 })
+            v.col("notice", ui.Box { w: .Fill, gap: 6.0, pad: ui.Insets.all(16.0), style: note }) { mut v =>
+                words(mut v, "heading", "Before signing in", 14.5, SEMIBOLD, 0xf3c591)
+                prose(mut v, "warning", app.note, 14.5, 0xe7d9ca, .Fill)
+            }
+        }
+        if s.preview_ratio > 0.0 { screenshot_view(mut v, s, i, left) }
+        v.col("about", ui.Box { w: .Fill, gap: 12.0 }) { mut v =>
+            heading(mut v, "About ${project_name(app)}")
+            prose(mut v, "body", info.about, 16.0, 0xd3d2d9, .Fill)
+        }
+        if !info.features.is_empty() {
+            v.col("features", ui.Box { w: .Fill, gap: 14.0 }) { mut v =>
+                heading(mut v, "What it does")
+                let two = left >= 560.0
+                let tracks: Vec<ui.GridTrack> = [.Fr { n: 1.0 }]
+                if two { tracks.push(.Fr { n: 1.0 }) }
+                v.grid("items", ui.Box { gap: 10.0 }, tracks) { mut v =>
+                    for k in 0..info.features.len() {
+                        let st = v.style(panel_style())
+                        v.row_ix(k, ui.Box { w: .Fill, h: if two { px(56.0) } else { .Hug }, min_h: 56.0, gap: 12.0, align: .Center, pad: ui.Insets.xy(16.0, 8.0), style: st }) { mut v =>
+                            symbol(mut v, s, "check/accent", 16.0)
+                            prose(mut v, "text", info.features[k], 14.0, 0xdcdbe1, .Fill)
+                        }
+                    }
+                }
+            }
+        }
+        if app.example != "" && (cli || app.output != "") {
+            v.col("try", ui.Box { w: .Fill, gap: 14.0 }) { mut v =>
+                heading(mut v, "Try it")
+                terminal(mut v, s, app)
+            }
+        } else if app.guide != "" && build_command(app.note) != "" {
+            command_card(mut v, s, build_command(app.note), "Build command", "Build command copied")
+        } else if app.example != "" && !app.example.ends_with(" --version") {
+            command_card(mut v, s, app.example.clone(), if warning { "Offline demo" } else { "Command" }, "Command copied")
+        }
+        if cli || app.kind == "Source" {
+            v.col("switch", ui.Box { w: .Fill, gap: 12.0 }) { mut v =>
+                heading(mut v, "If you use ${product(app.instead)}")
+                let base = if app.familiar { "${project_name(app)} should feel familiar. Check the notes below before you swap it into a script." } else { "${project_name(app)} does a similar job with its own commands and options." }
+                let found = if s.detected[i] != "" { " Already on this PC: ${s.detected[i]}." } else { "" }
+                prose(mut v, "body", "$base Installing it leaves your other tools untouched.$found", 16.0, 0xd3d2d9, .Fill)
+            }
+        }
+        if !warning && app.note != "" {
+            v.col("notes", ui.Box { w: .Fill, gap: 12.0 }) { mut v =>
+                heading(mut v, "Before you start")
+                prose(mut v, "body", app.note, 16.0, 0xd3d2d9, .Fill)
+            }
+        }
+        if app.guide != "" || app.kind == "Source" || app.kind == "Library" || app.kind == "Toolkit" {
+            let clone_cmd = "git clone https://github.com/${repository(app)}.git"
+            command_card(mut v, s, clone_cmd, "Get the source", "Clone command copied")
+        }
+    }
+}
+
+priv fn details(mut v: ui.View<Msg>, s: Store, i: u64, w: f32) {
+    if s.zoom { screenshot_view(mut v, s, i, w); return }
+    let wide = w >= 860.0
+    project_header(mut v, s, i, wide)
+    v.col("projectBody", ui.Box { w: px(w), gap: 32.0 }) { mut v =>
+        if wide {
+            let side: f32 = 300.0
+            let left = w - side - 32.0
+            v.row("split", ui.Box { w: px(w), gap: 32.0, align: .Start }) { mut v =>
+                detail_left(mut v, s, i, left)
+                facts(mut v, s, i, side)
+            }
+        } else {
+            detail_left(mut v, s, i, w)
+            facts(mut v, s, i, w)
+        }
+        more_projects(mut v, s, i, w)
+    }
+}
+
+pub fn draw(s: Store, mut v: ui.View<Msg>) {
+    let (vw, vh) = (v.width(), v.height())
+    let margin = if s.section == 9 { std.num.max(EDGE, (vw - SIDE - 840.0) / 2.0) } else if s.detail.is_some() { std.num.max(EDGE, (vw - SIDE - 1160.0) / 2.0) } else { EDGE }
+    let sw = if vw - SIDE - margin * 2.0 < 760.0 { 224.0 } else { 328.0 }
+    v.key(.Char { ch: 'k' }, ui.Mods { cmd: true }, .Find)
+    v.key(.Char { ch: 'k' }, ui.Mods { ctrl: true }, .Find)
+    v.key(.Escape, ui.Mods {}, .Escape)
+    let base = v.style(ui.Style { bg: .Some(rgb(0x101012)), clip_children: true })
+    v.stack("root", ui.Box { h: .Fill, style: base }) { mut v =>
+        v.row("body", ui.Box { h: .Fill }) { mut v =>
+            sidebar(mut v, s)
+            v.col("main", ui.Box { h: .Fill }) { mut v =>
+                topbar(mut v, s, margin, sw)
+                let w = vw - SIDE - margin * 2.0
+                let place = if s.zoom { "zoom" } else if s.detail is .Some(i) { "project$i" } else if s.query.value.trim() != "" { "search${s.section}-${s.group}-${s.lib_group}" } else { "section${s.section}-${s.lib_group}" }
+                v.scroll(place, ui.Box { h: .Fill, gap: 24.0, pad: ui.Insets { left: margin, right: margin, top: 4.0, bottom: 36.0 } }) { mut v =>
+                    if s.section == 9 { settings(mut v, s) }
+                    else if s.detail is .Some(i) { details(mut v, s, i, w) }
+                    else if s.section == 0 && s.query.value.trim() == "" { discover(mut v, s, w) }
+                    else { listing(mut v, s, w, vh - 130.0) }
+                }
+            }
+        }
+        if s.sort_menu && s.detail.is_none() && s.section != 9 { sort_popover(mut v, s, margin, sw) }
+        if s.toast != "" {
+            let st = v.style(ui.Style { bg: .Some(rgb(0x2a2a31)), border_w: 1.0, border: .Some(white(0.12)), radius: 11.0, shadow_blur: 24.0, shadow_dy: 8.0, shadow_alpha: 0.4, fade_enter: true, fade_exit: true, enter_dy: 18.0, transition: glide(), overlay: true, blocks_input: false })
+            v.col("toasts", ui.Box { h: .Fill, align: .Center, justify: .End, pad: ui.Insets { left: SIDE, bottom: 28.0 } }) { mut v =>
+                v.row("toast", ui.Box { w: .Hug, h: px(44.0), align: .Center, pad: ui.Insets.xy(18.0, 0.0), style: st }) { mut v => words(mut v, "text", s.toast, 14.0, MEDIUM, TEXT) }
+            }
+        }
+    }
+}
+
+priv fn pref_row(mut v: ui.View<Msg>, s: Store, icon: str, title: str, info: str, on: bool, move msg: Msg) {
+    let st = v.style(ui.Style { hover_bg: .Some(white(0.035)) })
+    v.row(title, ui.Box { w: .Fill, min_h: 68.0, gap: 14.0, align: .Center, pad: ui.Insets.xy(20.0, 15.0), style: st }) { mut v =>
+        v.on_click(move msg)
+        let ic_bg = v.style(ui.Style { bg: .Some(if on { rgb(0x34222b) } else { white(0.05) }), radius: 8.0 })
+        v.row("ic", ui.Box { w: px(34.0), h: px(34.0), align: .Center, justify: .Center, style: ic_bg }) { mut v =>
+            symbol(mut v, s, icon, 17.0)
+        }
+        v.col("label", ui.Box { w: .Fill, gap: 4.0 }) { mut v =>
+            words(mut v, "name", title, 14.5, SEMIBOLD, TEXT)
+            prose(mut v, "info", info, 13.0, SOFT, .Fill)
+        }
+        let rail = v.style(ui.Style { radius: 14.0, bg: .Some(rgb(if on { FILL } else { 0x494950 })), animate: true, transition: .Curve(motion.SWIFT.enter) })
+        v.row("switch", ui.Box { h: px(25.0), w: px(44.0), align: .Center, pad: ui.Insets.xy(3.0, 0.0), justify: if on { .End } else { .Start }, style: rail }) { mut v =>
+            let knob = v.style(ui.Style { radius: 10.0, bg: .Some(rgb(TEXT)), animate: true, transition: .Curve(motion.SWIFT.enter) })
+            v.rect("knob", ui.Box { w: px(19.0), h: px(19.0), style: knob })
+        }
+    }
+    v.describe_label(title)
+    v.describe_switch(on)
+}
+
+priv fn settings(mut v: ui.View<Msg>, s: Store) {
+    let frame = v.style(panel_style())
+    words(mut v, "appLabel", "Appearance", 17.0, SEMIBOLD, TEXT)
+    v.col("appearance", ui.Box { w: .Fill, style: frame }) { mut v =>
+        pref_row(mut v, s, "replay/soft", "Motion", if s.system_still { "Your desktop currently limits animations." } else { "Animate transitions and command examples." }, s.prefs.motion, .Toggle(1))
+        divider(mut v, "l1")
+        pref_row(mut v, s, "star/gold", "Show star counts", "Display GitHub star badges on cards and rows.", s.prefs.show_stars, .Toggle(4))
+        divider(mut v, "l2")
+        pref_row(mut v, s, "All/soft", "Show sidebar counts", "Display item counts next to sidebar categories.", s.prefs.show_counts, .Toggle(5))
+        divider(mut v, "l3")
+        pref_row(mut v, s, "list/soft", "Start in list view", "Open project lists as compact rows by default.", s.prefs.lists, .Toggle(3))
+    }
+    words(mut v, "sysLabel", "Library & catalog", 17.0, SEMIBOLD, TEXT)
+    v.col("catalogPrefs", ui.Box { w: .Fill, style: frame }) { mut v =>
+        pref_row(mut v, s, "Installed/soft", "Refresh on launch", "Update the catalog and GitHub stars when Bloodex opens.", s.prefs.auto_sync, .Toggle(0))
+        divider(mut v, "l1")
+        pref_row(mut v, s, "search/soft", "Search hints", "Type suggestions in the empty search box.", s.prefs.hints, .Toggle(2))
+        divider(mut v, "l2")
+        pref_row(mut v, s, "shield/soft", "Confirm before removing", "Ask for confirmation before uninstalling an app or tool.", s.prefs.confirm_remove, .Toggle(6))
+    }
+    words(mut v, "storeLabel", "Storage & updates", 17.0, SEMIBOLD, TEXT)
+    v.col("storage", ui.Box { w: .Fill, gap: 13.0, pad: ui.Insets.all(20.0), style: frame }) { mut v =>
+        v.row("statusLine", ui.Box { w: .Fill, gap: 10.0, align: .Center }) { mut v =>
+            let dot = v.style(ui.Style { radius: 5.0, bg: .Some(rgb(if s.refreshing { 0xe7be79 } else if s.status == "Offline catalog" { FAINT } else { 0x5ed3a4 })) })
+            v.rect("dot", ui.Box { w: px(9.0), h: px(9.0), style: dot })
+            words(mut v, "status", "${s.apps.len()} projects   ·   ${if s.refreshing { "Refreshing catalog…" } else { s.status }}", 15.0, SEMIBOLD, TEXT)
+        }
+        prose(mut v, "help", "Star updates use your GitHub CLI login if you have one. Bookmarks, settings and installed apps stay on this PC in ~/.local/share/bloodbank.", 13.5, SOFT, .Fill)
+        v.row("actions", ui.Box { w: .Fill, gap: 10.0, align: .Center }) { mut v =>
+            button(mut v, s, "syncNow", if s.refreshing { "Refreshing…" } else { "Refresh now" }, "replay/soft", .Plain, .Refresh)
+            button(mut v, s, "submit", "Submit a project", "send/soft", .Small, .Open("$REGISTRY/blob/main/registry/CONTRIBUTING.md"))
+            button(mut v, s, "dataDir", "Open data folder", "Files/soft", .Small, .Open("${s.home}/.local/share/bloodbank"))
+        }
+        divider(mut v, "resetRule")
+        v.row("resetRow", ui.Box { w: .Fill, gap: 16.0, align: .Center }) { mut v =>
+            v.col("rTxt", ui.Box { w: .Fill, gap: 3.0 }) { mut v =>
+                words(mut v, "t", "Reset preferences", 14.0, SEMIBOLD, TEXT)
+                words(mut v, "s", "Restore default settings. Bookmarks and installed apps are kept.", 12.5, REGULAR, SOFT)
+            }
+            button(mut v, s, "reset", "Reset to defaults", "", .Small, .ResetSettings)
+        }
+    }
+}

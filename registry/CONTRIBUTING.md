@@ -1,0 +1,43 @@
+# Submit a Blood project
+
+Your upstream GitHub project must be publicly readable for automated checks. Add this exact badge to a visible part of your project's default-branch README before opening the pull request. Keep it there while listed.
+
+[![Listed on Bloodex](https://img.shields.io/badge/Listed_on-Bloodex-d3263f)](https://github.com/Agapenordev/bloodex)
+
+```md
+[![Listed on Bloodex](https://img.shields.io/badge/Listed_on-Bloodex-d3263f)](https://github.com/Agapenordev/bloodex)
+```
+
+Fork this repository and add only `registry/apps/<name>.json`. Use [Timbre Blood](apps/timbre-blood.json) as a guide example. Give the primary alternative its product spelling, such as `Discord` or `Spotify`. Describe account, hardware and runtime requirements in `note`. Say when a client still needs the original service.
+
+For a direct install, use this format and replace the example values with a real Linux x86-64 release. The tag must be `v<version>`.
+
+```json
+{
+  "name": "my-player",
+  "title": "My Player",
+  "repo": "owner/my-player",
+  "kind": "Desktop",
+  "group": "Media",
+  "alternative": "VLC • mpv",
+  "instead": "VLC",
+  "summary": "Play local videos with keyboard controls.",
+  "features": ["Load subtitles from a file.", "Resume a video where you left off."],
+  "note": "Requires Vulkan and a Wayland display.",
+  "version": "1.0.0",
+  "asset": "my-player-linux-x64.tar.gz",
+  "folder": "bin/",
+  "sha": "<64 lowercase hex characters from sha256sum>",
+  "example": "my-player movie.mp4"
+}
+```
+
+Use a lowercase name starting with a letter or digit, up to 32 characters. Dots, underscores and hyphens are allowed after the first character. Check [reserved names](reserved.txt). The installed command is the name.
+
+Choose a kind from `Desktop`, `CLI`, `Source`, `Library`, `Toolkit` or `Web app`. Choose a group from `Desktop`, `Files`, `Text`, `Data`, `Dev`, `Media` or `System`. Separate alternatives with ` • `. Set `instead` to one of them. Include up to six short features. Use `"example": ""` when no command is relevant. Optional `output` should be real sample output without private data.
+
+Direct installs support standalone Linux executables, AppImages and tar.gz archives. Set `folder` to the archive path before the executable, including the trailing slash. Omit it for a root executable. Desktop bundles must mark the main program executable. The download limit is 64 MiB for desktop tarballs and 32 MiB otherwise. CLI installs keep only the named binary.
+
+For a guide, omit `sha`, `asset` and `folder`. Use an empty version and set `guide` to the GitHub project URL, optionally ending in `#install` or `#readme`. Web apps may use `https://OWNER.github.io/REPO/`.
+
+Run `python3 registry/catalog.py > /dev/null` to check the catalog locally. Open one pull request against `main`. Link your README, Blood sources and any release. Describe what you tested. Checks validate the manifest, README badge and any release digest. Maintainers review the source, package contents, claims and requirements before deciding whether to merge. A listing is not a security guarantee.

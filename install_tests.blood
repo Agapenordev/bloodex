@@ -1,0 +1,187 @@
+namespace bloodex
+
+test "search includes existing commands and combines words" {
+    let a = catalog()[0]
+    assert a.matches("RG text")
+    assert a.matches("  grep ")
+    assert !a.matches("grep json")
+}
+
+test "catalog has unique names and valid pins" {
+    let seen = std.Set.new<str>()
+    for a in catalog() {
+        assert a.alternative.contains(a.instead)
+        if a.kind == "CLI" { assert a.output != "" }
+        assert seen.insert(a.name.clone())
+        if a.guide != "" {
+            assert a.guide.starts_with("https://") && a.sha == "" && a.asset == ""
+            continue
+        }
+        assert a.sha.len() == 64
+        assert !a.name.contains("/")
+        assert !a.version.contains("/")
+        if a.repo != "" {
+            if a.repo.starts_with("anomalyco/") { assert a.matches("anomaly") } else { assert a.matches("community") }
+            assert a.asset != "" && !a.asset.contains("/")
+            assert a.url() == "https://github.com/${a.repo}/releases/download/v${a.version}/${a.asset}"
+            assert a.folder == "" || a.folder.ends_with("/")
+        }
+    }
+}
+
+test "expanded catalog includes pinned releases and source guides" {
+    let all = catalog()
+    assert all.len() >= 100
+    let release = false
+    let source_guide = false
+    for a in all {
+        assert a.summary != "" && a.note != ""
+        assert a.source().starts_with("https://")
+        if a.name == "switchblade" { release = a.kind == "Desktop" && a.sha.len() == 64 }
+        if a.name == "bbat" { source_guide = a.guide != "" && a.sha == "" && a.matches("Anomaly") }
+    }
+    assert release && source_guide
+}
+
+test "appimages launch without FUSE and normal apps keep plain arguments" {
+    let found = false
+    for a in catalog() {
+        if a.name == "blodo" {
+            found = true
+            assert launch_args(a) == ["--appimage-extract-and-run"]
+        }
+    }
+    assert found && launch_args(catalog()[0]).is_empty()
+}
+
+test "standalone releases require both the pinned checksum and an ELF header" {
+    let a = catalog()[0]
+    a.asset = "tool-linux-x64"
+    let data: Vec<u8> = [127, 69, 76, 70, 1]
+    a.sha = std.enc.hex_str(std.crypto.sha256(data))
+    assert (executable(a, data) ?? []) == data
+    data[4] = 2
+    assert (try executable(a, data)).is_err()
+    data[0] = 0
+    a.sha = std.enc.hex_str(std.crypto.sha256(data))
+    assert (try executable(a, data)).is_err()
+}
+
+test "nested releases only install the exact pinned member" {
+    let a = catalog()[0]
+    a.folder = "linux/"
+    let writer = tar.Writer.new()
+    let bytes: Vec<u8> = []
+    assert (try writer.write_entry(tar.Header.file(a.name, 1), [1], mut bytes)).is_ok()
+    assert (try writer.write_entry(tar.Header.file("linux/bgrep", 1), [2], mut bytes)).is_ok()
+    assert (try writer.finish(mut bytes)).is_ok()
+    let archive = std.compress.gzip.compress(bytes)
+    a.sha = std.enc.hex_str(std.crypto.sha256(archive))
+    assert (executable(a, archive) ?? []) == [2]
+    a.folder = "other/"
+    assert (try executable(a, archive)).is_err()
+}
+
+test "corrupt download rejected before extraction" {
+    let a = catalog()[0]
+    let result = try executable(a, [0, 1, 2])
+    assert result.is_err()
+}
+
+priv fn exercise(home: str) needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError } {
+    let a = catalog()[0]
+    let path = a.path(home)
+    publish(a, home, [1, 2])?
+    assert managed(a, home)
+    assert std.sys.Fs.read(path)? == [1, 2]
+    assert perform(a, home, true) == ""
+    assert !std.sys.Fs.exists(path)?
+    std.sys.write_text(path, "mine")?
+    assert (try publish(a, home, [3])).is_err()
+    assert perform(a, home, true) != ""
+    assert std.sys.Fs.read(path)? == std.bytes.of_str("mine")
+    std.sys.Fs.remove(path)?
+    std.sys.Fs.symlink("missing", path)?
+    assert (try publish(a, home, [4])).is_err()
+    assert std.sys.Fs.read_link(path)? == "missing"
+    std.sys.Fs.remove(path)?
+    publish(a, home, [5])?
+    assert perform(a, home, true) == ""
+}
+
+test "install and removal preserve unrelated files and broken links" {
+    provide { std.sys.Host } {
+        let .Ok(dir) = try std.r#test.TempDir.with_prefix("store") else { assert false; return }
+        defer std.r#test.TempDir.close_quiet(move dir)
+        assert (try exercise(dir.path())).is_ok()
+    }
+}
+
+test "short command searches do not match inside unrelated words" {
+    let apps = catalog()
+    assert apps[0].matches("rg")
+    assert !apps[3].matches("rg")
+    assert apps[6].matches("PS")
+}
+
+test "raw desktop executables install as single files and remove cleanly" {
+    provide { std.sys.Host } {
+        let .Ok(dir) = try std.r#test.TempDir.with_prefix("rawdesktop") else { assert false; return }
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let a = catalog()[0]
+        a.kind = "Desktop"
+        a.name = "rawdesktop"
+        a.version = "1.0.0"
+        a.asset = "rawdesktop-linux-x64"
+        let data: Vec<u8> = [127, 69, 76, 70, 1, 2]
+        a.sha = std.enc.hex_str(std.crypto.sha256(data))
+        publish(a, dir.path(), executable(a, data) ?? [])?
+        assert managed(a, dir.path())
+        assert perform(a, dir.path(), true) == ""
+        assert !managed(a, dir.path())
+    }
+}
+
+test "desktop bundles retain helpers, skip links and roll back incomplete installs" {
+    provide { std.sys.Host } {
+        let .Ok(dir) = try std.r#test.TempDir.with_prefix("bundle") else { assert false; return }
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let home = dir.path()
+        let a = catalog()[0]
+        a.kind = "Desktop"
+        a.folder = "bin/"
+        let writer = tar.Writer.new()
+        let bytes: Vec<u8> = []
+        let entry = tar.Header.file("bin/bgrep", 1)
+        entry.mode = 0o755
+        assert (try writer.write_entry(entry, [1], mut bytes)).is_ok()
+        assert (try writer.write_entry(tar.Header.file("lib/helper", 1), [2], mut bytes)).is_ok()
+        assert (try writer.write_entry(tar.Header.symlink("shortcut", "lib/helper"), [], mut bytes)).is_ok()
+        assert (try writer.finish(mut bytes)).is_ok()
+        let archive = std.compress.gzip.compress(bytes)
+        a.sha = std.enc.hex_str(std.crypto.sha256(archive))
+        a.folder = "missing/"
+        let missing: Option<()> = try bundle(a, home, archive)
+        assert !missing.is_some()
+        a.folder = "bin/"
+        let installed: Option<()> = try bundle(a, home, archive)
+        assert installed.is_some()
+        let root = "$home/.local/share/bloodbank/${a.name}-${a.version}"
+        assert managed(a, home)
+        assert (std.sys.Fs.read("$root/lib/helper") ?? []) == [2]
+        assert !(std.sys.Fs.exists("$root/shortcut") ?? true)
+        let duplicate: Option<()> = try bundle(a, home, archive)
+        assert !duplicate.is_some()
+        assert (std.sys.Fs.read(a.path(home)) ?? []) == [1]
+        assert perform(a, home, true) == ""
+        assert !(std.sys.Fs.exists(root) ?? true)
+    }
+}
+
+test "bloodshot is a pinned installable desktop bundle with verified sha" {
+    let a = for app in catalog() { if app.name == "bloodshot" { break app } } else { assert false; return }
+    assert a.guide == "" && a.kind == "Desktop" && a.version == "0.1.2"
+    assert a.sha == "37a3842021b63577173ffcdda221608a6ac5f36ffa27f74e648754028fe73e2c"
+    assert bundled(a)
+    assert a.url() == "https://github.com/anomalyco/bloodshot/releases/download/v0.1.2/bloodshot-0.1.2-linux-x64.tar.gz"
+}

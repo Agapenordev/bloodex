@@ -1,0 +1,1282 @@
+namespace bloodex
+
+@derive(std.Json)
+pub struct App {
+    title: str = ""
+    features: Vec<str> = []
+    name: str
+    version: str
+    sha: str = ""
+    group: str
+    alternative: str
+    note: str
+    summary: str
+    example: str
+    // Familiar alternative for search and comparison. Flag compatibility applies to CLI tools.
+    instead: str
+    familiar: bool = false
+    // Real output of `example` on a small sample folder.
+    output: str = ""
+    kind: str = "CLI"
+    guide: str = ""
+    // Community releases use a GitHub tag v<version> and an exact asset name.
+    repo: str = ""
+    asset: str = ""
+    folder: str = ""
+}
+
+pub fn App.command(a: App) -> str {
+    if a.name == "hemoglobin" { "hemo" } else { a.name.clone() }
+}
+
+pub fn App.url(a: App) -> str {
+    if a.guide != "" { return a.guide.clone() }
+    if a.repo != "" { return "https://github.com/${a.repo}/releases/download/v${a.version}/${a.asset}" }
+    "https://anoma.ly/release/${a.name}/files/${a.sha}/${a.name}-${a.version}-linux-x64-baseline.tar.gz"
+}
+
+pub fn App.release(a: App) -> str {
+    if a.repo != "" { return "https://github.com/${a.repo}/releases/latest" }
+    "https://anoma.ly/release/${a.name}/cli/stable.json"
+}
+
+pub fn App.detect(a: App) -> str needs { std.sys.Env, std.sys.Fs } {
+    if a.guide != "" { return "" }
+    let found: Vec<str> = []
+    for cmd in a.alternative.split(" • ") {
+        if !cmd.contains(" ") && std.sys.which(cmd, .BinaryOnly).is_some() {
+            found.push(cmd.clone())
+        }
+    }
+    std.text.join(found, ", ")
+}
+
+pub fn App.source(a: App) -> str {
+    if a.guide != "" && a.repo == "" { return a.guide.clone() }
+    if a.repo != "" { return "https://github.com/${a.repo}" }
+    let dir = if a.name == "bawk" { "bawk2" } else { a.name.clone() }
+    "https://github.com/anomalyco/blood/tree/dev/apps/$dir"
+}
+
+// Keep executable names for PATH detection and use product names in the store.
+priv fn product(name: str) -> str {
+    match name {
+        "discord" => "Discord"
+        "chromium" => "Chromium"
+        "google-chrome" => "Google Chrome"
+        "typora" => "Typora"
+        "ghostwriter" => "Ghostwriter"
+        "firefox" => "Firefox"
+        "waterfox" => "Waterfox"
+        "fireblood" => "Fireblood"
+        "libreoffice" => "LibreOffice"
+        "postman" => "Postman"
+        "bruno" => "Bruno"
+        "aseprite" => "Aseprite"
+        "nautilus" => "Nautilus"
+        "dolphin" => "Dolphin"
+        "nemo" => "Nemo"
+        _ => name.clone()
+    }
+}
+
+pub fn App.alternatives(a: App) -> str {
+    let labels: Vec<str> = []
+    for item in a.alternative.split(" • ") { labels.push(product(item)) }
+    std.text.join(labels, ", ")
+}
+
+pub fn App.search_text(a: App) -> str {
+    let origin = if a.repo == "" || a.repo.starts_with("anomalyco/") { "Anomaly" } else { "Community ${a.repo}" }
+    std.text.ascii_lower_str("${a.name} ${a.title} ${a.alternatives()} ${a.alternative} ${a.summary} ${a.group} ${a.kind} ${a.command()} $origin")
+}
+
+pub fn App.matches(a: App, query: str) -> bool {
+    a.matches_words(a.search_text(), std.text.ascii_lower_str(query).split(" "))
+}
+
+pub fn App.matches_words(a: App, text: str, words: [str]) -> bool {
+    for word in words {
+        if word.len() <= 2 {
+            if !a.name.contains(word) && !a.alternative.contains(word) && !text.contains(" $word") { return false }
+        } else if !text.contains(word) { return false }
+    }
+    true
+}
+
+// Anomaly pins come from https://anoma.ly/release/<name>/cli/stable.json, linux-x64-baseline.
+pub fn catalog() -> Vec<App> {
+    [
+        App {
+            features: ["A directory search includes subfolders and skips files covered by .gitignore. Use -n to print line numbers."]
+            name: "bgrep", version: "0.1.9", group: "Files", alternative: "ripgrep • rg • grep"
+            summary: "Search code and text across entire directories.", example: r"bgrep -n TODO src"
+            note: "The flags follow ripgrep conventions. Check recursive searches before reusing a grep script."
+            sha: "5978cab207bc2549862cc77b6cad35e3d65152338894b054bedbbc08f52f4802"
+            instead: "grep", familiar: true
+            output: "src/main.blood:4:    // TODO: read the config file\nsrc/cache.blood:2:    // TODO: expire old entries\nsrc/parse.blood:5:    // TODO: skip blank lines\nsrc/parse.blood:6:    // TODO: report line numbers"
+        },
+        App {
+            name: "bfd", version: "0.1.5", group: "Files", alternative: "fd • find"
+            summary: "Find files by name, extension or pattern.", example: r"bfd -e blood"
+            note: "Similar to fd. It highlights matching text instead of coloring paths by file type. Use a pattern in place of a find expression."
+            sha: "f53ac8f69e20baee2298f77331cf1f13ba5caaffb278b3732c4d122155bfc7bb"
+            instead: "find", familiar: false
+            output: "src/main.blood\nsrc/cache.blood\nsrc/parse.blood"
+        },
+        App {
+            name: "bjq", version: "0.1.2", group: "Data", alternative: "jq"
+            summary: "Filter and reshape JSON from the terminal.", example: r"bjq '.name' package.json"
+            note: "Accepts jq filters. Filter text and variable names must be valid UTF-8. Check scripts that pass raw bytes."
+            sha: "20d6d71c8ceeabf250dbb4a508ef7efd6f6315ac42099fea71f4c82c1f0e35e8"
+            instead: "jq", familiar: true
+            output: "\"demo-app\""
+        },
+        App {
+            name: "bdu", version: "0.1.3", group: "System", alternative: "du • ncdu"
+            summary: "Explore disk usage and spot large folders.", example: r"bdu ."
+            note: "Use it to explore directory sizes. The -a flag selects apparent sizes, unlike du -a which lists individual files."
+            sha: "e1b8500c011cbfaca25ff459d195ca801cfaa009d7b6b797e8b0c8443389e38b"
+            instead: "du", familiar: false
+            output: "Largest directories:\n   8.2 MiB   89.8%  [██████████▊ ]  ./photos/ (2)\n 884.0 KiB    9.4%  [█▏          ]  ./docs/ (1)\n  16.0 KiB    0.2%  [            ]  ./src/ (3)"
+        },
+        App {
+            name: "bdiff", version: "0.2.3", group: "Text", alternative: "diff • patch"
+            summary: "Compare files and create unified patches.", example: r"bdiff -u old.txt new.txt"
+            note: "Use -u for unified diffs. Apply a patch with bdiff --apply PATCH BASE. Check the output before replacing a file."
+            sha: "6b31becdeb24bfbe01e07db2b17e50bd51c1e8a1a8bbcfad7e912bf2e41e80fe"
+            instead: "diff", familiar: true
+            output: "@@ -1,3 +1,3 @@\n apple\n-pear\n+plum\n fig"
+        },
+        App {
+            name: "bcsv", version: "0.1.3", group: "Data", alternative: "csvkit • csvcut"
+            summary: "Select columns and filter rows in CSV files.", example: r"bcsv select id,amount data.csv"
+            note: "One program handles several CSV tasks. Use bcsv select where you would use csvcut, and bcsv count to count records."
+            sha: "3476923fdf0811d6b7bddbf4cb36fbbd39c32fa3ed39ede7bf37ed7985dbf722"
+            instead: "csvcut", familiar: false
+            output: "id,amount\n1,40\n2,15\n3,62"
+        },
+        App {
+            name: "bpm", version: "0.1.3", group: "System", alternative: "ps • top"
+            summary: "Inspect running processes.", example: r"bpm --once"
+            note: "Opens an interactive process list in a terminal. Use --once for scripts and --json for structured output. Its flags differ from ps."
+            sha: "0934eaac3165b9eac36d7f78bfae26adb59c5ad3b613f762bdd8db3ce1aaecee"
+            instead: "top", familiar: false
+            output: "PID USER         CPU%  MEM%   RSS  THR S     ELAPSED COMMAND\n  1 root          0.0   0.2   12M    1 S  5-08:14:54 /usr/lib/systemd/systemd\n738 messagebus    0.0   0.1  5.1M    1 S  5-08:10:40 @dbus-daemon --system"
+        },
+        App {
+            name: "btoml", version: "0.2.0", group: "Data", alternative: "tomlq"
+            summary: "Query and edit TOML while keeping comments.", example: r"btoml --get package.name Cargo.toml"
+            note: "Use --get with a TOML key path. It can edit files while keeping comments, but it does not use jq filter syntax."
+            sha: "da26c3b13b66c9d4bff9f9667f11cad18489ee724f52e8708160b70d959b56bf"
+            instead: "tomlq", familiar: false
+            output: "\"demo\""
+        },
+        App {
+            name: "bawk", version: "0.1.3", group: "Text", alternative: "awk"
+            summary: "Process records with AWK expressions.", example: r"bawk '{print $1}' data.txt"
+            note: "Designed for POSIX awk programs. Check scripts that rely on extensions specific to GNU awk."
+            sha: "86f0f145f60b89e52e1d0966df0d0439e5c5c9cbc2c9e2ad56c6351d865d8b3e"
+            instead: "awk", familiar: true
+            output: "Ada\nLin\nSam"
+        },
+        App {
+            name: "bsort", version: "0.1.1", group: "Text", alternative: "sort"
+            summary: "Sort lines by text or numeric value.", example: r"bsort -n scores.txt"
+            note: "Sorts using C locale rules. Check the order of accented characters if you normally use another locale."
+            sha: "a180e03b5e528ca3e602b06e2888aee75a231f3144dee4a0ba9c67f97fb912ee"
+            instead: "sort", familiar: true
+            output: "9\n62\n140"
+        },
+        App {
+            name: "blood-tools", version: "0.2.1", group: "System", alternative: "shell aliases"
+            summary: "Manage command aliases for the Blood tool suite.", example: r"blood-tools status"
+            note: "Manages aliases for rg, fd, du, jq and awk. Installing this tool alone leaves your commands unchanged."
+            sha: "fd009d68242757cd120d7213484f249a23ee31af8e2cc70420726a57bb40f950"
+            instead: "shell aliases", familiar: false
+            output: "TOOL  BLOOD  TIER     INSTALLED  SHIMMED\nrg    bgrep  ready    no         no\nfd    bfd    ready    no         no\ndu    bdu    ready    no         no\njq    bjq    preview  no         no"
+        },
+        App {
+            features: ["Bludcord is an unofficial Discord client. On Linux you can join calls, share your screen and send voice messages.", "The offline demo opens a sample account on your computer."]
+            name: "bludcord", version: "0.3.2", group: "Desktop", kind: "Desktop"
+            repo: "binoverfl0w/bludcord", asset: "bludcord-0.3.2-linux-x86_64.tar.gz", folder: "bludcord/"
+            sha: "6635c6c468de807c440096293b35ee536766f4822d3638ee45b9ff54603601c1"
+            alternative: "discord", instead: "discord"
+            summary: "Read and send Discord messages from your desktop.", example: "bludcord --demo"
+            note: "Discord may restrict or close personal accounts used with unofficial clients. You can try the demo below without signing in. Requires AVX2."
+        },
+        App {
+            features: ["Hemoglobin lets an agent join the tab you already have open. You can follow each click and keep using the page.", "It also runs Playwright and Puppeteer tests without opening a window."]
+            name: "hemoglobin", version: "0.7.5", group: "Desktop", kind: "Desktop"
+            repo: "G-man3207/Hemoglobin", asset: "hemoglobin-linux-x86_64.tar.gz", folder: "bin/"
+            sha: "ab712d00ad494905037fcd557cfcfe2a21ed5dd78fbd51af3e4605a5c396fa73"
+            alternative: "chromium • google-chrome", instead: "chromium"
+            summary: "Browse the web with a browser engine built in Blood.", example: "hemo https://blood-lang.org"
+            note: "Requires AVX2 and glibc 2.34 or later. The project reports incomplete site support and no security audit. Avoid sensitive logins."
+        },
+        App {
+            features: ["Open a Markdown file or a whole folder, switch between source and visual editing, and preview diagrams alongside your text."]
+            name: "fullbleed", version: "0.6.0", group: "Desktop", kind: "Desktop"
+            repo: "afomera/fullbleed", asset: "FullBleed-0.6.0-linux-x86_64.tar.gz", folder: "FullBleed-0.6.0-linux-x86_64/bin/"
+            sha: "a34aeedc9e9d3d9c1c17efab46e04a5cd04e706d87bacf8cc7f8b4fd8dc51c49"
+            alternative: "typora • ghostwriter", instead: "typora"
+            summary: "Write Markdown with a live preview and diagrams.", example: "fullbleed README.md"
+            note: "Requires X11 or Wayland and a Vulkan driver."
+        },
+        App {
+            name: "octopus", version: "0.2.4", group: "Desktop", kind: "Desktop"
+            repo: "cinderflaer/octopus", asset: "octopus-0.2.4-linux-x86_64.tar.gz", folder: "octopus-0.2.4/"
+            sha: "cff86b3ce53f407866cb363c5a7ba00bec17dd8d71a9639ba4893f57a60096a3"
+            alternative: "firefox • waterfox • fireblood", instead: "firefox"
+            summary: "Launch a Gecko browser. Separate runtime required.", example: "octopus"
+            note: "Formerly Fireblood. The Linux launcher needs a compatible Gecko runtime. Install octopus-browser on PATH or set OCTOPUS_BROWSER_BIN to your Firefox executable."
+        },
+        App {
+            features: ["Blood Office combines a word processor, a spreadsheet editor and a presentation tool."]
+            name: "blood-office", version: "0.16.0", group: "Desktop", kind: "Desktop"
+            repo: "saboorsarem/Blood-Office", asset: "blood-office-linux-x86_64.tar.gz", folder: "blood-office-linux-x86_64/bin/"
+            sha: "9b06eee4bf9a6de74c1c6928a1dcb5d949f05ed6f0497b5a6c2642039b768bc0"
+            alternative: "libreoffice • soffice", instead: "libreoffice"
+            summary: "Edit documents, spreadsheets and slide decks.", example: "blood-office"
+            note: "Requires Vulkan and glibc 2.34 or later. File dialogs use xdg-desktop-portal. Check formatting on a copy before saving over an Office document."
+        },
+        App {
+            features: ["You can import collections from Postman and Bruno or build a collection from an OpenAPI definition."]
+            name: "transfuse", version: "0.23.0", group: "Desktop", kind: "Desktop"
+            repo: "s-kris/transfuse", asset: "transfuse-linux-x86_64.tar.gz", folder: "transfuse/"
+            sha: "43016cf0625b24b05f458062185affb794c3fce3d1da3a988d6b659ee4e7433c"
+            alternative: "postman • bruno", instead: "postman"
+            summary: "Send API requests and organize collections.", example: "transfuse"
+            note: "The Linux beta requires glibc 2.38 or later."
+        },
+        App {
+            name: "bloodchart", version: "0.4.0", group: "Data", kind: "Web app"
+            repo: "IslamBaraka90/bloodchart", guide: "https://islambaraka90.github.io/bloodchart/"
+            alternative: "TradingView", instead: "TradingView"
+            summary: "Explore candlestick charts and compare market data.", example: ""
+            note: "The live demo starts with simulated prices. Import a CSV for your own data or open the release and save BloodChart.html for offline use."
+        },
+        App {
+            name: "discord.blood", version: "0.7.0", group: "Dev", kind: "Library"
+            repo: "infinitytmbots/discord.blood", guide: "https://github.com/infinitytmbots/discord.blood/tree/v0.7.0#run-it"
+            alternative: "discord.js • discord.py", instead: "discord.js"
+            summary: "Build Discord bots with typed commands in Blood.", example: "blood new mybot"
+            note: "Add the discord package to your Blood project using the setup guide. The maintainers recommend a test bot while the library is in pre-alpha."
+        },
+        App {
+            name: "blood-anything", version: "", group: "Dev", kind: "Toolkit"
+            repo: "nazeeh111/blood-anything", guide: "https://github.com/nazeeh111/blood-anything#install"
+            alternative: "transpilers", instead: "transpilers"
+            summary: "Translate code to Blood and compare the results.", example: "blood-anything doctor"
+            note: "A Python toolkit for Blood. Use the upstream guide with uv and Python 3.11 or newer. Verification also needs Blood and Clang."
+        },
+        App {
+            features: ["You can preview a sprite with platelet look and export it to Godot."]
+            name: "platelet", version: "0.3.1", group: "Media", alternative: "aseprite"
+            repo: "corasan/platelet", asset: "platelet-linux-x64.tar.gz"
+            summary: "Draw pixel art and export game sprites from text.", example: r"platelet new coin"
+            note: "Platelet reads shapes from .platelet text files. It cannot open Aseprite projects."
+            sha: "bf379b300040d4c5fb00f565efac724bcf5320682abb91baa37511da17961622"
+            instead: "aseprite", familiar: false
+            output: "coin.platelet is ready. See it with: platelet look coin.platelet"
+        },
+        App {
+            name: "dora", version: "3.2.1", group: "Dev", alternative: "ctags • cscope"
+            repo: "butttons/dora", asset: "dora-linux-x64"
+            summary: "Trace symbols and dependencies across a codebase.", example: r"dora ls"
+            note: "Use dora refs to find callers and dora impact to trace affected files. It builds its own index and does not write a tags file."
+            sha: "7d66935a6d7d3ca03594f683a7e646e98efd6eb7d42bcfaf33f67a1123614da9"
+            instead: "ctags", familiar: false
+            output: "ls . (2):\n  README.md defs=1 deps=0 rdeps=0\n  hello.js defs=1 deps=0 rdeps=0"
+        },
+        App {
+            name: "uq", version: "0.5.0", group: "Data", alternative: "yq"
+            repo: "kaumnen/uq", asset: "uq_linux_amd64"
+            summary: "Query YAML, JSON, XML and TOML with one command.", example: r"uq '.services.web.image' compose.yaml"
+            note: "Use a jq-style expression to read a field. Check filters on a copy before using -i to edit files in place."
+            sha: "3cbe71ce0c9bd646ac629da598390cd11e2f637a8506d2647e35818fa77fe90f"
+            instead: "yq", familiar: true
+            output: "nginx"
+        },
+        App {
+            name: "bmd", version: "0.3.3", group: "Text", alternative: "glow"
+            repo: "Steven-N/bmd", asset: "bmd-v0.3.3-linux-x86_64.tar.gz"
+            summary: "Read Markdown in the terminal or export HTML.", example: r"bmd -t README.md"
+            note: "The Linux build is command-line only. Use -t for terminal output or --html to render a standalone page."
+            sha: "f7ec383311545ba364f52ec1638da0abc10cd54034db854bc6498573eb0a9400"
+            instead: "glow", familiar: false
+            output: "Demo\n\nHello Blood."
+        },
+        App {
+            name: "pdfblood", version: "0.6.2", group: "Media", alternative: "pdftotext • pdfinfo"
+            repo: "ohernandezdev/pdfblood", asset: "pdfblood-linux-x64.tar.gz", folder: "pdfblood-linux-x64/"
+            summary: "Extract text, tables and links from PDFs.", example: r"pdfblood text invoice.pdf"
+            note: "Use text for plain text on stdout, read for Markdown or tables --csv for a spreadsheet. No output filename is needed."
+            sha: "a8693a724f5a8b38b901a6f39acae715af9b91e042e4143ef3fdbf596887a2b9"
+            instead: "pdftotext", familiar: false
+            output: "Invoice\nTotal: $42"
+        },
+        App {
+            name: "bloodpdf", version: "1.7.0", group: "Media", alternative: "wkhtmltopdf"
+            repo: "ilyasakin/bloodpdf", asset: "bloodpdf-v1.7.0-linux-x86_64.tar.gz"
+            summary: "Render HTML and CSS to a PDF without a browser.", example: r"bloodpdf invoice.html -o invoice.pdf && ls invoice.pdf"
+            note: "Set the output path with -o. This renderer has its own CSS support and does not run JavaScript."
+            sha: "261c72a5d3419931727f8487eb32bea09e0df7e94ed2eee35d5b691a6063e0d9"
+            instead: "wkhtmltopdf", familiar: false
+            output: "invoice.pdf"
+        },
+        App {
+            name: "blooddb", version: "0.9.0", group: "Data", alternative: "sqlite3"
+            repo: "0xkernveil/BloodDB", asset: "blooddb-v0.9.0-linux-x86_64.tar.gz", folder: "blooddb-v0.9.0-linux-x86_64/"
+            summary: "Store JSON documents with branches and history.", example: r"blooddb init notes.bdb"
+            note: "Experimental document database. Use init to create a new .bdb file and put to save a revision. It uses its own format and cannot open SQLite files."
+            sha: "e1809058d08146cbb641a4bb6f7decf4ca64e4b82af50ca05aa4be72b70cba76"
+            instead: "sqlite3", familiar: false
+            output: "{\"latest_rev\":0}"
+        },
+        App {
+            name: "bpip", version: "0.2.0", group: "Dev", alternative: "pip • pip3"
+            repo: "tryalan-ai/bpip", asset: "bpip-v0.2.0-linux-x86_64.tar.gz"
+            summary: "Install and inspect Python packages.", example: r"bpip check"
+            note: "Experimental pip alternative. Try it in a virtual environment. Network operations need system libcurl. Installing bpip leaves pip in place."
+            sha: "3b73be4350ecec2b0594cae39fb4af60fb3431c5604e56adbfc630433303eab2"
+            instead: "pip", familiar: true
+            output: "No broken requirements found."
+        },
+        App {
+            name: "bloody", title: "BloodyDocs", version: "0.3.3", group: "Dev", alternative: "mkdocs"
+            repo: "madster456/bloody", asset: "bloody-0.3.3-linux-x64.tar.gz", folder: "bloody-0.3.3-linux-x64/"
+            summary: "Build a documentation site from Markdown or AsciiDoc.", example: r"bloody build"
+            note: "Start with bloody new docs and run bloody build inside that folder. It reads bloody.json and writes static pages to out/."
+            sha: "5fa04597412bc3924fab70b52ccae61a401847c66992b930d58ca3d586bce6ba"
+            instead: "mkdocs", familiar: false
+            output: "bloody: wrote 3 pages and 7 search records to out/ in 13 ms"
+        },
+        App {
+            name: "thorn", version: "0.3.17", group: "Dev", alternative: "npm • cargo • pip"
+            summary: "Install and build packages with Thorn, a Blood package manager.", note: "Written in Blood by Anomaly. Downloads packages and toolchains from registries; review scripts and dependency permissions before installing packages."
+            repo: "anomalyco/thorn", asset: "thorn-linux-x64", sha: "dab897ee5a2efdece6abce9821dcaa17ee29370daee43bc1d4fe0f56e09d2015"
+            instead: "npm", example: "thorn --help", output: "thorn  0.3.17\nthorn <command> [arguments]\nEnvironments\nrun          Run one command and exit\nshell        Open a temporary shell\nversions     Find releases and aliases\nPackages"
+        },
+        App {
+            name: "casket", version: "0.1.0", group: "Dev", alternative: "bubblewrap • firejail"
+            summary: "Run build actions with isolated inputs and outputs.", note: "Written in Blood by Anomaly. Takes an action JSON describing input roots, writable outputs and the command; uses Linux namespaces for build isolation."
+            repo: "anomalyco/casket", asset: "casket-0.1.0-linux-x64.tar.gz", sha: "e516ec7fc9d4675de8ebc45266118bdedaaf3a9a6165f8f57dcf52bb4039727b"
+            instead: "bubblewrap", example: "casket --help", output: "usage: casket run ACTION.json /absolute/output"
+        },
+        App {
+            name: "blood-scanner", version: "0.19.0", group: "Dev", alternative: "grype • osv-scanner"
+            summary: "Scan Blood projects for supply-chain and permission risks.", note: "Static checks and a trust score from the Awesome Blood maintainers. It reads files without running project code; findings are review aids, not a guarantee of safety."
+            repo: "hashgraph-online/blood-scanner", asset: "blood-scanner-linux-x86_64", sha: "d9bc2eb4d8fe52df0425fff0ac9dee65c7c9a5022612ac961c61a0935d8ef31e"
+            instead: "grype", example: "blood-scanner scan demo", output: "Blood scan: 84/100 (B)\nRead the project instructions before letting an agent use them. AGENTS.md:1\nGate: Clear. Confidence: high. Checked 5 of 5 files.\n  Security behaviour: 33 of 33 points, weight 30\n  Package conformance: 17 of 21 points, weight 20\n  Source and dependency provenance: 5 of 5 points, weight 15\n  Authority and native boundary: 14 of 14 points, weight 15"
+        },
+        App {
+            name: "fcb", version: "0.6.0", group: "Media", alternative: "curl • firecrawl"
+            summary: "Scrape, crawl and map web pages with a local API.", note: "Rebuilt from Firecrawl in Blood. Supports markdown and HTML output plus a local HTTP server; it does not include Firecrawl cloud features."
+            repo: "kllymx/firecrawl-blood", asset: "fcb-linux-x86_64", sha: "7b2d6ae937367aa9c533ebf787353dd3ceb74aa8651978db4c5eccce11101062"
+            instead: "curl", example: "fcb --help", output: "fcb 0.6.0: Firecrawl Local's scrape, crawl and map, rebuilt in Blood.\nusage:\n  fcb scrape <url>... [--format markdown,html,rawHtml,links] [--markdown] [--full-page]\n                  [--include-tags TAGS] [--exclude-tags TAGS] [--no-same-page-links]\n                  [--header 'Name: value']... [--timeout MS] [--concurrency 16]\n  fcb crawl <url> [--limit N] [--max-depth N] [--entire-domain] [--include REGEX]...\n                  [--exclude REGEX]... [--no-sitemap] [--delay SECONDS] [--concurrency N]"
+        },
+        App {
+            name: "flowscope", version: "0.10.3", group: "Data", alternative: "SQL lineage tools"
+            summary: "Trace table and column lineage from SQL queries.", note: "The CLI is written in Blood and parses SQL without sending queries to a server. Dialect support varies by syntax; the web UI is a separate package."
+            repo: "pondpilot/flowscope", asset: "flowscope-v0.10.3-x86_64-unknown-linux-gnu.tar.gz", sha: "d7642ef94e5289a4425f9114ab8d98c88baa6a2a24d0ac8836c1f2ecc9f17e55"
+            instead: "SQL lineage", example: "printf 'SELECT a FROM t1 JOIN t2 USING (a)' | flowscope", output: "FlowScope Analysis\n══════════════════════════════════════════════════\nFiles: <stdin>.sql\nSummary: 1 statements | 2 tables | 3 columns\nTables:\n  t1\n  t2"
+        },
+        App {
+            name: "flex", version: "1.1.0", group: "Dev", alternative: "objdump • Ghidra"
+            summary: "Inspect and decompile binaries across many CPU architectures.", note: "Pure-Blood static analysis workbench supporting ELF, PE, Mach-O and more. Decompiler output needs manual review; test patches on disposable copies."
+            repo: "AZGDO/flex", asset: "flex-v1.1.0-linux-x86_64.tar.gz", folder: "flex-v1.1.0-linux-x86_64/"
+            sha: "76d85eff35906762dbf885d31f459930deb38724ca66a25eb0331ffd4ad0325b", instead: "objdump", example: "flex info /bin/true"
+            output: "format       Elf, X86_64, ABI SysV\nimage base   0x0\nfile size    26936 bytes\nsections     26\nimports      43\nexports      0\nsymbols      0"
+        },
+        App {
+            name: "bandage", version: "0.3.2", group: "Dev", alternative: "eslint • clippy"
+            summary: "Find dead code, cycles and duplication in Blood workspaces.", note: "Checks Blood package structure and source files. Use bandage audit to compare against a base commit before adopting findings."
+            repo: "anveld-dev/bandage", asset: "bandage-linux-x86_64.tar.gz", sha: "4da31f48cc2dc969cf232aa2c87f689bb8029cabb8216953aed4f25d2b51c78a"
+            instead: "eslint", example: "bandage dead-code .", output: "no findings in 2 files"
+        },
+        App {
+            name: "typ0", version: "0.2.9", group: "Dev", alternative: "claude • codex"
+            summary: "Run terminal coding tasks with compact agent workflows.", note: "Terminal coding agent written in Blood. Run typ0 login to connect a model provider; prompt and review actions can send repository content to the selected provider."
+            repo: "galfrevn/typ0", asset: "typ0-linux-x86_64", sha: "544dbecb70a76db1285ced5404ad7cdcded8b144a8ad63dc077155f2c10393a6"
+            instead: "claude", example: "typ0 --help", output: "usage: typ0 ...\n  [options] [prompt]      start interactive; send the prompt if given\n  ask [prompt...]         run one request; piped text joins the prompt as data\n  each <prompt>           run one agent for every line of piped text; each --help says more\n  race <prompt>           several tries at once in copies, the first that passes a check wins\n  commit                  commit what is staged with a message in the style of the history\n  pr [context]            push this branch and create its pull request after a yes"
+        },
+        App {
+            name: "bloodwall", version: "0.3.4", group: "System", alternative: "firewalls • agent hooks"
+            summary: "Redact secrets and screen commands before agents run them.", note: "Sits between a coding agent and its tools or model. Hook mode is designed around Claude Code payloads; use fail-closed settings with care because it can block work."
+            repo: "yanstd888/bloodwall", asset: "bloodwall-v0.3.4-linux-x86_64", sha: "75137cc616ecdfdd352f7bdf54c1541c8eca7af192f0305660fd7cfa8a36eb27"
+            instead: "firewalls", example: "bloodwall scan .", output: "bloodwall scan: 1 file(s) scanned\n  scanned ./AGENTS.md\nnote: coverage: directory scans read .json/.md/.toml/.txt files (case-insensitive) to depth 3, skipping .git and node_modules; pass other files explicitly to scan them\nsummary: 0 high, 0 medium, 0 low"
+        },
+        App {
+            name: "iceblood", version: "0.4.2", group: "Data", alternative: "duckdb • sqlite3"
+            summary: "Query SQL datasets and Iceberg tables from a terminal.", note: "OLAP engine with a DuckDB-compatible SQL focus and a notebook window. Check dialect coverage and table-format compatibility before migrating queries."
+            repo: "nicosuave/iceblood", asset: "iceblood-0.4.2-linux-x86_64.tar.gz", sha: "1022879144cf7767bd29f9e5fb8b193952d5d4943546766024dbd8c4dc50d470"
+            instead: "duckdb", example: "iceblood 'SELECT 1 + 1 AS answer'", output: "answer\n2"
+        },
+        App {
+            name: "bloodjs", version: "0.7.1", group: "Dev", alternative: "node • bun"
+            summary: "Run JavaScript in a sandboxed pure-Blood engine.", note: "Experimental JavaScript runtime with step, memory and deadline limits. Supports a subset of modern JavaScript; test existing Node packages before relying on them."
+            repo: "bona-sh/bloodjs", asset: "bloodjs-linux-x86_64", sha: "866074de19900332c326394a654d696de0375d698cd4bd770d8cd0a69c65a037"
+            instead: "node", example: "bloodjs -e '6 * 7'", output: "42"
+        },
+        App {
+            name: "devour", version: "0.2.1", group: "System", alternative: "Prometheus • Grafana"
+            summary: "Collect logs, traces and uptime checks in one service.", note: "Runs an OpenTelemetry receiver and query commands. Start devour serve to create the data folder, then point devour commands at it with --data-dir."
+            repo: "fahmiirsyadk/devour", asset: "devour-linux-x86_64", sha: "795885bcec00c2b860a7dce4987ab0ba5bb04f2cad55dd02308a33baf5df4845"
+            instead: "Prometheus", example: "devour services --json", output: "Give the folder of `devour serve` with --data-dir, or run `devour doctor`."
+        },
+        App {
+            name: "gambit", version: "0.32.0", group: "Dev", alternative: "claude • codex"
+            summary: "Use a terminal coding agent with undo for file changes.", note: "Written in Blood. Connect a model account or API key before running prompts. Permission modes control command execution; review diffs even with file undo."
+            repo: "gambit-agent/Gambit", asset: "gambit-linux-x64", sha: "440d6ea65191ea25cee9c571b0a990771fa79405272cf97a06b60526a59f7577"
+            instead: "claude", example: "gambit --help", output: "Terminal coding agent.\nUsage:\n  gambit [-c | -r [ID]] [--agent NAME] [-m | --model ID]        Open the terminal UI\n         [--permission-mode MODE]\n  gambit -p TEXT [options]                                      Answer one prompt and exit\n  gambit update [latest|VERSION]                                Install another release\n  gambit --version"
+        },
+        App {
+            name: "blsd", version: "0.1.0", group: "Files", alternative: "lsd • ls • eza"
+            summary: "List files with lsd-style views, colors and sorting.", note: "Small pure-Blood file lister with familiar listing flags plus tree and JSON views. It is a separate command and does not replace ls."
+            repo: "stolinski/blsd", asset: "blsd-linux-x86_64", sha: "3881ffd053508f3b0e143d6ad6c72fab0878ba0c6198a77535a81b1aa5ad7b72"
+            instead: "lsd", familiar: true, example: "blsd --tree ."
+            output: ".\n├── assets\n│   └── logo.svg\n├── README.md\n└── src\n    └── main.blood"
+        },
+        App {
+            name: "bloodborne", version: "0.5.3", group: "Dev", alternative: "pi • claude • codex"
+            summary: "Run a coding agent fork with terminal and web interfaces.", note: "Fork of the Pi agent written in Blood. Requires a provider login or API key; serve opens a local HTTP interface that should not be exposed without a token."
+            repo: "sxnzs/bloodborne", asset: "bloodborne-linux-x64.tar.gz", folder: "bloodborne-v0.5.3-linux-x64/"
+            sha: "c81fab0a39a632b3fe572bf11f7001dead322f45fcf5d3f16080b5c71d70812a", instead: "pi", example: "bloodborne --help"
+            output: "bloodborne - a coding agent\nUsage: bloodborne [options] [--] [@files...] [messages...]\n       bloodborne <command> [options]\nCommands:\n  auth <list|login|logout>       Sign in to a provider with a subscription or an API key\n  mcp <list|add|remove>          Inspect or edit configured MCP servers\n  serve                          Serve the agent over HTTP, with a web page, on 127.0.0.1:4096."
+        },
+        App {
+            name: "baws", version: "2.0.0", group: "Dev", alternative: "aws • smithy"
+            summary: "Generate Blood clients for AWS services.", note: "Generates typed service packages from AWS Smithy models; baws itself is a generator, not the AWS CLI. Review generated packages and their network permissions."
+            repo: "guizmaii-opensource/blood-aws", asset: "baws-v2.0.0-linux-x86_64", sha: "a8d8ddf97fe45152cb3a565b3d9c65c66d4ab6674fad735d27b7347e8f4251cf"
+            instead: "aws", example: "baws --help", output: "usage: baws add SERVICE [--project DIR] [--out DIR] [--namespace NAME]\n                    [--models-commit COMMIT] [--models-url URL] [--models DIR] [--model FILE]\n                    [--test] [--skip-runtime-check] [--no-check] [--build-generator]\n           Generates the client of SERVICE into the project at DIR (default: the current directory).\n           With --test, its test layer too.\n       baws add otel|metrics|otlp|xray_sampler [--project DIR] [--dry-run] [--no-check]\n                    [--repository ADDRESS] [--tag TAG | --rev COMMIT]"
+        },
+        App {
+            name: "batuin", version: "0.2.0", group: "System", alternative: "atuin • fzf"
+            summary: "Search shell history and coding-agent sessions.", note: "Clean-room Atuin-compatible history tool in Blood. Supports local history operations and optional sync; sync sends history to the server you configure."
+            repo: "minpeter/batuin", asset: "batuin-v0.2.0-linux-x86_64.tar.gz", sha: "64be0d382dc6dcfe32faef8a99a92e137d27dfa05bec84adf00618ffcf0c906f"
+            instead: "atuin", example: "batuin --help", output: "batuin 0.2.0 — MIT clean-room Atuin 18.24.5 compatible shell history CLI (Blood)\nUsage: batuin <COMMAND> [OPTIONS]\n  search           Interactive history search (or non-interactive CLI search)\n  output           Work with captured command output (search|show|list|capture|clean)\n  stats            Calculate statistics for your history\n  history          Manipulate shell history (start|end|last|list|prune|dedup|init-store|tail)\n  wrapped          Show a year-in-review recap of your shell history"
+        },
+        App {
+            name: "bloodtop", version: "0.5.1", group: "System", alternative: "htop • btop • top"
+            summary: "Watch CPU, memory and processes in a compact terminal view.", note: "Linux terminal monitor with a non-interactive snapshot mode via --once. Its flags and keys follow bloodtop rather than top."
+            repo: "sauryagur/bloodtop", asset: "bloodtop-v0.5.1-linux-x86_64.tar.gz", sha: "8bd5598ec2a20beaa5e6de90fa8bb7c9e0f13f28ef113ddce672331df86ca938"
+            instead: "htop", example: "bloodtop --once", output: "bloodtop   1000 ms    CPU\n    up 6d 2h 31m  load 0.18 0.32 0.17  3600 MHz\n    C0  83%  C1 100%  C2  83%  C3 100%\n    Free 350  cache 5904  buffers 194 MiB\n    Available 6137 MiB  swap 66 / 8703 MiB\n    1 interfaces  19194 MiB down  3412 MiB up\n    vda  R 20897  W 15065 KiB/s  75% busy"
+        },
+        App {
+            name: "bliggity", version: "0.3.1", group: "Dev", alternative: "lazygit • gitui"
+            summary: "Browse and manage Git repositories from a terminal UI.", note: "Terminal UI using the Blood-written bit Git engine. Open it inside a repository; press ? in the interface for keybindings."
+            repo: "Den1zzDev/bliggity", asset: "bliggity-0.3.1-linux-x86_64.tar.gz", folder: "bliggity-0.3.1-linux-x86_64/"
+            sha: "67ef0736a56b70c6212180b0cdfd9a229f5e85a1ac97337bf8f04c58eb7d32e8", instead: "lazygit", example: "bliggity --help"
+            output: "bliggity, a terminal UI for Git in Blood\nUsage:\n  bliggity [PATH]       Launch the TUI in PATH (or the current git repository)\n  bliggity -C PATH      Launch the TUI in PATH\n  bliggity --help       Show this help and exit\n  bliggity --version    Show the version and exit\nPowered in-process by maria-rcks/bit (Git engine in Blood)"
+        },
+        App {
+            name: "snav", version: "0.8.3", group: "Dev", alternative: "ctags • telescope"
+            summary: "Find symbols interactively and open them in your editor.", note: "Symbol search TUI with preview and regex modes. Set --editor-cmd with {file}, {line} and {col} placeholders to match your editor."
+            repo: "m7b-io/snav", asset: "snav_0.8.3_linux_amd64.tar.gz", sha: "c7f5396391b8f6f68834e0ca7eed90ff722f6093e98007f1ad16ca94eafa6892"
+            instead: "ctags", example: "snav --help", output: "Usage of snav:\n  snav [flags] [root]\n  snav update\nCommands:\n  update  reinstall the latest release into the current executable directory\nFlags:\n  --cache-size int"
+        },
+        App {
+            name: "kajji", version: "0.22.0", group: "Dev", alternative: "tig • lazygit"
+            summary: "Inspect and comment on Jujutsu changes in a terminal UI.", note: "Built for Jujutsu repositories rather than plain Git; install jj and run kajji inside a jj repository."
+            repo: "eliaskc/kajji", asset: "kajji-linux-x64.tar.gz", sha: "c0ea8c1020ded7dc0faa46de2b98515f744797c9feeb938aac7b808cd9c3e317"
+            instead: "tig", example: "kajji --help", output: "Kajji CLI (kajji v0.22.0)\nUSAGE kajji changes|comment|uninstall\nCOMMANDS\n    changes    List changes with addressable hunk IDs\n    comment    Manage comments\n  uninstall    Uninstall kajji and remove related files\nUse kajji <command> --help for more information about a command."
+        },
+        App {
+            name: "arteria", version: "0.2.0", group: "Media", alternative: "ffmpeg • remotion"
+            summary: "Turn a scene JSON into motion graphics and video.", note: "Renders JSON scenes with embedded fonts. Rendering MP4 video requires ffmpeg on PATH; check and contact-sheet commands help preview scenes first."
+            repo: "regueiroangel/arteria", asset: "arteria-linux-x86_64.tar.gz", folder: "arteria-linux-x86_64/"
+            sha: "2fe1132174b163e668fce1e199f04723a9cddd752ca57c04e0a078146838c3ae", instead: "ffmpeg", example: "arteria check formulas.json"
+            output: "ok: 1920x1080 at 60 fps, 8 scenes, 16.00 s, 960 frames, 0 warnings"
+        },
+        App {
+            name: "bloody-tsc", version: "0.2.3", group: "Dev", alternative: "tsc • typescript"
+            summary: "Compile and type-check TypeScript written in Blood.", note: "Experimental TypeScript 7 compiler port. Flags resemble tsc, but edge cases and newer syntax may differ; run your test suite on important projects."
+            repo: "smolcars/bloody-tsc", asset: "bloody-tsc-v0.2.3-linux-x64.tar.gz", folder: "bloody-tsc-v0.2.3-linux-x64/"
+            sha: "a2671a7d5d5eacf0e59c90a41b1571011a89c24a4ef5bbb7db95694b2e7c45dc", instead: "tsc", example: "bloody-tsc --noEmit app.ts"
+            output: "app.ts(1,7): error TS2322: Type 'string' is not assignable to type 'number'."
+        },
+        App {
+            name: "bloodmcp", version: "0.1.1", group: "Dev", alternative: "MCP servers • uvx"
+            summary: "Bundle reference MCP servers and supervision tools.", note: "Provides filesystem, memory, git, time and other MCP tools in one binary. Enable servers for trusted directories only because filesystem and git tools can read or change data."
+            repo: "ahmed-dev25/bloodmcp", asset: "bloodmcp-linux-x86_64.tar.gz", sha: "3ab63b62329a701d9a2e1ab61aeeb81f236cb904cf0be2ee211a8718e18e70c6"
+            instead: "MCP", example: "bloodmcp doctor", output: "filesystem           ok    3.0 ms   18 tools\nmemory               ok    0.2 ms   9 tools\nsequential-thinking  ok    0.1 ms   1 tools\ntime                 ok    0.1 ms   3 tools\ngit                  ok    0.6 ms   15 tools\nfetch                FAIL  could not start process"
+        },
+        App {
+            name: "vrakhir", version: "0.2.5", group: "Text", alternative: "lighthouse • Yoast"
+            summary: "Audit pages for SEO, readability and answer engines.", note: "Checks local HTML or public URLs and stores audit history in SQLite. Scores are heuristics rather than search ranking predictions."
+            repo: "sergiotapia/vrakhir", asset: "vrakhir-v0.2.5-linux-x86_64.tar.gz", sha: "362212fadb3859be03437056e1f28650d0fe020a7a476971f3d55ea0d5aa8a11"
+            instead: "lighthouse", example: "vrakhir check page.html", output: "vrakhir | page.html | lang:en | words:7\nSEO 58/100 [ORANGE] | READ 100/100 [GREEN] | AEO 40/100 [RED]\nchecks: 3 errors, 14 warnings, 12 good\n  fix: Add a compelling meta description between 120 and 160 characters.\n[ERROR] seo-word-count (content): Very thin content - Page has only 7 words (recommended: >= 300).\n  fix: Expand the page with substantive, helpful content of at least 300 words.\n  fix: Expand the <title> to 30-60 characters so it fully describes the page in search results."
+        },
+        App {
+            name: "coagula", version: "0.3.0", group: "Dev", alternative: "curl • hurl • Postman"
+            summary: "Call HTTP and GraphQL APIs and save reusable workflows.", note: "Sends HTTP requests, runs collections and can expose an MCP server. Inspect URLs and credentials in collection files before sharing them."
+            repo: "Siyfion/Coagula", asset: "coagula-v0.3.0-linux-x86_64.tar.gz", folder: "coagula-v0.3.0-linux-x86_64/"
+            sha: "3ceb1a5b17f53b48df53704a30cec8f5d45c9ca9228eb660af82534097d38ad5", instead: "curl", example: "coagula GET http://127.0.0.1:33481/api"
+            output: "{\n  \"ok\": true,\n  \"source\": \"bloodbank-sample\"\n}"
+        },
+        App {
+            name: "r10n", version: "0.19.1", group: "System", alternative: "imagemagick • automation"
+            summary: "Run repeatable image, PDF and file automation tasks.", note: "Automations for images, video, PDFs, contacts and other batch jobs. Use --yes only after checking flags and --dry-run support for the chosen task."
+            repo: "pruthivithejan/r10n", asset: "r10n-linux-x86_64.tar.gz", folder: "r10n/"
+            sha: "18a01a4b5c7a0188c2122fc6e113933a1f430c7d6868c472c238e56e2e094c69", instead: "imagemagick", example: "r10n list"
+            output: "Design\n  images           Optimize images — Compress and convert batches of images to WebP.\n  video            Create asset video — Turn images and PDF pages into a short MP4.\nDocuments\n  fill-pdfs        Fill PDF templates — Generate personalized PDFs from structured recipient data.\nNetwork\nUtilities"
+        },
+        App {
+            name: "bpython", version: "0.8.0", group: "Dev", alternative: "python3 • python"
+            summary: "Run Python programs on a pure-Blood interpreter.", note: "Free-threaded Python 3.12 interpreter written in safe Blood. Compatibility with C extension modules and the full standard library is still evolving."
+            repo: "jgarzik/bpython", asset: "bpython-0.8.0-linux-x86_64.tar.gz", folder: "bpython-0.8.0-linux-x86_64/usr/bin/"
+            sha: "ae7eebbc0b3070f8a7ce12fa5936671be8402d74b87133d956a28121b3a34406", instead: "python3", example: "bpython -c 'print(6 * 7)'"
+            output: "42"
+        },
+        App {
+            name: "cyclops", version: "0.15.0", group: "Dev", alternative: "chromium • playwright"
+            summary: "Load and script web pages in a standalone headless browser.", note: "Browser for automation with its own browser runtime and V8 scripting; no Chromium installation is required. Keep --block-private-networks on for untrusted URLs."
+            repo: "jimnguyendev/cyclops", asset: "cyclops-linux-x86_64.tar.gz", folder: "cyclops/"
+            sha: "c7e3414ef106354b05eced330b33f1130555349b2800b7ec10f1a55c54c31ae5", instead: "chromium", example: "cyclops fetch http://127.0.0.1:33481/ --markdown"
+            output: "# Built with Blood\nFast native programs from source."
+        },
+        App {
+            name: "slaughter", version: "0.9.0", group: "Data", alternative: "clickhouse-client"
+            summary: "Query and inspect ClickHouse servers from the terminal.", note: "Native ClickHouse protocol client written in Blood. Run it against a server you trust with the credentials in the connection string."
+            repo: "oorestisime/slaughterhouse", asset: "slaughter-linux-x86_64", sha: "7597b39c238eba723ff90d26f2216f0014e417629f0f5e461fb8fc292f8d7c63"
+            instead: "clickhouse-client", example: "slaughter --help", output: "A small ClickHouse client: runs SQL, opens a prompt without any, `slaughter schema` shows tables and\ncolumns, `slaughter diff` compares two servers, and `slaughter top` watches the server.\nUsage: slaughter [OPTIONS] [SQL]...\nArguments:\n  [SQL]...  what to run, or top, or drain [24h | DAY [DAY]] for what uses the CPU, memory and disks,\n            or autopsy QUERY_ID for all there is to know about one query that ran, or schema [NAME]\n            for tables and columns, or diff A B [NAME] for how the tables of two saved connections"
+        },
+        App {
+            name: "bctx", version: "0.1.0", group: "Dev", alternative: "ctags • code search"
+            summary: "Index a codebase and extract context for coding agents.", note: "Builds a local index with map, slice and impact queries plus an MCP server. Re-run bctx index after large changes."
+            repo: "saadel/bctx", asset: "bctx-0.1.0-linux-x86_64.tar.gz", folder: "bctx-0.1.0-linux-x86_64/"
+            sha: "6af2d157b4eefe82117a66d99e78d0e39ce6d8fb4e5af6bd55e7d773aabdd597", instead: "ctags", example: "bctx map"
+            output: "src/a.ts:\n  export function greet() { return 1; } [L1]"
+        },
+        App {
+            name: "gush", version: "0.2.1", group: "Dev", alternative: "npm • pnpm"
+            summary: "Install npm dependencies through a shared package store.", note: "npm-style package manager that writes package-lock.json and reuses a shared store. Try it on non-critical projects and commit lockfile changes it writes."
+            repo: "Grandbusta/gush", asset: "gush-0.2.1-linux-x64.tar.gz", sha: "1f8dd1d03d1dbc947aa890fbb36b0e2ea9fc5af5458cfce879c00361e55d29f9"
+            instead: "npm", example: "gush install", output: "Resolved 0 packages (0 looked up), updated package-lock.json\nAlready up to date: 0 packages (13ms)"
+        },
+        App {
+            name: "bgit", version: "0.4.2", group: "Dev", alternative: "git"
+            summary: "Run everyday Git commands with parallel reads.", note: "Reads and writes standard Git repositories and forwards flags to compatible subcommands. Commands it does not implement can still fall back to installed git."
+            repo: "wlkr-si/bgit", asset: "bgit-linux-x86_64.tar.gz", sha: "99918adad5fba5bf26eb6e7756a07c1827b653a6e9ab5b650ac5e31d6fcb51cb"
+            instead: "git", familiar: true, example: "bgit log -2 --oneline"
+            output: "7f26044 second\n5bcdc25 first"
+        },
+        App {
+            name: "undermind", version: "0.2.0", group: "System", alternative: "overmind • foreman"
+            summary: "Run Procfiles and scheduled jobs from one binary.", note: "Validates and runs Procfiles with built-in cron support. Check undermind check before starting a Procfile on a production machine."
+            repo: "eznix86/undermind", asset: "undermind-linux-amd64", sha: "b96f0ec38b029eb459e27acd81cc3dd722eb40785baf79d92d64b47cc97b822c"
+            instead: "overmind", example: "undermind check", output: "OK"
+        },
+        App {
+            name: "garrote", version: "0.2.0", group: "System", alternative: "fuser • pkill • kill"
+            summary: "Find and stop processes by port, name or command line.", note: "Targets can be ports such as :3000 or pids. Default escalation is graceful, but -9 kills immediately; verify garrote list before sending a signal."
+            repo: "hu553in/garrote", asset: "garrote-v0.2.0-linux-x64.tar.gz", sha: "08b5d53829a7a36540246dfa586963c5476978061f5cba6a770bb2e70d3deb07"
+            instead: "fuser", example: "garrote --help", output: "garrote 0.2.0: native process and port killer written in Blood\nUSAGE:\n  garrote [KILL_FLAGS] [--] <TARGET>...\n  garrote list [LIST_FLAGS] [--] [TARGET]...\n  garrote --completions <bash|zsh|fish>\n  garrote -h | --help | -V | --version\nTARGETS:"
+        },
+        App {
+            name: "blood-transfuse", version: "0.4.0", group: "Dev", alternative: "compiler upgrades • dependabot"
+            summary: "Upgrade a Blood project and record a tested migration patch.", note: "Works on a copy of a project and downloads requested Blood toolchains. Upgrades can still need manual code changes when pre-alpha syntax changes."
+            repo: "jramirez-codes/blood-transfuse", asset: "blood-transfuse-0.4.0-linux-x86_64", sha: "808f46c9311b0bf5548e3cdf05fd79f3aa8845ed26cf2f51a05d326d0ba06519"
+            instead: "compiler upgrades", example: "blood-transfuse --version", output: "blood-transfuse 0.4.0"
+        },
+        App {
+            name: "blood-search", version: "0.3.2", group: "System", alternative: "ddgr • googler"
+            summary: "Search the web and fetch pages as Markdown without API keys.", note: "Queries public search providers and can run an HTTP or MCP server. Results and availability depend on third-party sites; respect their rate limits."
+            repo: "lkukec22/blood-search", asset: "blood-search-linux-x86_64", sha: "8b3ff2e77d9030af3665d2ac5fb71bb7bf7ad1e5fd85f567b5af68f26efb8b31"
+            instead: "ddgr", example: "blood-search fetch https://example.com --max-chars=500", output: "## fetch_smart\nfinal_url: https://example.com/\nrequested: https://example.com\nExample Domain"
+        },
+        App {
+            name: "biopsy", version: "0.1.0", group: "Dev", alternative: "apkanalyzer • aapt"
+            summary: "Inspect APK metadata, files and resources.", note: "Android APK analyzer modeled on apkanalyzer commands. Runs on APK files you provide; it does not install or run Android applications."
+            repo: "AhmetSIRIM/biopsy", asset: "biopsy-linux-x64.tar.gz", folder: "biopsy-linux-x64/"
+            sha: "2f3e6672f41489e719df082efa0fa5241865c0d44acd9251258d35bc4c76f09c", instead: "aapt", example: "biopsy --help"
+            output: "Usage: biopsy [--human-readable] <subject> <verb> [options] <apk>\nCommands:\n  apk file-size                 Prints the file size of the APK.\n  apk download-size             Prints an estimate of the download size of the APK.\n  apk diff                      Prints what changed from an old APK to a new one, as Markdown.\n    --old-mapping <value>       Mapping file of R8 for the first APK.\n    --new-mapping <value>       Mapping file of R8 for the second APK."
+        },
+        App {
+            name: "hematoma", version: "0.1.0", group: "Data", alternative: "LeakCanary • hprof tools"
+            summary: "Find retained objects and leaks in Android heap dumps.", note: "Reads .hprof files and prints leak chains with optional JSON output. Use --fail-on-leaks when wiring analysis into a test job."
+            repo: "AhmetSIRIM/hematoma", asset: "hematoma-linux-x64.tar.gz", folder: "hematoma-linux-x64/"
+            sha: "3d6412ff5c54c0ef4ef94bfccaf7e4517d552c3ce0ad84cc14f1809cfa41d027", instead: "LeakCanary", example: "hematoma --help"
+            output: "usage: hematoma analyze [options] FILE    print the leaks and what keeps them in memory\n       hematoma leaking FILE              list the objects that should be gone\n       hematoma summary FILE              count what is in the heap dump\n       hematoma --help | --version\nFILE is an Android heap dump (.hprof).\noptions of analyze:\n  --json                      print the whole result as JSON, always without colour"
+        },
+        App {
+            name: "tahlil", version: "0.1.0", group: "Dev", alternative: "osv-scanner • cargo audit"
+            summary: "Check Blood dependencies for vulnerabilities and permissions.", note: "Inspects package.lock, Blood versions and declared capabilities. A clean permission list does not prove a dependency is safe."
+            repo: "AhmetSIRIM/tahlil", asset: "tahlil-linux-x86_64", sha: "7e3ba083c779359d88894318c722432672df489a145240915b385b89784cf15a"
+            instead: "osv-scanner", example: "tahlil permissions .", output: "ui 0.0.28\n    C code\nThis comes from package.lock, so the packages of the project itself are not in it.\nWhether your project approves this is not checked here. Blood does that when it builds.\nThese packages of the project have no `caps`, so they may do everything:\n    bloodbank"
+        },
+        App {
+            name: "bfff", version: "0.8.0", group: "Files", alternative: "fd • ripgrep"
+            summary: "Find files and text with typo-tolerant fuzzy search.", note: "Pure-Blood fuzzy file and content search inspired by fff. Can build an optional content index in the user cache folder."
+            repo: "ManzoliW/bfff", asset: "bfff-linux-x86_64.tar.gz", folder: "bfff-linux-x86_64/"
+            sha: "f621372e5077d24f84de757184b9c6eb04e1e69576999edcb75c836e39e822aa", instead: "fd", example: "bfff find . blood"
+            output: "84\tfuzzy_filename\tblood-note.txt\n84\tfuzzy_filename\tblood_test.blood"
+        },
+        App {
+            name: "runut", version: "0.4.0", group: "Text", alternative: "log analyzers • jq"
+            summary: "Group failed requests in logs by their first error.", note: "Reads JSON or logfmt files and stdin and clusters failed requests by early problems. Supports compressed .gz logs and JSON output."
+            repo: "satyakwok/runut", asset: "runut-0.4.0-linux-x86_64.tar.gz", folder: "runut-0.4.0-linux-x86_64/"
+            sha: "b4e3b1e6c7a4f422558f39814954db0c329922716cb49741ea1372305e06dbab", instead: "jq", example: "runut events.log"
+            output: "1 failed request, first problem seen in events.log:\n  db timeout\n  1 of them with no readable time on that line\n  example a, 2 lines:\n    > no time       events.log  -      db timeout [status 500]  events.log:1\n      no time       events.log  -      request failed [status 500]  events.log:2\nNote: 3 lines with no time field, shown last and marked 'no time'."
+        },
+        App {
+            name: "btree", version: "0.1.2", group: "Files", alternative: "tree"
+            summary: "Print directory trees with a pure-Blood utility.", note: "Tree-style directory listing with level, directory-only, size and sorting options. It is invoked as btree and leaves tree untouched."
+            repo: "ishaan-jindal/btree", asset: "btree-v0.1.2-x86_64-linux.tar.gz", sha: "58888bfb71c25fd8332ea207532ccb63b2637c06ca03a27b5621848f60a4f8df"
+            instead: "tree", familiar: true, example: "btree -L 2 sample"
+            output: "sample\n├── README.md\n├── src\n│   └── main.blood\n└── tests\n    └── test.blood\n3 directories, 3 files"
+        },
+        App {
+            name: "bleedability", version: "0.1.0", group: "Text", alternative: "readability • pandoc"
+            summary: "Extract clean article text and Markdown from HTML.", note: "Readability-style extraction from HTML files or stdin. Very short pages can miss the default character threshold unless --char-threshold is lowered."
+            repo: "v2nt/bleedability", asset: "bleedability-v0.1.0-linux-x86_64.tar.gz", folder: "bleedability-v0.1.0-linux-x86_64/"
+            sha: "3d0a69662c0b5ef7b0bef0401aee9641b8d3e04305572cc18bbde33635bea0d6", instead: "readability", example: "bleedability article.html"
+            output: "## Native Blood\nThis is a readable article about the Blood programming language and its tools.\nSecond paragraph with enough detail for extraction."
+        },
+        App {
+            name: "capillary", version: "0.1.0", group: "Data", alternative: "gdalinfo • rasterio"
+            summary: "Inspect geospatial rasters and compute NDVI.", note: "Small Earth-observation tool for GeoTIFF-style gridded data. Its interface is limited to info and ndvi commands; check coordinate metadata on real datasets."
+            repo: "Mahdikalantari555/capillary", asset: "capillary-linux-x86_64", sha: "aa75537acbca43f5c3dd85183770096b3bc70844576c06c52529f40314952cda"
+            instead: "gdalinfo", example: "capillary --help", output: "capillary 0.1.0\nusage: capillary info <file.tif> | capillary ndvi <nir.tif> <red.tif>"
+        },
+        App {
+            name: "tourniquet", version: "0.2.0", group: "Dev", alternative: "ctags • code index"
+            summary: "Index JavaScript and TypeScript symbols, callers and impact.", note: "Builds a local code index for JS/TS projects with MCP support. Dynamic dispatch and framework conventions can make static call results incomplete."
+            repo: "Andrea-Cavallo/tourniquet", asset: "tourniquet-0.2.0-linux-x86_64.tar.gz", folder: "tourniquet-0.2.0-linux-x86_64/"
+            sha: "9ee3146faf1e3790e253c313897880a10ba0e4b7320887b99f68f17c660db93b", instead: "ctags", example: "tourniquet map"
+            output: "src/app.js\n  function greet:1\n  function helper:2\n1 of 1, index revision 1"
+        },
+        App {
+            name: "zoxblood", version: "0.1.0", group: "System", alternative: "zoxide • cd"
+            summary: "Jump to frequently visited directories with a zoxide-style CLI.", note: "Written in Blood. Shares zoxide-compatible data and environment settings by default; set _ZO_DATA_DIR to keep a separate database."
+            repo: "isturiz/zoxblood", asset: "zoxblood-x86_64-unknown-linux-musl.tar.gz", sha: "1b19ab48413650e8506bdebffbf83527ddab295a880a3c99e0e2e6b5ee3fc638"
+            instead: "zoxide", example: "zoxblood query blood-demo", output: "/tmp/blood-demo"
+        },
+        App {
+            name: "mri", version: "0.3.2", group: "Data", alternative: "gguf-dump • safetensors tools"
+            summary: "Inspect and check GGUF and Safetensors model files.", note: "Reads model headers and tensor layouts without running inference. Use mri demo for a built-in sample that needs no model download."
+            repo: "heves-si/mri", asset: "mri-linux-x86_64.tar.gz", sha: "bd319ef51c71f91985613b8641bb4248fa28226efbbdd2983fa6f5c2abd302d3"
+            instead: "gguf-dump", example: "mri demo", output: "Demo • 3 tensors in memory, no model download\n$$ mri verify /demo.safetensors\nOK   /demo.safetensors (safetensors (pt), 3 tensors, 215 B, 16.00 bpw)\n$$ mri audit /demo.safetensors\nWeight Health Audit: /demo.safetensors\n  Files Audited : 1\n  Float Tensors : 3 scanned (0 unsupported or empty skipped)"
+        },
+        App {
+            name: "hemostat", version: "0.1.1", group: "Dev", alternative: "mountebank • proxies"
+            summary: "Record API traffic, replay it and shrink failing sequences.", note: "Captures requests to a trace and replays them against another build with optional timing faults. Use it only on services and accounts you are allowed to test."
+            repo: "MO22BARY/hemostat", asset: "hemostat-linux-x86_64.tar.gz", folder: "hemostat-linux-x86_64/"
+            sha: "0bc07b897a78d5799cadcb9de8b755c6d25df137865f9e479afc85ace2f6c5a9", instead: "proxies", example: "hemostat --help"
+            output: "Record API traffic, replay it against another build, and shrink failures to a few requests.\nUsage: hemostat <COMMAND>\nCommands:\n  record  Proxy live traffic and write it to a trace\n  replay  Send a trace to another build and report what changed\n  chaos   Replay with seeded delays, lost, repeated and reordered requests\n  shrink  Find the fewest requests that still cause a failure"
+        },
+        App {
+            name: "plasmin", version: "0.1.0", group: "Files", alternative: "transmission-cli • aria2c"
+            summary: "Download, create and inspect torrents from the terminal.", note: "BitTorrent client with local commands, a daemon and a web interface. Only download and share content you have rights to use."
+            repo: "ebastos/plasmin", asset: "plasmin-v0.1.0-linux-x86_64.tar.gz", folder: "plasmin-v0.1.0-linux-x86_64/"
+            sha: "054773509bb4036a474b6c7efd57cdd0327db29b69c00b5441b3d5c4dc219fcf", instead: "aria2c", example: "plasmin info sample.torrent"
+            output: "name:        sample.txt\ninfo hash:   3c3dbcdb4362c5f8d0e0b759f2c7c7141c931b64\nsize:        12 B (12 bytes)\npieces:      1 x 16 KiB\nprivate:     false\ncreated by:  Plasmin 0.1.0\nfiles:"
+        },
+        App {
+            name: "blood-triage", version: "0.5.0", group: "System", alternative: "model scanners • YARA"
+            summary: "Inspect model packages and release binaries before running them.", note: "Static preflight checks for model formats, archives and executables. Treat flags as evidence to review rather than proof that a file is safe."
+            repo: "0xkernveil/BloodTriage", asset: "blood-triage-v0.5.0-linux-x86_64.tar.gz", sha: "44b3afa53bc5f15c0a87ec24dfc751dd29eb7fb9e47a66ce609477a8d387f5fa"
+            instead: "YARA", example: "blood-triage scan /bin/true", output: "[ok] \"/bin/true\"  ELF64  26936 B  (full)\n  SHA-256  8a63c98320173f79e263115e10cefc170155e47d1fd4b5a70e4429d2699cae28\n  x86_64  29 sections  1 libraries  45 imports\n    DYN NX_STACK GNU_RELRO"
+        },
+        App {
+            features: ["Press Alt+Space to open the launcher and choose an action from the keyboard."]
+            name: "switchblade", version: "0.1.28", group: "Desktop", alternative: "Raycast • launcher"
+            summary: "Native keyboard launcher with instant actions and a compact palette.", note: "The first launch walks you through setup. To use your own shortcut, bind switchblade --toggle in your compositor."
+            kind: "Desktop", repo: "anomalyco/switchblade", asset: "switchblade-0.1.28-linux-x64"
+            sha: "1f23573945bf25e2d897f931726adbe1e6541871e75465028ac15098911fae7c", instead: "Raycast", example: "switchblade --version"
+            output: "switchblade 0.1.28 (stable)"
+        },
+        App {
+            name: "bloodlust", version: "1.1.0", group: "Desktop", alternative: "aria2 • Motrix"
+            summary: "Download files and links with a dedicated download manager.", note: "Native download manager with themes, queues and clipboard/drop integration. Paste a URL or drop a link into the window; review download sources before opening files."
+            kind: "Desktop", repo: "yappologistic/BloodLust", asset: "BloodLust_1.1.0_linux-x86_64.tar.gz"
+            folder: "BloodLust/", sha: "68e371be48d9d4f6274e4f55c8fef469123a17598794a973ffc4a2ccb96bbb56", instead: "Motrix"
+            example: "bloodlust --version", output: "BloodLust 1.1.0"
+        },
+        App {
+            name: "ichr", version: "0.4.2", group: "Desktop", alternative: "VS Code • Code-OSS"
+            summary: "Small code editor for Blood, Windows and Linux.", note: "Open a file or folder from the editor. The first launch offers theme choices; the initial setup screen in this build is in German."
+            kind: "Desktop", repo: "Robby56962354/ichr", asset: "ichr-0.4.2-linux-x64.tar.gz"
+            folder: "ichr-0.4.2-linux-x64/", sha: "6b44fe7c96120b2630da5fe334e03ffda1e34197924d156f8f9717fdc3015a75", instead: "VS Code"
+            example: ""
+        },
+        App {
+            name: "hemopty", version: "0.4.0", group: "Desktop", alternative: "Alacritty • GNOME Terminal"
+            summary: "Terminal emulator with a native Blood interface.", note: "Opens a terminal window running your default shell. Requires a working display server and normal terminal environment variables."
+            kind: "Desktop", repo: "nathbns/hemopty", asset: "hemopty-linux-x86_64.tar.gz"
+            folder: "hemopty/", sha: "fc7978fa8754519a52c674a19a908223617e135978c99dc1789e352215296e49", instead: "Alacritty"
+            example: "hemopty --version", output: "hemopty 0.4.0"
+        },
+        App {
+            name: "blooddisk", version: "0.4.0", group: "Desktop", alternative: "Baobab • Filelight"
+            summary: "Explore disk usage with an interactive graphical view.", note: "Scans directories you choose and lets you drill into large files. Choose Scan here or a directory argument to begin."
+            kind: "Desktop", repo: "TibixDev/blooddisk", asset: "blooddisk-linux-x86_64.tar.gz"
+            folder: "blooddisk-linux-x86_64/", sha: "7de896e44f4c89ad0137e2de082554a600e92e76a11fc09b78b5756ff86c3227", instead: "Baobab"
+            example: ""
+        },
+        App {
+            name: "bloodterm", version: "0.1.1", group: "Desktop", alternative: "WezTerm • Alacritty"
+            summary: "GPU-rendered terminal emulator with tabs.", note: "Opens a native terminal window and shell with tab support. Check keybindings in the upstream README before changing terminal settings."
+            kind: "Desktop", repo: "aikhe/bloodterm", asset: "bloodterm-0.1.1-linux-x64.tar.gz"
+            folder: "bloodterm-0.1.1-linux-x64/", sha: "1e0f4cea4515de827186ba893b0bdde2747c7488c24127127c86edc224c8a568", instead: "WezTerm"
+            example: "bloodterm --version", output: "bloodterm 0.1.1"
+        },
+        App {
+            name: "hemoglobird", version: "0.1.1", group: "Media", alternative: "Flappy Bird"
+            summary: "Play Hemoglobird, a small arcade game in Blood.", note: "Press Space, Up or click to flap. P pauses, M toggles sound, F11 toggles fullscreen and Ctrl+Q quits."
+            kind: "Desktop", repo: "NikanZeyaei/hemoglobird", asset: "hemoglobird-v0.1.1-linux-x86_64.tar.gz"
+            folder: "hemoglobird-linux-x86_64/", sha: "d3a97b58e4ef119848d4d7a04d13a09d523a08145b2d7add0b6faf622401c0ca", instead: "Flappy Bird"
+            example: "hemoglobird --help", output: "Hemoglobird  •  Space, Up or click to flap. P pauses, M toggles sound, F11 toggles fullscreen, Ctrl+Q quits."
+        },
+        App {
+            name: "blood-transfusion", version: "0.1.0", group: "Desktop", alternative: "croc • Magic Wormhole"
+            summary: "Send files and folders to another device with a short code.", note: "End-to-end encrypted peer transfer with a graphical send/receive window. Both devices need network connectivity; share the code only with the intended recipient."
+            kind: "Desktop", repo: "robzilla1738/blood-transfusion", asset: "blood-transfusion-linux-x86_64.tar.gz"
+            folder: "blood-transfusion-linux-x86_64/", sha: "085f83ad78d38fc6d990679c8644a8937380587123a6d4055d2d8fbecf1a5795", instead: "croc"
+            example: ""
+        },
+        App {
+            name: "bbat", version: "", group: "Files", alternative: "bat • cat"
+            summary: "Syntax-highlighting cat with Git change marks.", note: "Build from the Blood repository with blood build bbat.main -o bbat, then run the bbat binary."
+            kind: "Source", guide: "https://github.com/anomalyco/blood/tree/dev/apps/bbat#readme", instead: "bat"
+            example: ""
+        },
+        App {
+            name: "bbench", version: "", group: "System", alternative: "hyperfine"
+            summary: "Benchmark commands with interleaved runs and statistical summaries.", note: "Build with blood build bbench.main -o bbench. Reports use stdout and exit-code checks between runs."
+            kind: "Source", guide: "https://github.com/anomalyco/blood/tree/dev/apps/bbench#readme", instead: "hyperfine"
+            example: ""
+        },
+        App {
+            name: "bfzf", version: "", group: "Files", alternative: "fzf"
+            summary: "Filter lines from stdin with fuzzy scoring.", note: "Build with blood build bfzf.main -o bfzf. This is a non-interactive filter for pipes rather than an interactive picker."
+            kind: "Source", guide: "https://github.com/anomalyco/blood/tree/dev/apps/bfzf#readme", instead: "fzf"
+            example: ""
+        },
+        App {
+            name: "bhash", version: "", group: "Data", alternative: "sha256sum • b3sum"
+            summary: "Hash streams and verify checksums in Blood.", note: "Build with blood build bhash.main -o bhash. Its hash implementation is early and marked unaudited by upstream; avoid security-critical production use."
+            kind: "Source", guide: "https://github.com/anomalyco/blood/tree/dev/apps/bhash#readme", instead: "sha256sum"
+            example: ""
+        },
+        App {
+            name: "blood-loc", version: "", group: "Dev", alternative: "tokei • scc"
+            summary: "Count code lines and languages in a source tree.", note: "Build with blood build blood_loc.main -o blood-loc. Supports language breakdowns and JSON output."
+            kind: "Source", guide: "https://github.com/anomalyco/blood/tree/dev/apps/blood-loc#readme", instead: "tokei"
+            example: ""
+        },
+        App {
+            name: "blood-sd", version: "", group: "Text", alternative: "sd"
+            summary: "Find and replace text across stdin or files.", note: "Build with blood build blood_sd.main -o blood-sd. In-place replacement uses atomic temporary-file rename; test patterns on copies first."
+            kind: "Source", guide: "https://github.com/anomalyco/blood/tree/dev/apps/blood-sd#readme", instead: "sd"
+            example: ""
+        },
+        App {
+            name: "bproto", version: "", group: "Dev", alternative: "protoc"
+            summary: "Generate Blood bindings from Protobuf schemas.", note: "Build with blood build bproto.main -o bproto. Generates Blood source bindings rather than replacing every protoc plugin."
+            kind: "Source", guide: "https://github.com/anomalyco/blood/tree/dev/apps/bproto#readme", instead: "protoc"
+            example: ""
+        },
+        App {
+            name: "bsed", version: "", group: "Text", alternative: "sed"
+            summary: "Stream-edit text with POSIX and GNU sed syntax.", note: "Build with blood build bsed.main -o bsed. Check scripts that rely on unusual locale or extension behavior."
+            kind: "Source", guide: "https://github.com/anomalyco/blood/tree/dev/apps/bsed#readme", instead: "sed"
+            example: ""
+        },
+        App {
+            name: "bsqlite", version: "", group: "Data", alternative: "sqlite3"
+            summary: "Run SQL scripts on SQLite database files.", note: "Build with blood build bsqlitecli.main -o bsqlite. Works on SQLite .db files including WAL mode; use a copy for important data."
+            kind: "Source", guide: "https://github.com/anomalyco/blood/tree/dev/apps/bsqlite#readme", instead: "sqlite3"
+            example: ""
+        },
+        App {
+            name: "bwc", version: "", group: "Text", alternative: "wc"
+            summary: "Count lines, words, bytes and UTF-8 characters.", note: "Build with blood build bwc.main -o bwc. Supports -l, -w, -c, -m and -L."
+            kind: "Source", guide: "https://github.com/anomalyco/blood/tree/dev/apps/bwc#readme", instead: "wc"
+            example: ""
+        },
+        App {
+            name: "bterm", version: "", group: "Desktop", alternative: "Alacritty • GNOME Terminal"
+            summary: "Native terminal built on Blood’s own UI toolkit.", note: "Build with blood build bterm.main -o bterm. Needs the native UI Linux build dependencies and a Vulkan driver."
+            kind: "Desktop", guide: "https://github.com/anomalyco/blood/tree/dev/apps/bterm#readme", instead: "Alacritty"
+            example: ""
+        },
+        App {
+            name: "bpack", version: "", group: "Dev", alternative: "docker build • container tools"
+            summary: "Build Linux OCI images from Dockerfiles without Docker.", note: "Install with Thorn using thorn install bpack on Linux x86-64. Builds RUN steps in Linux namespaces and supports experimental Dockerfiles."
+            kind: "Toolkit", repo: "anomalyco/bpack", guide: "https://github.com/anomalyco/bpack"
+            instead: "docker build", example: ""
+        },
+        App {
+            name: "blood-web", version: "", group: "Dev", alternative: "web frameworks"
+            summary: "Build servers, static sites and interactive islands in Blood.", note: "Experimental framework for Blood 0.0.28. Pages and servers share Blood code, with optional small WebAssembly islands."
+            kind: "Toolkit", repo: "anomalyco/blood-web", guide: "https://github.com/anomalyco/blood-web"
+            instead: "web frameworks", example: ""
+        },
+        App {
+            name: "crypt", version: "", group: "Desktop", alternative: "mail clients • email"
+            summary: "A local-first email client and server written in Blood.", note: "Official Anomaly mail client with local storage, mail transport libraries, a CLI and MCP support. Follow the Linux build instructions in the upstream repository."
+            kind: "Desktop", repo: "anomalyco/crypt", guide: "https://github.com/anomalyco/crypt"
+            instead: "mail clients", example: ""
+        },
+        App {
+            name: "baku", version: "", group: "Dev", alternative: "Blender scripting • 3D tools"
+            summary: "Headless Blender with a sandboxed scripting interface for agents.", note: "Use the upstream installer or build instructions. Keeps Blender warm and exposes confined scripting plus session inspection."
+            kind: "Toolkit", repo: "anomalyco/baku", guide: "https://github.com/anomalyco/baku"
+            instead: "Blender scripting", example: ""
+        },
+        App {
+            name: "bloodshot", version: "0.1.2", group: "Media", alternative: "3D editors • video editors"
+            summary: "Code-first 3D and motion graphics film studio.", note: "Early 0.1.x release. Requires x86-64-v3 (AVX2), Vulkan and system libGLU, libexif and libOpenGL — on Ubuntu/Debian install libglu1-mesa, libexif12, libopengl0. FFmpeg libraries are bundled and load automatically from the install folder."
+            kind: "Desktop", repo: "anomalyco/bloodshot", asset: "bloodshot-0.1.2-linux-x64.tar.gz"
+            sha: "37a3842021b63577173ffcdda221608a6ac5f36ffa27f74e648754028fe73e2c"
+            instead: "video editors", example: "bloodshot view", output: ""
+        },
+        App {
+            name: "batatui", version: "", group: "Dev", alternative: "Ratatui • terminal UI"
+            summary: "Build terminal interfaces with a Blood rewrite of Ratatui.", note: "Add batatui as a Blood package dependency using its package guide. Built around terminal widgets, layouts and event handling."
+            kind: "Library", repo: "orhun/batatui", guide: "https://github.com/orhun/batatui"
+            instead: "Ratatui", example: ""
+        },
+        App {
+            name: "serumui", version: "", group: "Dev", alternative: "native UI components • UI kits"
+            summary: "SerumUI components, motion and styles for native Blood UI.", note: "Copy or depend on the package in a Blood project with native UI support. Components assume the toolkit APIs documented in the repository."
+            kind: "Library", repo: "rishabhx29/serumui", guide: "https://github.com/rishabhx29/serumui"
+            instead: "UI kits", example: ""
+        },
+        App {
+            name: "oxy", version: "", group: "Dev", alternative: "native UI frameworks • desktop"
+            summary: "Lightweight desktop application framework written in Blood.", note: "Cross-platform desktop framework with its own window and rendering layers. Start from the quickstart and showcase examples in the guide."
+            kind: "Toolkit", repo: "mysbryce/oxy", guide: "https://github.com/mysbryce/oxy"
+            instead: "native UI frameworks", example: ""
+        },
+        App {
+            name: "ichor", version: "", group: "Dev", alternative: "design systems • UI components"
+            summary: "Design system with hundreds of components for Blood apps.", note: "Early design system with dark and light themes, primarily tested on macOS. Check Linux behavior of individual components."
+            kind: "Library", repo: "flazouh/ichor", guide: "https://github.com/flazouh/ichor"
+            instead: "design systems", example: ""
+        },
+        App {
+            name: "blood-native", version: "", group: "Dev", alternative: "Expo • React Native"
+            summary: "Write iOS and Android apps with native views in Blood.", note: "Mobile framework using Fabric views through Expo. Building mobile apps requires the Apple or Android toolchain described upstream."
+            kind: "Toolkit", repo: "erkamyaman/blood-native", guide: "https://github.com/erkamyaman/blood-native"
+            instead: "Expo", example: ""
+        },
+        App {
+            name: "blood-btop", version: "", group: "System", alternative: "btop • system monitors"
+            summary: "Try a Blood system monitor in the browser.", note: "Live WebAssembly demo of a btop-inspired monitor with a browser interface. The native and browser builds share Blood source."
+            kind: "Web app", repo: "SerJaimeLannister/blood-btop", guide: "https://serjaimelannister.github.io/blood-btop/"
+            instead: "btop", example: ""
+        },
+        App {
+            name: "blood-by-example", version: "", group: "Dev", alternative: "learning Blood • tutorials"
+            summary: "Learn Blood through runnable examples and exercises.", note: "Hands-on examples in English and Spanish with tests. Follow the repository instructions to run lessons locally with Blood."
+            kind: "Toolkit", repo: "Auhely/blood-by-example", guide: "https://github.com/Auhely/blood-by-example"
+            instead: "tutorials", example: ""
+        },
+        App {
+            features: ["Two panes let you move files between folders while keeping both locations in view. You can preview a file and keep browsing while a copy or search runs."]
+            name: "blodo", version: "0.3.0", group: "Files", alternative: "nautilus • dolphin • nemo"
+            summary: "Browse files quickly with tabs, two panes and instant previews.", note: "Single-file Linux AppImage. Requires glibc 2.35 or newer and a Vulkan driver; Bloodbank launches it with extract-and-run so FUSE is not needed. Video, PDF and archive previews use optional desktop tools when available."
+            kind: "Desktop", repo: "sogik/blodo", asset: "Blodo-x86_64.AppImage"
+            sha: "562f034cba1792410887b7cbe9b3895b40094836a716873cde7580ff1619b349", instead: "nautilus", example: ""
+        },
+        App {
+            name: "blood-rsa", title: "RSA for Blood", kind: "Library", group: "Dev"
+            summary: "Sign and verify messages in Blood applications."
+            note: "Supports the RS256 and PS256 signature families. Check the upstream documentation for supported key formats."
+            alternative: "RSA libraries", instead: "RSA libraries"
+            repo: "gidixi/blood-rsa", version: "", guide: "https://github.com/gidixi/blood-rsa#readme"
+            example: ""
+        },
+        App {
+            name: "ferritin", title: "Ferritin", kind: "Library", group: "Media"
+            summary: "Draw textured geometry in a native macOS window."
+            note: "Requires macOS 15 or later and Apple command line tools. Handles keyboard and mouse input."
+            alternative: "Metal bindings", instead: "Metal bindings"
+            repo: "sithtoast/ferritin", version: "", guide: "https://github.com/sithtoast/ferritin#readme"
+            example: ""
+        },
+        App {
+            name: "korotkoff", title: "Korotkoff", kind: "Library", group: "Media"
+            summary: "Decode audio streams for a player or media pipeline."
+            note: "Includes AAC, AC-3 and FLAC decoders. DTS and TrueHD live in a separate package."
+            alternative: "audio codecs", instead: "audio codecs"
+            repo: "sithtoast/korotkoff", version: "", guide: "https://github.com/sithtoast/korotkoff#readme"
+            example: ""
+        },
+        App {
+            name: "angiogram", title: "Angiogram", kind: "Library", group: "Media"
+            summary: "Decode, deinterlace and encode video in Blood."
+            note: "The project documents codec support separately for decoding, encoding and hardware acceleration."
+            alternative: "video codecs", instead: "video codecs"
+            repo: "sithtoast/angiogram", version: "", guide: "https://github.com/sithtoast/angiogram#readme"
+            example: ""
+        },
+        App {
+            name: "blood-acp", title: "Blood ACP", kind: "Library", group: "Dev"
+            summary: "Connect editors and coding agents over ACP."
+            note: "Implements version 1 of the Agent Client Protocol. The upstream examples include an echo agent."
+            alternative: "ACP SDKs", instead: "ACP SDKs"
+            repo: "mehdifanai/blood-acp", version: "", guide: "https://github.com/mehdifanai/blood-acp#readme"
+            example: ""
+        },
+        App {
+            name: "bloodchat-core", title: "BloodChat Core", kind: "Library", group: "Dev"
+            summary: "Build peer-to-peer messaging into a Blood app."
+            note: "The project provides a communications engine with direct connections and an optional I2P relay. Review its current development status before deploying."
+            alternative: "messaging SDKs", instead: "messaging SDKs"
+            repo: "bloodchat/core", version: "", guide: "https://github.com/bloodchat/core#readme"
+            example: ""
+        },
+        App {
+            name: "blood-oath", title: "Blood Oath", kind: "Library", group: "Dev"
+            summary: "Build sign-in and account pages with a browser client."
+            note: "Includes a demo registration and login flow. The project is experimental."
+            alternative: "Better Auth", instead: "Better Auth"
+            repo: "baronunread/blood-oath", version: "", guide: "https://github.com/baronunread/blood-oath#readme"
+            example: ""
+        },
+        App {
+            name: "bloody-auth", title: "Bloody Auth", kind: "Library", group: "Dev"
+            summary: "Connect a Better Auth front end to a Blood back end."
+            note: "Check supported plugins and the compatibility matrix before switching an existing application."
+            alternative: "Better Auth", instead: "Better Auth"
+            repo: "aerox0/bloody-auth", version: "", guide: "https://github.com/aerox0/bloody-auth#readme"
+            example: ""
+        },
+        App {
+            name: "redd", title: "redd", kind: "Library", group: "Dev"
+            summary: "Route HTTP requests in a Blood web service."
+            note: "Experimental framework. Its public API may change between releases."
+            alternative: "Express", instead: "Express"
+            repo: "its-ernest/redd", version: "", guide: "https://github.com/its-ernest/redd#readme"
+            example: ""
+        },
+        App {
+            name: "hemorva", title: "Hemorva", kind: "Library", group: "Dev"
+            summary: "Declare typed services and group HTTP endpoints."
+            note: "Define endpoint behavior in a service layer and connect it to the HTTP API."
+            alternative: "FastAPI", instead: "FastAPI"
+            repo: "Hemorva-HQ/hemorva", version: "", guide: "https://github.com/Hemorva-HQ/hemorva#readme"
+            example: ""
+        },
+        App {
+            name: "bite", title: "Bite", kind: "Library", group: "Dev"
+            summary: "Build a small web server with a minimal framework."
+            note: "The author is experimenting with a compact API. Check the examples before choosing a version."
+            alternative: "Flask", instead: "Flask"
+            repo: "anttikissa/bite", version: "", guide: "https://github.com/anttikissa/bite#readme"
+            example: ""
+        },
+        App {
+            name: "wikibot.blood", title: "wikibot.blood", kind: "Library", group: "Dev"
+            summary: "Read MediaWiki pages and automate wiki edits."
+            note: "Use a test wiki while learning the API. Follow the wiki’s bot rules before enabling writes."
+            alternative: "Pywikibot", instead: "Pywikibot"
+            repo: "ItsNyoty/wikibot.blood", version: "", guide: "https://github.com/ItsNyoty/wikibot.blood#readme"
+            example: ""
+        },
+        App {
+            name: "rune-kit-blood-port", title: "Rune-Kit for Blood", kind: "Library", group: "Dev"
+            summary: "Try a collection of native interface components."
+            note: "Unofficial partial port of selected Rune-Kit components. See the examples for supported controls."
+            alternative: "Rune-Kit", instead: "Rune-Kit"
+            repo: "supercurio/rune-kit-blood-port", version: "", guide: "https://github.com/supercurio/rune-kit-blood-port#readme"
+            example: ""
+        },
+        App {
+            name: "hematite", title: "Hematite", kind: "Library", group: "Data"
+            summary: "Work with multidimensional arrays in Blood."
+            note: "The documentation includes a NumPy migration guide and a cookbook of array operations."
+            alternative: "NumPy", instead: "NumPy"
+            repo: "desboisGIT/hematite", version: "", guide: "https://github.com/desboisGIT/hematite#readme"
+            example: ""
+        },
+        App {
+            name: "blood-lapack", title: "Blood LAPACK", kind: "Library", group: "Data"
+            summary: "Solve linear systems and least-squares problems."
+            note: "Includes QR and LU factorizations, thin SVD and symmetric eigenproblems. Check the supported routines before porting code."
+            alternative: "LAPACK", instead: "LAPACK"
+            repo: "nsram/blood-lapack", version: "", guide: "https://github.com/nsram/blood-lapack#readme"
+            example: ""
+        },
+        App {
+            name: "bloodspark", title: "BloodSpark", kind: "Library", group: "Data"
+            summary: "Train neural networks with tensors and automatic gradients."
+            note: "The project includes examples and CPU-specific optimizations. Check the build options for your processor."
+            alternative: "PyTorch", instead: "PyTorch"
+            repo: "gl00mt1t4n/bloodspark", version: "", guide: "https://github.com/gl00mt1t4n/bloodspark#readme"
+            example: ""
+        },
+        App {
+            name: "bchess", title: "bchess", kind: "Library", group: "Dev"
+            summary: "Add chess rules and legal move generation to a game."
+            note: "Supports FEN positions, UCI moves, checkmate and draw detection without extra dependencies."
+            alternative: "chess.js", instead: "chess.js"
+            repo: "MatWunder/bchess", version: "", guide: "https://github.com/MatWunder/bchess#readme"
+            example: ""
+        },
+        App {
+            name: "mapblood", title: "MapBlood", kind: "Library", group: "Data"
+            summary: "Display satellite imagery on an interactive WebGL map."
+            note: "A Blood core works with the browser renderer to read raster layers and combine image bands."
+            alternative: "MapLibre", instead: "MapLibre"
+            repo: "Mahdikalantari555/MapBlood", version: "", guide: "https://github.com/Mahdikalantari555/MapBlood#readme"
+            example: ""
+        },
+        App {
+            name: "heme", title: "Heme", kind: "Library", group: "Media"
+            summary: "Process images in a streaming pipeline."
+            note: "The library ships with image codecs. The repository also documents a standalone command and server."
+            alternative: "libvips", instead: "libvips"
+            repo: "DuoSRX/heme", version: "", guide: "https://github.com/DuoSRX/heme#readme"
+            example: ""
+        },
+        App {
+            name: "blood-dev-engines", title: "Blood Dev Engines", kind: "Toolkit", group: "Dev"
+            summary: "Use six developer tools from one Blood workspace."
+            note: "Includes dependency resolution, workflow analysis and WebAssembly inspection. Choose individual packages from the README."
+            alternative: "developer toolkits", instead: "developer toolkits"
+            repo: "mehdifanai/blood-dev-engines", version: "", guide: "https://github.com/mehdifanai/blood-dev-engines#readme"
+            example: ""
+        },
+        App {
+            name: "blood-napi", title: "blood-napi", kind: "Toolkit", group: "Dev"
+            summary: "Expose Blood packages to Node.js and Bun."
+            note: "Generates bindings and native modules. Follow the build instructions for your JavaScript runtime."
+            alternative: "napi-rs", instead: "napi-rs"
+            repo: "iarley0/blood-napi", version: "", guide: "https://github.com/iarley0/blood-napi#readme"
+            example: ""
+        },
+        App {
+            name: "oxozone", title: "Oxozone", kind: "Toolkit", group: "Dev"
+            summary: "Experiment with an optimizing AArch64 compiler backend."
+            note: "Targets 64-bit ARM. See the repository for the supported instruction set and build prerequisites."
+            alternative: "LLVM backends", instead: "LLVM backends"
+            repo: "int3/oxozone", version: "", guide: "https://github.com/int3/oxozone#readme"
+            example: ""
+        },
+        App {
+            name: "bloath", title: "Bloath", kind: "Toolkit", group: "Dev"
+            summary: "Check formal contracts on compiled Blood functions."
+            note: "Previously called Blood Oath. Follow the proof backend setup for the matching compiler version."
+            alternative: "contract checkers", instead: "contract checkers"
+            repo: "komplexkonjugat/bloath", version: "", guide: "https://github.com/komplexkonjugat/bloath#readme"
+            example: ""
+        },
+        App {
+            name: "sweat", title: "Sweat", kind: "Toolkit", group: "Dev"
+            summary: "Run a coding agent against a bounded plan of checks."
+            note: "Each step defines a goal and a check command. Review the plan before allowing it to run in a working tree."
+            alternative: "agent loops", instead: "agent loops"
+            repo: "hgenix20/sweat", version: "", guide: "https://github.com/hgenix20/sweat#readme"
+            example: ""
+        },
+        App {
+            name: "tears", title: "Tears", kind: "Toolkit", group: "Dev"
+            summary: "Check changes to Blood projects against a review policy."
+            note: "Collects test evidence and records why a change passed or failed. Can be paired with Sweat."
+            alternative: "review scripts", instead: "review scripts"
+            repo: "hgenix20/tears", version: "", guide: "https://github.com/hgenix20/tears#readme"
+            example: ""
+        },
+        App {
+            name: "duniya", title: "Duniya", kind: "Toolkit", group: "Dev"
+            summary: "Build games with a scriptable engine and starter projects."
+            note: "The repository includes sample projects. Follow the instructions for the appropriate platform and renderer."
+            alternative: "Godot", instead: "Godot"
+            repo: "Belweave/duniya", version: "", guide: "https://github.com/Belweave/duniya#readme"
+            example: ""
+        },
+        App {
+            name: "bloodblender", title: "BloodBlender", kind: "Toolkit", group: "Media"
+            summary: "Keep a Blender scene and a live Blood viewer in sync."
+            note: "Run the bridge alongside Blender. The project documents which scene changes transfer between windows."
+            alternative: "Blender bridges", instead: "Blender bridges"
+            repo: "exodus941/BloodBlender", version: "", guide: "https://github.com/exodus941/BloodBlender#readme"
+            example: ""
+        },
+        App {
+            name: "bloodyframes", title: "bloodyframes", kind: "Toolkit", group: "Media"
+            summary: "Render a video by writing a function for each frame."
+            note: "Compose graphics, shaders and sound, then export the finished timeline as an MP4 file."
+            alternative: "Remotion", instead: "Remotion"
+            repo: "tuancookiez-hub/bloodyframes", version: "", guide: "https://github.com/tuancookiez-hub/bloodyframes#readme"
+            example: ""
+        },
+        App {
+            name: "pocketblood", title: "PocketBlood", kind: "Source", group: "Dev"
+            summary: "Serve a small website and its back end together."
+            note: "Customize a project with Lua plugins and themes. Build from the repository before starting the server."
+            alternative: "PocketBase", instead: "PocketBase"
+            repo: "tinkerbaj/pocketblood", version: "", guide: "https://github.com/tinkerbaj/pocketblood#readme"
+            example: ""
+        },
+        App {
+            name: "type-a", title: "Type-A", kind: "Source", group: "Dev"
+            summary: "Ask short questions from the shell you already use."
+            note: "The assistant uses recent terminal context. Review what is sent to the configured model provider."
+            alternative: "terminal assistants", instead: "terminal assistants"
+            repo: "cyronius/type-a", version: "", guide: "https://github.com/cyronius/type-a#readme"
+            example: ""
+        },
+        App {
+            name: "kea", title: "Kea", kind: "Source", group: "Dev"
+            summary: "Work with coding agents in shared rooms."
+            note: "Choose the terminal interface or native GPU interface. Configure the agent tools you plan to use."
+            alternative: "agent workbenches", instead: "agent workbenches"
+            repo: "kitfre/kea", version: "", guide: "https://github.com/kitfre/kea#readme"
+            example: ""
+        },
+        App {
+            name: "blood-dlp", title: "blood-dlp", kind: "Source", group: "Media"
+            summary: "Download YouTube videos from the terminal."
+            note: "Uses a yt-dlp style command line. Check supported sites and formats and download only material you have permission to save."
+            alternative: "yt-dlp", instead: "yt-dlp"
+            repo: "icmedev/blood-dlp", version: "", guide: "https://github.com/icmedev/blood-dlp#readme"
+            example: ""
+        },
+        App {
+            name: "ffmpeg-blood", title: "ffmpeg-blood", kind: "Source", group: "Media"
+            summary: "Trim and join video with familiar FFmpeg options."
+            note: "Build with Blood and a Clang toolchain. Some operations fall back to external tools. Check the supported paths in the README."
+            alternative: "FFmpeg", instead: "FFmpeg"
+            repo: "adityuhkapoor/ffmpeg-blood", version: "", guide: "https://github.com/adityuhkapoor/ffmpeg-blood#readme"
+            example: ""
+        },
+        App {
+            name: "bxxd", title: "bxxd", kind: "Source", group: "Files"
+            summary: "Inspect the bytes of a file as a hex dump."
+            note: "A command-line tool inspired by Vim’s xxd. Build the executable from source before use."
+            alternative: "xxd", instead: "xxd"
+            repo: "eleqz/bxxd", version: "", guide: "https://github.com/eleqz/bxxd#readme"
+            example: ""
+        },
+        App {
+            name: "bleditor", title: "Bleditor", kind: "Source", group: "Text"
+            summary: "Edit code in terminal tiles with built-in Git and search."
+            note: "Uses familiar editing shortcuts and includes a file explorer. Language server features depend on the language being edited."
+            alternative: "nano", instead: "nano"
+            repo: "v4rm4n/bleditor", version: "", guide: "https://github.com/v4rm4n/bleditor#readme"
+            example: ""
+        },
+        App {
+            name: "bloodetcher", title: "BloodEtcher", kind: "Desktop", group: "Desktop"
+            summary: "Write system images to USB drives and SD cards."
+            note: "Supports Linux and Windows. Writing an image erases the target drive. Check the selected device before starting."
+            alternative: "balenaEtcher", instead: "balenaEtcher"
+            repo: "Mouhand-Kaddo/bloodetcher", version: "", guide: "https://github.com/Mouhand-Kaddo/bloodetcher#readme"
+            example: ""
+        },
+        App {
+            name: "bottlebeats_8blood-bits", title: "Bottle Beats", kind: "Desktop", group: "Media"
+            summary: "Play retro music in an NES-inspired interface."
+            note: "The project provides Windows and Linux builds. Choose the correct architecture on the releases page."
+            alternative: "chiptune players", instead: "chiptune players"
+            repo: "deenbee/BottleBeats_8blood-bits", version: "", guide: "https://github.com/deenbee/BottleBeats_8blood-bits#readme"
+            example: ""
+        },
+        App {
+            name: "bloodcad", title: "BloodCAD", kind: "Desktop", group: "Desktop"
+            summary: "Design parts for makers and 3D printing."
+            note: "An early CAD project. Keep original design files when testing import and export."
+            alternative: "FreeCAD", instead: "FreeCAD"
+            repo: "TechHQUSA/bloodcad", version: "", guide: "https://github.com/TechHQUSA/bloodcad#readme"
+            example: ""
+        },
+        App {
+            name: "bloodypdf", title: "BloodyPDF", kind: "Desktop", group: "Files"
+            summary: "Combine photos and PDF pages under a file size limit."
+            note: "Reorder pages and save a separate copy. The project also documents building a command-line version."
+            alternative: "PDF Arranger", instead: "PDF Arranger"
+            repo: "warp143-cyber/bloodypdf", version: "", guide: "https://github.com/warp143-cyber/bloodypdf#readme"
+            example: ""
+        },
+        App {
+            name: "blood-form", title: "BloodForm", kind: "Desktop", group: "Desktop"
+            summary: "Edit parametric sketches and inspect the resulting 3D part."
+            note: "Runs locally in a WebGL 2 browser. Open the published HTML workbench or follow the source build instructions."
+            alternative: "Onshape", instead: "Onshape"
+            repo: "Felsilva15/blood-form", version: "", guide: "https://github.com/Felsilva15/blood-form#readme"
+            example: ""
+        },
+        App {
+            name: "plexus", title: "Plexus", kind: "Web app", group: "Media"
+            summary: "Feed and reshape a living network in the browser."
+            note: "Watch the network react and share the simulation seed with a friend."
+            alternative: "interactive simulators", instead: "interactive simulators"
+            repo: "hgenix20/plexus", version: "", guide: "https://hgenix20.github.io/plexus/"
+            example: ""
+        },
+        App {
+            name: "fleam", title: "Fleam", kind: "Desktop", group: "Desktop"
+            summary: "Edit Blood projects and open a local web preview."
+            note: "The upstream release includes a separate editor package and compiler downloads. Follow the setup instructions for your platform."
+            alternative: "VS Code", instead: "VS Code"
+            repo: "anartz/Fleam-Code-Editor", version: "", guide: "https://github.com/anartz/Fleam-Code-Editor#readme"
+            example: ""
+        },
+        App {
+            name: "liquidctl-blood", title: "liquidctl for Blood", kind: "CLI", group: "System"
+            summary: "Inspect compatible cooling and lighting hardware."
+            note: "Requires libusb, HIDAPI and device access. Start with a read-only device list. The executable is named liquidctl-blood to avoid replacing liquidctl."
+            alternative: "liquidctl", instead: "liquidctl"
+            repo: "RenMeow1/liquidctl-blood", version: "0.1.1"
+            asset: "liquidctl-linux-x86_64"
+            sha: "73b4905379c1d59d5453adc2830a4d668300454c2ec76b5d23d6304e79f3d73d"
+            example: "liquidctl-blood --version", output: "liquidctl 0.1.1"
+        },
+        App {
+            name: "bloodrig", title: "bloodrig", kind: "CLI", group: "Media"
+            summary: "Build rigged 3D models from JSON and export GLB files."
+            note: "Local builds use a model description. Generating descriptions from prompts requires additional setup."
+            alternative: "character rigging tools", instead: "character rigging tools"
+            repo: "Eliasdevai/bloodrig", version: "0.11.0"
+            asset: "bloodrig-linux-x86_64.tar.gz"
+            sha: "350205f12c262083859860aacdb77d5a143243d91c9e2d5a8d3c316ccca3f2b5"
+            example: "bloodrig --version", output: "bloodrig 0.11.0"
+        },
+        App {
+            name: "potato-code", title: "Potato Code", kind: "CLI", group: "Dev"
+            summary: "Work with a coding assistant in your terminal."
+            note: "Configure a local Ollama model or a hosted provider. Review requested file changes and commands before approving them."
+            alternative: "Claude Code", instead: "Claude Code"
+            repo: "arinborgamer/potato-code", version: "1.0.3"
+            asset: "potato-code-v1.0.3-linux-x86_64.tar.gz"
+            sha: "dfa48c9e47815286298916a6ef316bb9449ad5a6a7ca16b41e3850047c894970"
+            example: "potato-code --version", output: "1.0.3"
+        },
+        App {
+            name: "bloodasr", title: "BloodASR", kind: "Desktop", group: "Desktop"
+            summary: "Transcribe speech locally in a browser window."
+            note: "This download includes the English model for Linux x86-64 and requires AVX2. Other languages are separate downloads upstream."
+            alternative: "Whisper", instead: "Whisper"
+            repo: "SaddexRnx/BloodASR", version: "0.3.0"
+            asset: "bloodasr-en-linux-x64"
+            sha: "afb1bba5fd90af3c9808ca5e0ee9248ab46b4bc283cef3d01898805d351dedd9"
+            example: ""
+        },
+        App {
+            name: "bloodclicker", title: "BloodClicker", kind: "Desktop", group: "Desktop"
+            summary: "Repeat mouse clicks at a chosen interval."
+            note: "Press F6 to start or stop. On Linux the desktop may request input permissions. Follow the project’s Linux setup if the hotkey is unavailable."
+            alternative: "Auto Clicker", instead: "Auto Clicker"
+            repo: "Mouhand-Kaddo/bloodclicker", version: "0.1.0"
+            asset: "bloodclicker-0.1.0-linux-x86_64.tar.gz", folder: "bloodclicker-0.1.0-linux-x86_64/dist/bin/"
+            sha: "aba72efc6738875c69bd056322381fe1a29a42e8ac4c538c63e2af1f938c5b93"
+            example: ""
+        },
+        App {
+            name: "bloodsnap", title: "Bloodsnap", kind: "Desktop", group: "Desktop"
+            summary: "Capture, annotate and record your screen."
+            note: "Experimental Linux build for X11 and GNOME Wayland. Requires X11 libraries and FFmpeg for recording. Window capture is limited on Wayland."
+            alternative: "Flameshot", instead: "Flameshot"
+            repo: "navinor/bloodsnap", version: "1.2.0"
+            asset: "bloodsnap-1.2.0-linux-x86_64.tar.gz", folder: "bloodsnap-1.2.0-linux-x86_64/"
+            sha: "6bb76d98ea34e2971e236baf691aa941cf27de46d063ce887dcbb474e2be104d"
+            example: ""
+        },
+    ]
+}

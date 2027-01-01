@@ -1,0 +1,181 @@
+namespace bloodex
+
+pub fn mark() -> str {
+    r"<svg xmlns='http://www.w3.org/2000/svg' width='34' height='38' viewBox='0 0 34 38'><path fill='#f53950' d='M17 0C14 7 2 17 2 23a15 15 0 0 0 30 0C32 17 20 7 17 0Z'/><path d='M10 21l5 4-5 4m7 0h7' fill='none' stroke='#1b090c' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.6'/></svg>"
+}
+
+pub fn glyph(key: str, color: str, size: i32) -> str {
+    let path = match key {
+        "Saved" | "bookmarked" => "M5 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17l-7-5-7 5z"
+        "bloodsnap" => "M3 9V5h4m10 0h4v4M3 15v4h4m10 0h4v-4M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0"
+        "bloodclicker" => "M5 4l4 15 3-5 5 6 3-3-6-5 5-3zM4 13l-2 2M13 4l2-2"
+        "bloodasr" | "korotkoff" => "M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"
+        "bloodrig" | "bchess" => "M5 20h14M7 17h10l-1-8 3-5-5 3-2-4-2 4-5-3 3 5zM8 13h8"
+        "potato-code" | "kea" => "M3 12l5-5m-5 5 5 5m13-5-5-5m5 5-5 5M14 4l-4 16"
+        "liquidctl-blood" => "M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M12 10q-6-8 2-7 4 0 0 7m0 2q8-6 7 2 0 4-7 0m-2 0q6 8-2 7-4 0 0-7m0-2Q2 18 3 10q0-4 7 0"
+        "blood-form" | "bloodcad" | "duniya" => "M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M8 4l9 5"
+        "plexus" | "bloodspark" | "mapblood" => "M6 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M21 5a2 2 0 1 1-4 0 2 2 0 1 1 4 0M14 19a2 2 0 1 1-4 0 2 2 0 1 1 4 0M6 7l11-2m-13 4 7 8m2 0 6-10"
+        "bloodchat-core" | "wikibot.blood" => "M3 5h18v12H9l-5 4v-4H3zM8 10h8m-8 3h4"
+        "blood-etcher" | "bloodetcher" | "blood-dlp" => "M12 3v12l-5-5m5 5 5-5M4 15v5h16v-5"
+        "fleam" | "heme" => "M4 19l2-6L17 2l5 5-11 11-7 1M14 5l5 5M5 13l6 6"
+        "bloodblender" | "bloodyframes" | "ffmpeg-blood" | "angiogram" => "M4 4h16v16H4zM10 8l6 4-6 4z"
+        "blood-rsa" | "blood-oath" | "bloody-auth" | "bloath" => "M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3"
+        "bloodypdf" | "bleditor" | "blood-lapack" => "M5 3h10l4 4v14H5zM14 3v5h5M9 12h6m-6 4h4"
+        "hematite" | "rune-kit-blood-port" | "pocketblood" => "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"
+        "hemorva" | "bite" | "redd" | "blood-napi" => "M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M3 12h18M12 3q-8 9 0 18 8-9 0-18"
+        "bottlebeats_8blood-bits" => "M9 17V6l11-3v11M9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0M20 14a3 3 0 1 1-6 0 3 3 0 1 1 6 0M9 9l11-3"
+        "oxozone" | "ferritin" | "sweat" | "tears" => "M14 2 4 14h7l-1 8 10-12h-7Z"
+        "search" => "M17 10a7 7 0 1 0-14 0 7 7 0 1 0 14 0M15 15l6 6"
+        "Most starred" => "M12.00 2.40L15.35 7.79L21.51 9.31L17.42 14.16L17.88 20.49L12.00 18.10L6.12 20.49L6.58 14.16L2.49 9.31L8.65 7.79Z"
+        "star" => "M12.00 2.40L15.35 7.79L21.51 9.31L17.42 14.16L17.88 20.49L12.00 18.10L6.12 20.49L6.58 14.16L2.49 9.31L8.65 7.79Z"
+        "Settings" => "M10.0 4.9L10.2 2.6L13.8 2.6L14.0 4.9L15.6 5.5L17.4 4.0L20.0 6.6L18.5 8.4L19.1 10.0L21.4 10.2L21.4 13.8L19.1 14.0L18.5 15.6L20.0 17.4L17.4 20.0L15.6 18.5L14.0 19.1L13.8 21.4L10.2 21.4L10.0 19.1L8.4 18.5L6.6 20.0L4.0 17.4L5.5 15.6L4.9 14.0L2.6 13.8L2.6 10.2L4.9 10.0L5.5 8.4L4.0 6.6L6.6 4.0L8.4 5.5ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"
+        "down" => "M6 9l6 6 6-6"
+        "Media" => "M3 4h18v16H3zM10 8l6 4-6 4Z"
+        "expand" => "M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"
+        "close" => "M5 5l14 14m0-14L5 19"
+        "Discover" => "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M16 8l-2.5 5.5L8 16l2.5-5.5z"
+        "On this PC" => "M3 5h18v10H3zM3 15l-2 4h22l-2-4"
+        "Community" => "M15 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 20v-1q0-4 5-4h5q5 0 5 4v1M18 5q5 3 0 6M20 15q3 1 3 5"
+        "Command line" | "CLI" | "Source" => "M2 5q0-2 2-2h16q2 0 2 2v14q0 2-2 2H4q-2 0-2-2zM6 8l4 4-4 4m7 0h5"
+        "replay" => "M3 4v6h6M3 10a9 9 0 1 1 1 7"
+        "list" => "M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11"
+        "prev" => "M14 5l-7 7 7 7"
+        "linux" => "M7 2v3m5-3v3m5-3v3M7 19v3m5-3v3m5-3v3M2 7h3m-3 5h3m-3 5h3M19 7h3m-3 5h3m-3 5h3M5 5h14v14H5zM9 9h6v6H9z"
+        "Web app" => "M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M3 12h18M12 3q-8 9 0 18 8-9 0-18"
+        "Dev" | "Toolkit" | "Library" => "M6 6l-5 6 5 6M18 6l5 6-5 6M14 3l-4 18"
+        "Desktop apps" | "Desktop" => "M2 4h20v13H2zM12 17v4M8 21h8"
+        "copy" => "M9 9h12v12H9zM5 16H3V3h13v2"
+        "All" | "All projects" => "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"
+        "Installed" => "M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M8 5l9 5"
+        "Files" | "bfd" => "M2 7V5a1 1 0 011-1h6l2 3h10a1 1 0 011 1v10a2 2 0 01-2 2H4a2 2 0 01-2-2zM3 10h18"
+        "Text" | "bawk" => "M4 8V4h16v4M12 4v16M8 20h8"
+        "Data" | "blooddb" => "M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0M4 6v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0"
+        "uq" => "M3 4h18l-7 9v6l-4 2v-8z"
+        "bpip" => "M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M8 4l9 5"
+        "System" | "bpm" => "M2 12h5l3-9 4 18 3-9h5"
+        "bdu" => "M10 3a9 9 0 1 0 11 11H10zM14 2v8h8a9 9 0 0 0-8-8z"
+        "bgrep" => "M17 10a7 7 0 1 0-14 0 7 7 0 1 0 14 0M15 15l6 6"
+        "bjq" => "M9 3H7q-2 0-2 2v4q0 3-3 3 3 0 3 3v4q0 2 2 2h2M15 3h2q2 0 2 2v4q0 3 3 3-3 0-3 3v4q0 2-2 2h-2"
+        "bdiff" => "M3 7h17m-4-4 4 4-4 4M21 17H4l4 4m-4-4 4-4"
+        "bcsv" => "M3 4h18v16H3zM3 10h18M3 15h18M9 10v10M15 10v10"
+        "btoml" => "M3 6h4m4 0h10M3 17h10m4 0h4M7 3h4v6H7zM13 14h4v6h-4z"
+        "bsort" => "M3 5h12M3 11h8M3 17h4M17 10v11m-4-4 4 4 4-4"
+        "install" => "M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"
+        "back" => "M20 12H4m7-7-7 7 7 7"
+        "next" => "M9 5l7 7-7 7"
+        "external" => "M5 19 19 5M7 5h12v12"
+        "check" => "M4 12l5 5L20 6"
+        "tag" => "M3 3h8l10 10-8 8L3 11V3zM7.5 7.5h.01"
+        "send" => "M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"
+        "Layers" => "M12 3l9 5-9 5-9-5 9-5zM3 12l9 5 9-5M3 16.5l9 5 9-5"
+        "sort" => "M7 4v16m-3-3 3 3 3-3M17 20V4m-3 3 3-3 3 3"
+        "shield" => "M12 2l8 3v6c0 5-3.5 9.3-8 11-4.5-1.7-8-6-8-11V5zM8.5 12l2.5 2.5 4.5-4.5"
+        "clock" => "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2"
+        "info" => "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 11v6M12 7h.01"
+        "branch" => "M7 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM7 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM23 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM4 9v6M20 9v2a5 5 0 0 1-5 5H8"
+        _ => "M4 5l7 7-7 7m9 0h7"
+    }
+    if key == "star" {
+        return "<svg xmlns='http://www.w3.org/2000/svg' width='$size' height='$size' viewBox='0 0 24 24'><defs><linearGradient id='sg' x2='0.1' y2='1'><stop offset='0' stop-color='#ffe28c'/><stop offset='1' stop-color='#f5a524'/></linearGradient></defs><path d='$path' fill='url(#sg)' stroke='#f7ae35' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/></svg>"
+    }
+    let fill = if key == "bookmarked" { color.clone() } else { "none" }
+    "<svg xmlns='http://www.w3.org/2000/svg' width='$size' height='$size' viewBox='0 0 24 24'><path d='$path' fill='$fill' stroke='$color' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>"
+}
+
+// Artwork and fonts travel inside the executable. Development builds read them from assets/.
+pub fn resource(exe: [u8], key: str, fallback: str) -> Vec<u8> needs { std.sys.Fs } {
+    if binfmt.parse_elf64(exe) is .Some(elf) {
+        if binfmt.find_section(exe, elf, ".bloodbank.$key") is .Some(i) {
+            if binfmt.section_bytes(exe, elf, i) is .Some(bytes) { return bytes.to_vec() }
+        }
+    }
+    if fallback == "" { return [] }
+    std.sys.Fs.read("assets/$fallback") ?? []
+}
+
+priv fn fallback_icon(name: str) -> str {
+    let (light, dark, ink) = match name {
+        "timbre-blood" => ("#9effcd", "#25ce86", "#164136")
+        "bfd" => ("#72d5ff", "#368aff", "#132943")
+        "bjq" => ("#d5a5ff", "#9259fe", "#302046")
+        "bdu" | "bpip" => ("#ffdb77", "#ff8c35", "#412c20")
+        "bdiff" | "uq" => ("#65f6ca", "#19bbb0", "#133633")
+        "bcsv" => ("#abed8b", "#3ec687", "#1a372c")
+        "bpm" => ("#ff9b93", "#ff486b", "#432132")
+        "btoml" | "blooddb" => ("#8bafff", "#696aff", "#242a49")
+        "bawk" => ("#ffd792", "#ff7963", "#452b29")
+        "bsort" => ("#e1a3ff", "#d34bd2", "#3b2140")
+        "blood-rsa" | "bloody-auth" | "blood-lapack" | "oxozone" | "pocketblood" | "bloodetcher" | "liquidctl-blood" => ("#88eaff", "#2ba6df", "#173e50")
+        "ferritin" | "redd" | "bloodspark" | "bloath" | "type-a" | "bottlebeats_8blood-bits" | "bloodrig" => ("#ffb897", "#ff7152", "#50271e")
+        "korotkoff" | "hemorva" | "bchess" | "sweat" | "kea" | "bloodcad" | "potato-code" => ("#aab4ff", "#6a80fa", "#2a3050")
+        "angiogram" | "bite" | "mapblood" | "tears" | "blood-dlp" | "bloodypdf" | "bloodasr" => ("#77f1c0", "#28ba99", "#133c36")
+        "blood-acp" | "wikibot.blood" | "heme" | "duniya" | "ffmpeg-blood" | "blood-form" | "bloodclicker" => ("#edafff", "#b055eb", "#442052")
+        "bloodchat-core" | "rune-kit-blood-port" | "blood-dev-engines" | "bloodblender" | "bxxd" | "plexus" | "bloodsnap" => ("#ffe297", "#ffa91e", "#433118")
+        _ => ("#ff9eb0", "#ec3d64", "#432031")
+    }
+    let symbol = match name {
+        "timbre-blood" => r"<path d='M9 21v6m6-11v16m6-22v28m6-21v14m6-18v22m6-15v8' stroke='url(#g)' stroke-width='3.7' stroke-linecap='round'/>"
+        "bfd" => r"<path fill='#3189df' d='M7 15a3 3 0 0 1 3-3h10l4 4h14a3 3 0 0 1 3 3v15H7Z'/><rect fill='#d4f1ff' x='10' y='18' width='28' height='13' rx='2'/><path fill='url(#g)' d='M7 22a2 2 0 0 1 2-2h30a2 2 0 0 1 2 2l-1 12a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3Z'/>"
+        "bjq" => r"<path stroke='url(#g)' stroke-width='3.7' stroke-linecap='round' fill='none' d='M19 11q-5 0-5 5v4q0 4-5 4 5 0 5 4v4q0 5 5 5M29 11q5 0 5 5v4q0 4 5 4-5 0-5 4v4q0 5-5 5'/><circle cx='24' cy='24' r='2.5' fill='#dfc5ff'/>"
+        "bdu" => r"<path fill='url(#g)' d='M22 10a15 15 0 1 0 16 17H22Z'/><path fill='#ffda86' d='M25 8v16h16A16 16 0 0 0 25 8'/><path fill='#f57c2c' d='M22 27l-9 9a15 15 0 0 0 25-9Z'/>"
+        "bdiff" => r"<path fill='none' stroke='url(#g)' stroke-linecap='round' stroke-linejoin='round' stroke-width='4' d='M10 17h27l-6-6m6 6-6 6M38 31H11l6 6m-6-6 6-6'/>"
+        "bcsv" => r"<rect fill='url(#g)' x='10' y='10' width='28' height='28' rx='4'/><path d='M10 19h28M10 28h28M19 19v19M29 19v19' stroke='#1f4539' stroke-width='2.5'/>"
+        "bpm" => r"<path fill='none' stroke='url(#g)' stroke-linecap='round' stroke-linejoin='round' stroke-width='3.5' d='M7 25h8l5-15 7 28 5-18 3 5h6'/>"
+        "bgrep" => r"<circle cx='21' cy='21' r='11' fill='#63213d' stroke='url(#g)' stroke-width='4'/><path d='M29 29l9 9' stroke='url(#g)' stroke-width='5' stroke-linecap='round'/><path d='M15 20q1-5 6-5' fill='none' stroke='#ffd8e4' stroke-width='2' stroke-linecap='round'/>"
+        "blood-tools" => r"<path fill='url(#g)' d='M7 17h34v18q0 3-3 3H10q-3 0-3-3Z'/><path stroke='#ff99aa' stroke-width='3' fill='none' d='M18 18v-6h12v6'/><path d='M7 25h34' stroke='#772540' stroke-width='3'/><path stroke='#ffedf1' stroke-width='4' d='M16 23v6m16-6v6'/>"
+        "btoml" => r"<path stroke='#7c92ff' stroke-width='4' stroke-linecap='round' d='M10 15h28M10 32h28'/><g fill='#e8f0ff' stroke='#7479ff' stroke-width='2'><circle cx='18' cy='15' r='6'/><circle cx='30' cy='32' r='6'/></g>"
+        "blooddb" => r"<path fill='url(#g)' d='M10 14h28v20a14 6 0 0 1-28 0Z'/><ellipse fill='#c2d6ff' cx='24' cy='14' rx='14' ry='6'/><path stroke='#333666' stroke-width='2' fill='none' d='M10 21a14 6 0 0 0 28 0M10 28a14 6 0 0 0 28 0'/>"
+        "bpip" => r"<path fill='#fa923c' d='M8 16l16 8v17L8 32Z'/><path fill='url(#g)' d='M40 16l-16 8v17l16-9Z'/><path fill='#ffe4a0' d='M8 16l16-8 16 8-16 8Z'/><path fill='#ba6121' d='M14 13l16 8v7l4-2v-7l-16-8Z'/>"
+        "bawk" => r"<path fill='url(#g)' d='M9 10h30v10h-4l-2-5h-6v18l6 1v4H15v-4l6-1V15h-6l-2 5H9Z'/>"
+        "bsort" => r"<path stroke='url(#g)' stroke-width='5' stroke-linecap='round' d='M10 12h24M10 22h15M10 32h6'/><path stroke='#edcfff' stroke-linejoin='round' stroke-linecap='round' stroke-width='3.5' fill='none' d='M33 21v16m-6-6 6 6 6-6'/>"
+        _ => "<g transform='translate(8 8) scale(1.33)'>${glyph(name, light, 24)}</g>"
+    }
+    """
+    <svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'>
+    <defs>
+      <linearGradient id='g' x2='0.3' y2='1'><stop stop-color='$light'/><stop offset='1' stop-color='$dark'/></linearGradient>
+      <linearGradient id='bg' x2='0.2' y2='1'><stop stop-color='$ink'/><stop offset='1' stop-color='#17171f'/></linearGradient>
+    </defs>
+    <rect x='.5' y='.5' width='47' height='47' rx='12' fill='url(#bg)' stroke='$light' stroke-opacity='.22'/>
+    $symbol
+    </svg>
+    """
+}
+
+// A small stack of project records, with a matching tab for each library view.
+pub fn records() -> str {
+    """
+    <svg xmlns='http://www.w3.org/2000/svg' width='272' height='168' viewBox='0 0 272 168'>
+      <defs>
+        <linearGradient id='paper' x2='0.25' y2='1'><stop stop-color='#383a43'/><stop offset='1' stop-color='#24252d'/></linearGradient>
+        <linearGradient id='back' x2='0' y2='1'><stop stop-color='#23242b'/><stop offset='1' stop-color='#131419'/></linearGradient>
+        <g id='sheet' stroke='#3b3c44' fill='url(#back)'>
+          <rect x='77' y='32' width='118' height='104' rx='12'/>
+          <path d='M87 52h98M87 61h98M87 70h98M87 79h98' opacity='.6'/>
+        </g>
+      </defs>
+      <use xmlns:xlink='http://www.w3.org/1999/xlink' xlink:href='#sheet' transform='translate(-28 4) rotate(-17 136 84)'/>
+      <use xmlns:xlink='http://www.w3.org/1999/xlink' xlink:href='#sheet' transform='translate(28 4) rotate(17 136 84)'/>
+      <rect x='69' y='28' width='134' height='124' rx='16' fill='#060609' opacity='.52'/>
+      <rect x='72' y='24' width='128' height='120' rx='12' fill='url(#paper)' stroke='#565760'/>
+      <path d='M84 25h104' stroke='#85868d'/>
+      <path d='M86 58c0-6 9-14 11-20 1 5 12 13 12 20a11.5 11.5 0 0 1-23 0' fill='#cccdd3'/>
+      <path d='M92 57l4 4-4 4m6-1h5' stroke='#313239' fill='none' stroke-width='2'/>
+      <path d='M89 86h70M89 98h44' stroke='#777985' stroke-linecap='round' stroke-width='5'/>
+      <path d='M88 115h2v14h-2zm4 0h4v14h-4zm7 0h1v14h-1zm4 0h2v14h-2zm5 0h3v14h-3zm5 0h1v14h-1zm5 0h3v14h-3zm6 0h1v14h-1zm5 0h4v14h-4zm6 0h2v14h-2zm5 0h1v14h-1zm4 0h3v14h-3zm6 0h1v14h-1z' fill='#9a9ca7'/>
+    </svg>
+    """
+}
+
+pub fn tab(key: str) -> str {
+    let icon = if key == "Saved" { "" } else { "<g transform='translate(154 34)'>${glyph(key, "#ffffff", 24)}</g>" }
+    """
+    <svg xmlns='http://www.w3.org/2000/svg' width='272' height='168'>
+      <defs><linearGradient id='silk' x2='.22' y2='1'><stop stop-color='#ff6174'/><stop offset='.38' stop-color='#ec304f'/><stop offset='1' stop-color='#b00b2c'/></linearGradient></defs>
+      <path d='M148 24h40v62l-20-12-20 12Z' fill='#0b0810' opacity='.5'/>
+      <path d='M146 24q0-3 3-3h34q3 0 3 3v56l-20-12-20 12Z' fill='url(#silk)' stroke='#ff5367'/>
+      <path d='M147 24h38' stroke='#ff9ba7'/>
+      $icon
+    </svg>
+    """
+}

@@ -1,0 +1,160 @@
+namespace bloodex
+
+pub struct Problem { message: str }
+
+priv fn verify(a: App, archive: [u8]) fails { Problem } {
+    if std.enc.hex_str(std.crypto.sha256(archive)) != a.sha {
+        fail Problem { message: "SHA-256 mismatch. Download discarded." }
+    }
+}
+
+pub fn executable(a: App, archive: [u8]) -> Vec<u8> fails { Problem } {
+    verify(a, archive)?
+    if a.asset != "" && !a.asset.ends_with(".tar.gz") {
+        if archive.len() < 4 || archive[0..4] != [127, 69, 76, 70] {
+            fail Problem { message: "Expected a Linux executable for ${a.name}." }
+        }
+        return archive.to_vec()
+    }
+    let member = "${a.folder}${a.name}"
+    let bytes = std.compress.gzip.decompress(archive, 100_663_296) ?? []
+    let reader = tar.Reader.new()
+    reader.push(bytes)
+    reader.finish()
+    let selected = false
+    let binary = std.bytes.Bytes.new()
+    loop {
+        match reader.next() ?? tar.Step.NeedMore {
+            .Entry { header } => { selected = header.path == member && header.kind == .Regular }
+            .Data { at, len } => {
+                if selected { binary.push_bytes(reader.buffer()[at..at + len]) }
+            }
+            .EntryEnd => {
+                if selected && binary.len() > 0 { return std.bytes.Bytes.into_vec(move binary) }
+            }
+            .NeedMore | .End => { fail Problem { message: "Invalid archive for ${a.name}." } }
+        }
+    }
+}
+
+priv fn bundled(a: App) -> bool { a.kind == "Desktop" && (a.asset == "" || a.asset.ends_with(".tar.gz")) }
+
+priv fn download(a: App) -> Vec<u8> needs { std.sys.Process } fails { Problem } {
+    let max: u64 = if bundled(a) { 134_217_728 } else { 33_554_432 }
+    let secs = if bundled(a) { "180" } else { "90" }
+    let cmd = std.sys.command("curl")
+    cmd.args = ["-q", "--fail", "--silent", "--show-error", "--location", "--proto", "=https",
+                "--max-time", secs, "--max-filesize", "$max", a.url()]
+    let .Ok(result) = try std.sys.run_bytes(cmd, max) else {
+        fail Problem { message: "Could not run curl. Check that it is installed." }
+    }
+    if result.truncated || (result.status != .Code { code: 0 }) {
+        fail Problem { message: "Could not download ${a.name}. Check your connection." }
+    }
+    result.stdout
+}
+
+pub fn App.path(a: App, home: str) -> str { "$home/.local/bin/${a.command()}" }
+priv fn storage(a: App, home: str) -> str { "$home/.local/share/bloodbank/${a.name}-${a.version}" }
+
+priv fn target(a: App, home: str) -> str {
+    if bundled(a) { return "${storage(a, home)}/${a.folder}${a.command()}" }
+    storage(a, home)
+}
+
+pub fn managed(a: App, home: str) -> bool needs { std.sys.Fs } {
+    a.guide == "" && (std.sys.Fs.read_link(a.path(home)) ?? "") == target(a, home)
+}
+
+priv fn write_new(dest: str, mode: u32, data: [u8]) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let fd = std.sys.Fs.open_mode_os(std.path.OsPath.from_str(dest), .CreateNew, mode)?
+    errdefer std.sys.Fs.remove(dest) ?? ()
+    {
+        errdefer std.sys.Fs.close(move fd) ?? ()
+        std.sys.Fs.write_all(fd, data)?
+    }
+    std.sys.Fs.close(move fd)?
+}
+
+pub fn publish(a: App, home: str, data: [u8]) needs { std.sys.Fs } fails { std.sys.IoError } {
+    std.sys.Fs.make_dir_all("$home/.local/bin")?
+    std.sys.Fs.make_dir_all("$home/.local/share/bloodbank")?
+    let dest = target(a, home)
+    write_new(dest, 0o755, data)?
+    errdefer std.sys.Fs.remove(dest) ?? ()
+    std.sys.Fs.symlink(dest, a.path(home))?
+}
+
+// Desktop releases need sibling libraries, fonts and helpers. Only regular files
+// enter a newly created private directory. Never follow archive links or run setup scripts.
+pub fn bundle(a: App, home: str, archive: [u8]) needs { std.sys.Fs } fails { Problem, std.sys.IoError } {
+    verify(a, archive)?
+    let bytes = std.compress.gzip.decompress(archive, 201_326_592) ?? []
+    let root = storage(a, home)
+    std.sys.Fs.make_dir_all("$home/.local/bin")?
+    std.sys.Fs.make_dir_all("$home/.local/share/bloodbank")?
+    std.sys.Fs.create_dir_mode(root, 0o700)?
+    errdefer std.sys.Fs.remove_tree(root) ?? ()
+    let reader = tar.Reader.new()
+    reader.push(bytes)
+    reader.finish()
+    let path = ""
+    let mode: u32 = 0
+    let data = std.bytes.Bytes.new()
+    let ready = false
+    loop {
+        match reader.next() ?? tar.Step.NeedMore {
+            .Entry { header } => {
+                if header.kind != .Regular { continue }
+                for part in header.path.split("/") {
+                    if part == "" || part == "." || part == ".." {
+                        fail Problem { message: "Invalid bundle path." }
+                    }
+                }
+                path = "$root/${header.path}"
+                mode = if (header.mode & 0o111) != 0 { 0o755 } else { 0o644 }
+            }
+            .Data { at, len } => {
+                if path != "" { data.push_bytes(reader.buffer()[at..at + len]) }
+            }
+            .EntryEnd => {
+                if path == "" { continue }
+                std.sys.Fs.make_dir_all(std.path.parent(path) ?? root)?
+                if path == target(a, home) && mode == 0o755 && data.len() > 0 { ready = true }
+                write_new(path, mode, std.bytes.Bytes.into_vec(move data))?
+                data = std.bytes.Bytes.new()
+                path = ""
+            }
+            .NeedMore => { fail Problem { message: "Invalid bundle for ${a.name}." } }
+            .End => { break }
+        }
+    }
+    if !ready { fail Problem { message: "Missing executable for ${a.name}." } }
+    std.sys.Fs.symlink(target(a, home), a.path(home))?
+}
+
+pub fn change(a: App, home: str, remove: bool) needs { std.sys.Fs, std.sys.Process } fails { Problem, std.sys.IoError } {
+    if a.guide != "" { fail Problem { message: "Open ${a.guide} for ${a.name}." } }
+    let path = a.path(home)
+    if remove {
+        if !managed(a, home) { fail Problem { message: "No managed install of ${a.name}." } }
+        std.sys.Fs.remove(path)?
+        if bundled(a) { std.sys.Fs.remove_tree(storage(a, home))? }
+        else if std.sys.Fs.exists(target(a, home))? { std.sys.Fs.remove(target(a, home))? }
+        return
+    }
+    if std.sys.Fs.exists(path)? || (std.sys.Fs.read_link(path) ?? "") != "" {
+        fail Problem { message: "$path already exists. Left untouched." }
+    }
+    let archive = download(a)?
+    if bundled(a) { bundle(a, home, archive)? }
+    else { publish(a, home, executable(a, archive)?)? }
+}
+
+pub fn perform(a: App, home: str, remove: bool) -> str needs { std.sys.Fs, std.sys.Process } {
+    change(a, home, remove) catch {
+        Problem { message } => { return message }
+        std.sys.IoError { path, kind } => { return "File error ($kind) at $path" }
+    }
+    ""
+}
