@@ -124,7 +124,19 @@ pub fn glyph(key: str, color: str, size: i32) -> str {
 }
 
 // Artwork and fonts travel inside the executable. Development builds read them from assets/.
+// A Windows program has room for few sections, so there tools/pack.py puts the files behind the program itself.
 pub fn resource(exe: [u8], key: str, fallback: str) -> Vec<u8> needs { std.sys.Fs } {
+    if exe.ends_with(std.bytes.of_str("BLOODEX1")) {
+        let last = exe.len() - 16
+        let size = std.num.parse_u64(exe[last..last + 8].to_str() ?? "") ?? 0
+        if size > last { return [] }
+        for line in (exe[last - size..last].to_str() ?? "").split("\n") {
+            let parts = line.split(" ")
+            if parts.len() != 3 || parts[0] != key { continue }
+            let (at, len) = (std.num.parse_u64(parts[1]) ?? 0, std.num.parse_u64(parts[2]) ?? 0)
+            if at + len <= last { return exe[at..at + len].to_vec() }
+        }
+    }
     if binfmt.parse_elf64(exe) is .Some(elf) {
         if binfmt.find_section(exe, elf, ".bloodbank.$key") is .Some(i) {
             if binfmt.section_bytes(exe, elf, i) is .Some(bytes) { return bytes.to_vec() }

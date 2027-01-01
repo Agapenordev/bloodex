@@ -1,0 +1,62 @@
+name: Windows
+
+on:
+  push:
+    branches: [windows]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Blood
+        shell: pwsh
+        run: |
+          $version = [regex]::Match((Get-Content -Raw package.blood), 'toolchain: "(.*?)"').Groups[1].Value
+          Invoke-WebRequest https://blood-lang.org/install.ps1 -OutFile "$env:RUNNER_TEMP\install-blood.ps1"
+          & "$env:RUNNER_TEMP\install-blood.ps1" -Version $version
+          "$env:LOCALAPPDATA\Programs\Blood\bin", "$env:ProgramFiles\LLVM\bin" >> $env:GITHUB_PATH
+
+      - name: Check, test and build
+        run: ./build.sh
+
+      - name: Try the commands
+        run: |
+          cd target/release
+          llvm-objdump -p bloodex.exe | grep 'DLL Name'
+          ./bloodex.exe --version | cat
+          ./bloodex.exe search grep | cat
+          ./bloodex.exe install bgrep | cat
+          cmd //c "$LOCALAPPDATA\\Bloodex\\bin\\bgrep.cmd" --version
+          powershell -Command "[Environment]::GetEnvironmentVariable('Path','User')" | tr ';' '\n' | grep -c 'Bloodex.bin'
+          ./bloodex.exe remove bgrep | cat
+          sha256sum bloodex.exe | tee bloodex.exe.sha256
+
+      - name: Look at the window
+        if: '!cancelled()'
+        shell: pwsh
+        run: ./tools/shoot.ps1 (Resolve-Path target/release/bloodex.exe) shots
+
+      - uses: actions/upload-artifact@v7
+        if: '!cancelled()'
+        with:
+          name: bloodex-windows-x86_64
+          path: |
+            target/release/bloodex.exe
+            target/release/bloodex.exe.sha256
+            shots

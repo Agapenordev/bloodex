@@ -1,0 +1,324 @@
+[
+ {
+  "name": "arteria",
+  "version": "0.2.0",
+  "asset": "arteria-windows-x86_64.zip",
+  "sha": "2ced8a6a1fa367424e09c4ff30c51e75008f6318fbb66c609aea4893c8459b48",
+  "path": "arteria.exe"
+ },
+ {
+  "name": "bawk",
+  "version": "0.1.3",
+  "asset": "bawk-0.1.3-windows-x64.zip",
+  "sha": "2c3ac828a5708859ac55bb13d76f1b9a2498a42e4e0c0bb40f6e8471d4ec94ea",
+  "path": "bawk.exe"
+ },
+ {
+  "name": "baws",
+  "version": "2.0.0",
+  "asset": "baws-v2.0.0-windows-x86_64.exe",
+  "sha": "30c89ee7695ec03ab7f4d536f0f3d1e2283598cd59de6cd3f1b5a7bc03a0d89c",
+  "path": ""
+ },
+ {
+  "name": "bcsv",
+  "version": "0.1.3",
+  "asset": "bcsv-0.1.3-windows-x64.zip",
+  "sha": "04c22203dd5d2e6cef0b63a9c6cfded723a622998f977031aa37c7ffc30bcafd",
+  "path": "bcsv.exe"
+ },
+ {
+  "name": "bdiff",
+  "version": "0.2.3",
+  "asset": "bdiff-0.2.3-windows-x64.zip",
+  "sha": "8089d20584da67e6b0c987ceaf4e5acfd425c043a217de9ee6cb7baac3a0f3af",
+  "path": "bdiff.exe"
+ },
+ {
+  "name": "bdu",
+  "version": "0.1.3",
+  "asset": "bdu-0.1.3-windows-x64.zip",
+  "sha": "1bb4dee9bfbbc614c108e00e27cd91604d83080bd59e43843efd8ba27c87f44a",
+  "path": "bdu.exe"
+ },
+ {
+  "name": "bfd",
+  "version": "0.1.5",
+  "asset": "bfd-0.1.5-windows-x64.zip",
+  "sha": "a36bdab3f23c37924e2676656173fbf808bdf711563c05f5d661b62cf7c2bdef",
+  "path": "bfd.exe"
+ },
+ {
+  "name": "bgrep",
+  "version": "0.1.9",
+  "asset": "bgrep-0.1.9-windows-x64.zip",
+  "sha": "29273ae076bcbbf5a9d82dd2301fdd87c18a39e2429a71e727b3a8647c03f4d2",
+  "path": "bgrep.exe"
+ },
+ {
+  "name": "bjq",
+  "version": "0.1.2",
+  "asset": "bjq-0.1.2-windows-x64.zip",
+  "sha": "559a699c14e4aacb837e26e6dbe8ec27abf2cd651be312726d58c1e13769fc32",
+  "path": "bjq.exe"
+ },
+ {
+  "name": "bleedability",
+  "version": "0.1.0",
+  "asset": "bleedability-v0.1.0-windows-x86_64.zip",
+  "sha": "5c5db5a04dde4f066366394a6b9810d19d4f6e8dc8f47aa36419c41c72812248",
+  "path": "bleedability-v0.1.0-windows-x86_64/bleedability.exe"
+ },
+ {
+  "name": "blood-office",
+  "version": "0.16.0",
+  "asset": "blood-office-windows-x86_64.zip",
+  "sha": "39f371ad4607f6a3b259d392bffe2be63ce45fb887714e533e2a4474e7108195",
+  "path": "blood-office-windows-x86_64/blood-office.exe"
+ },
+ {
+  "name": "blood-tools",
+  "version": "0.2.1",
+  "asset": "blood-tools-0.2.1-windows-x64.zip",
+  "sha": "d4dafb212feb6634f96b22164aaf2bc4372cd9c16a1c1fc7134d4c59a1275322",
+  "path": "blood-tools.exe"
+ },
+ {
+  "name": "bloodasr",
+  "version": "0.3.0",
+  "asset": "BloodASR.exe",
+  "sha": "c378352f82e4ce68f952531f40b3584b9143d2550128a3a837d6d35a9634e7ed",
+  "path": ""
+ },
+ {
+  "name": "bloodclicker",
+  "version": "0.1.0",
+  "asset": "bloodclicker-0.1.0-windows-x86_64.zip",
+  "sha": "247547444012956d096fa585da59bcd4847f1d8f0d1658d49ffcf795bd3c0df4",
+  "path": "bloodclicker.exe"
+ },
+ {
+  "name": "bloodmcp",
+  "version": "0.1.1",
+  "asset": "bloodmcp-windows-x86_64.zip",
+  "sha": "25e53fad1e28baa3dec91046425d286f158334256d4d50517629346f841ca2f3",
+  "path": "bloodmcp.exe"
+ },
+ {
+  "name": "bloodpdf",
+  "version": "1.7.0",
+  "asset": "bloodpdf-v1.7.0-windows-x86_64.zip",
+  "sha": "70f1fa587f4f55578ff31b2713dd1944a8579aa5226a154db27e73cfb18cc054",
+  "path": "bloodpdf.exe"
+ },
+ {
+  "name": "bloodsnap",
+  "version": "1.2.0",
+  "asset": "Bloodsnap-v1.2.0-win64.zip",
+  "sha": "998f1dc572b4effa23c177858ca29a4c6cf90a566da7f0ce87aa8e6e16efe8f3",
+  "path": "bloodsnap.exe"
+ },
+ {
+  "name": "bloodterm",
+  "version": "0.1.1",
+  "asset": "bloodterm-0.1.1-windows-x64.zip",
+  "sha": "a614edc467e53088c8aecb1c3c0908b60ddb666743c899c1ed89c687d33e3380",
+  "path": "bloodterm-0.1.1-windows-x64/bloodterm.exe"
+ },
+ {
+  "name": "bloodwall",
+  "version": "0.3.4",
+  "asset": "bloodwall-v0.3.4-windows-x86_64.exe",
+  "sha": "6479232e65ae621c858550e9dd7af652a67832e2360b138a76a0da1660d42ade",
+  "path": ""
+ },
+ {
+  "name": "bloody-tsc",
+  "version": "0.2.3",
+  "asset": "bloody-tsc-v0.2.3-windows-x64.zip",
+  "sha": "c132c80bc4a979a200858ddd811969a902c964f3424820f5a36d40b8dc52f18d",
+  "path": "bloody-tsc-v0.2.3-windows-x64/bloody-tsc.exe"
+ },
+ {
+  "name": "bludcord",
+  "version": "0.3.2",
+  "asset": "bludcord-0.3.2-windows-x86_64.zip",
+  "sha": "d769a6b970606a48b5cdc691e65ef78ebee674ff420b373d1a79e19e4fef58c0",
+  "path": "bludcord/bludcord.exe"
+ },
+ {
+  "name": "bsort",
+  "version": "0.1.2",
+  "asset": "bsort-0.1.2-windows-x64.zip",
+  "sha": "4bdec29862817f5c9073d8dcae86a9645408f37148cee20af25338b9ef5e144c",
+  "path": "bsort.exe"
+ },
+ {
+  "name": "btoml",
+  "version": "0.2.0",
+  "asset": "btoml-0.2.0-windows-x64.zip",
+  "sha": "d15fca6851a9e4ccca8ffbbda181959a458f19a2c769747ec92efbcd2389ecf8",
+  "path": "btoml.exe"
+ },
+ {
+  "name": "coagula",
+  "version": "0.3.0",
+  "asset": "coagula-v0.3.0-windows-x86_64.zip",
+  "sha": "d3c7fd5f7640f0a597badd0c8a7cfde945d1b9b7b8a255fec9cc5f7736def2e7",
+  "path": "coagula-v0.3.0-windows-x86_64/coagula.exe"
+ },
+ {
+  "name": "flex",
+  "version": "1.1.0",
+  "asset": "flex-v1.1.0-windows-x86_64.zip",
+  "sha": "21c9d33227ab3a22f2b41b497217f62e4411f28e1e7eeaaf13c3f7bc48539952",
+  "path": "flex-v1.1.0-windows-x86_64/flex.exe"
+ },
+ {
+  "name": "flowscope",
+  "version": "0.10.3",
+  "asset": "flowscope-v0.10.3-x86_64-pc-windows-msvc.zip",
+  "sha": "a19d17002e0a6b100a2498124618050d7e5407d8cc8038d547782cf81ccdda71",
+  "path": "flowscope.exe"
+ },
+ {
+  "name": "gambit",
+  "version": "0.32.0",
+  "asset": "gambit-windows-x64.exe",
+  "sha": "46a8a30f397794fe32ef79da5cb9413c2f806c3bfbc34cf37a29afb796e665ac",
+  "path": ""
+ },
+ {
+  "name": "hemoglobin",
+  "version": "0.7.5",
+  "asset": "hemoglobin-windows-x86_64.zip",
+  "sha": "2105e9ed5d765debf2c64634b72eb691b9a62c012b42c8a327bc0e0f6112ed53",
+  "path": "hemo.exe"
+ },
+ {
+  "name": "hemoglobird",
+  "version": "0.1.1",
+  "asset": "hemoglobird-v0.1.1-windows-x86_64.zip",
+  "sha": "e424b1bd915cfce114267db37cdb0d3dd191ad19261a8691fb45ba8e728aab3e",
+  "path": "hemoglobird-v0.1.1-windows-x86_64/hemoglobird.exe"
+ },
+ {
+  "name": "hemostat",
+  "version": "0.1.1",
+  "asset": "hemostat-windows-x86_64.zip",
+  "sha": "ccfb9198c6c90c81a69ae01992178c5ae77541db2d4580ff1bb6d9404e517324",
+  "path": "hemostat-windows-x86_64/hemostat.exe"
+ },
+ {
+  "name": "iceblood",
+  "version": "0.4.2",
+  "asset": "iceblood-0.4.2-windows-x86_64.zip",
+  "sha": "abc1f72d0fedcfcec7a6569fa9258e4108a60f2454d37c24db0ab08e583e7c79",
+  "path": "iceblood.exe"
+ },
+ {
+  "name": "ichr",
+  "version": "0.4.2",
+  "asset": "ichr-0.4.2-windows-x64.zip",
+  "sha": "fdd0a11dc12dd9f923937f0326dbcb04cfb4da8842a8f22ba2a0f4b3eae4b50a",
+  "path": "Ichr/ichr.exe"
+ },
+ {
+  "name": "kajji",
+  "version": "0.22.0",
+  "asset": "kajji-windows-x64.zip",
+  "sha": "ddd2e8ed00c01a5531a4fb8365fe93af60713e704fb965a3a048279ce3478e26",
+  "path": "kajji.exe"
+ },
+ {
+  "name": "liquidctl-blood",
+  "version": "0.1.1",
+  "asset": "liquidctl-windows-x86_64.zip",
+  "sha": "61413cc1fcc004eb51d4f6e3c286a1803bebfaaf6aab1cacbfadb31b70f513b2",
+  "path": "liquidctl.exe"
+ },
+ {
+  "name": "pdfblood",
+  "version": "0.6.2",
+  "asset": "pdfblood-windows-x64.zip",
+  "sha": "79dcba706187501376dbb5fcee9ecf91f31522614f83db2a8a91e321ef6a443e",
+  "path": "pdfblood-windows-x64/pdfblood.exe"
+ },
+ {
+  "name": "platelet",
+  "version": "0.3.1",
+  "asset": "platelet-windows-x64.zip",
+  "sha": "ad14216e8c31374872a74c9f7a12bd8b1839388ab8635868a3e3ef3f75024ab1",
+  "path": "platelet.exe"
+ },
+ {
+  "name": "potato-code",
+  "version": "1.0.3",
+  "asset": "potato-code-v1.0.3-windows-x86_64.zip",
+  "sha": "cf8f33d01093f32a646bd26078348378a5ef9d257f17399ab6cce087cd0294ad",
+  "path": "potato-code.exe"
+ },
+ {
+  "name": "snav",
+  "version": "0.8.3",
+  "asset": "snav_0.8.3_windows_amd64.zip",
+  "sha": "807c1d24c7d6e1698837d7245b33675f1ea57369b53afc9c88564e1ca150a8e2",
+  "path": "snav.exe"
+ },
+ {
+  "name": "switchblade",
+  "version": "0.1.28",
+  "asset": "Switchblade-0.1.28-windows-x64.zip",
+  "sha": "dc9bc8e9d039524e5ad1bc7ac602329234f843a79118575131673d99ebeb5761",
+  "path": "Switchblade-0.1.28-windows-x64/switchblade.exe"
+ },
+ {
+  "name": "thorn",
+  "version": "0.3.17",
+  "asset": "thorn-0.3.17-windows-x64.zip",
+  "sha": "ff270b958ed3d8b39a87a2daa95fbebddfc093403f05ab7fd3a17b1cf85b8642",
+  "path": "thorn-0.3.17-windows-x64/thorn.exe"
+ },
+ {
+  "name": "tourniquet",
+  "version": "0.2.0",
+  "asset": "tourniquet-0.2.0-windows-x86_64.zip",
+  "sha": "8a9a4421c77c7a759714c159528b12c1df790c62c1ee0f7207e65cb4f1566414",
+  "path": "tourniquet-0.2.0-windows-x86_64/tourniquet.exe"
+ },
+ {
+  "name": "transfuse",
+  "version": "0.23.0",
+  "asset": "transfuse-windows-x86_64.zip",
+  "sha": "b372c09cab02af1468f3bce0386509b2170712030f53ed018eb1c4856c3fc41f",
+  "path": "Transfuse.exe"
+ },
+ {
+  "name": "typ0",
+  "version": "0.2.9",
+  "asset": "typ0-windows-x64.exe",
+  "sha": "b0568fcd075f8452a43e3b70f451bcef3b70c240a0295b9675e94078dbb55f48",
+  "path": ""
+ },
+ {
+  "name": "uq",
+  "version": "0.5.0",
+  "asset": "uq_windows_amd64.zip",
+  "sha": "a86c61906f70d949806aec0dc6be585dc506ad4d998583f3d1f655cdb77ed780",
+  "path": "uq.exe"
+ },
+ {
+  "name": "vrakhir",
+  "version": "0.2.5",
+  "asset": "vrakhir-v0.2.5-windows-x86_64.zip",
+  "sha": "57f87d1b7de0844d6971c18120dfb559bd7c9fa6c99f6f4692b642baaa114d9c",
+  "path": "vrakhir.exe"
+ },
+ {
+  "name": "zoxblood",
+  "version": "0.1.0",
+  "asset": "zoxblood-x86_64-pc-windows-msvc.zip",
+  "sha": "1944a9b8fc13f4341ba427b53a390b4caacbe91afc6357bc9366164ebdec8793",
+  "path": "zoxblood.exe"
+ }
+]

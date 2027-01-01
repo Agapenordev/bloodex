@@ -32,7 +32,8 @@ pub fn App.command(a: App) -> str {
 pub fn App.url(a: App) -> str {
     if a.guide != "" { return a.guide.clone() }
     if a.repo != "" { return "https://github.com/${a.repo}/releases/download/v${a.version}/${a.asset}" }
-    "https://anoma.ly/release/${a.name}/files/${a.sha}/${a.name}-${a.version}-linux-x64-baseline.tar.gz"
+    let file = if a.asset != "" { a.asset.clone() } else { "${a.name}-${a.version}-linux-x64-baseline.tar.gz" }
+    "https://anoma.ly/release/${a.name}/files/${a.sha}/$file"
 }
 
 pub fn App.release(a: App) -> str {

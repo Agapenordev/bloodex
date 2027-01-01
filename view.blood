@@ -1034,7 +1034,7 @@ priv fn facts(mut v: ui.View<Msg>, s: Store, i: u64, w: f32) {
         fact(mut v, "Version", if has_latest { data.latest.clone() } else if app.version != "" { "v${app.version}" } else { "" }, w)
         if has_latest && data.published != "" { fact(mut v, "Released", nice_date(data.published), w) }
         if differs && app.guide == "" { fact(mut v, "Installs", "v${app.version}, reviewed", w) }
-        if app.guide == "" { fact(mut v, "Runs on", "Linux x86-64", w) }
+        if app.guide == "" { fact(mut v, "Runs on", if on_windows() { "Windows x86-64" } else { "Linux x86-64" }, w) }
         fact(mut v, "License", if has_license(data) { data.license.clone() } else { "See repository" }, w)
         divider(mut v, "ruleRepo")
         fact(mut v, if own { "GitHub stars" } else { "Blood repo stars" }, comma_u64(data.stars), w)
@@ -1056,7 +1056,7 @@ priv fn facts(mut v: ui.View<Msg>, s: Store, i: u64, w: f32) {
                 symbol(mut v, s, if s.technical { "down/soft" } else { "next/soft" }, 14.0)
             }
             if s.technical {
-                let package = if !launch_args(app).is_empty() { "AppImage" } else if bundled(app) { "Linux bundle" } else { "Executable" }
+                let package = if !launch_args(app).is_empty() { "AppImage" } else if bundled(app) { if on_windows() { "Windows bundle" } else { "Linux bundle" } } else { "Executable" }
                 let tech = v.style(ui.Style { bg: .Some(rgb(0x121214)), radius: 9.0 })
                 v.col("tech", ui.Box { w: .Fill, gap: 9.0, pad: ui.Insets.all(12.0), style: tech }) { mut v =>
                     v.row("fmt", ui.Box { w: .Fill, align: .Center }) { mut v =>
@@ -1069,7 +1069,7 @@ priv fn facts(mut v: ui.View<Msg>, s: Store, i: u64, w: f32) {
                         v.space()
                         icon_button(mut v, s, "copyPath", "Copy install path", "copy/soft", .Quiet, 26.0, .Copy { text: app.path(s.home), note: "Install path copied" })
                     }
-                    mono_prose(mut v, "path", "~/.local/bin/${app.command()}", 11.5, SOFT, .Fill)
+                    mono_prose(mut v, "path", if on_windows() { target(app, s.home).replace("${s.home}/", "") } else { "~/.local/bin/${app.command()}" }, 11.5, SOFT, .Fill)
                     if app.sha.len() == 64 {
                         v.row("hashHead", ui.Box { w: .Fill, align: .Center }) { mut v =>
                             words(mut v, "label", "SHA-256", 12.0, MEDIUM, FAINT)
@@ -1372,7 +1372,7 @@ priv fn settings(mut v: ui.View<Msg>, s: Store) {
         v.col("storage", ui.Box { w: .Fill, style: frame }) { mut v =>
             pref_row(mut v, "Confirm before removing", "Ask before an app or tool is uninstalled.", s.prefs.confirm_remove, .Toggle(6))
             divider(mut v, "l1")
-            action_row(mut v, s, "Data folder", "Bookmarks, settings and installed apps are in ~/.local/share/bloodex.", "Open", .Open(data_dir(s.home)))
+            action_row(mut v, s, "Data folder", if on_windows() { "Bookmarks, settings and installed apps are in AppData/Local/Bloodex." } else { "Bookmarks, settings and installed apps are in ~/.local/share/bloodex." }, "Open", .Open(data_dir(s.home)))
             divider(mut v, "l2")
             action_row(mut v, s, "Reset settings", "Go back to the defaults. Bookmarks and installed apps stay.", "Reset", .ResetSettings)
         }

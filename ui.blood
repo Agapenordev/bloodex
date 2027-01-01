@@ -628,7 +628,15 @@ pub fn tint_of(pixels: [u8]) -> u32 {
     hex
 }
 
-priv fn load_font(mut sh: ui.Window, exe: [u8], face: u8, key: str, file: str) needs { Native, std.os.Libc, std.sys.Fs, ui.WindowHost } {
+priv fn load_font(mut sh: ui.Window, exe: [u8], home: str, face: u8, key: str, file: str) needs { Native, std.os.Libc, std.sys.Fs, ui.WindowHost } {
+    if std.os.target() is .Windows {
+        // DirectWrite opens fonts by path too, and keeps the file in use.
+        let (path, data) = ("${data_dir(home)}/fonts/$file", resource(exe, key, "fonts/$file"))
+        std.sys.Fs.make_dir_all("${data_dir(home)}/fonts") ?? ()
+        if (std.sys.Fs.read(path) ?? []) != data { std.sys.Fs.write(path, data) ?? () }
+        let _ = sh.font(face, path, 0)
+        return
+    }
     // FreeType opens fonts by path. An unnamed memory file has one and leaves nothing on disk.
     let raw = Native.memory(c"font", 1)
     if raw < 0 { return }
@@ -645,6 +653,19 @@ pub fn launch_args(a: App) -> Vec<str> {
 }
 
 priv fn spawn(program: str, args: Vec<str>) -> bool needs { std.sys.Process } {
+    if std.os.target() is .Windows {
+        let cmd = std.sys.command(program)
+        for a in args { cmd.args.push(a.clone()) }
+        let .Ok(child) = try std.sys.spawn_io(cmd, std.sys.SpawnOptions { stdin: .Null, stdout: .Null, stderr: .Null, own_group: false, reset_sigpipe: false, detached: true }) else { return false }
+        return match std.sys.IoChild.detach(move child) {
+            .Ok(_) => true
+            .Err(failed) => {
+                let std.sys.IoDetachError { child: left, error: _ } = move failed
+                let _ = std.sys.IoChild.abort(move left)
+                false
+            }
+        }
+    }
     // setsid detaches the program, so it outlives Bloodex and never blocks it.
     let cmd = std.sys.command("setsid")
     cmd.args = ["-f", program.clone()]
@@ -655,15 +676,21 @@ priv fn spawn(program: str, args: Vec<str>) -> bool needs { std.sys.Process } {
     if (try std.sys.Process.run_status(cmd)) is .Ok(out) { out.status == .Code { code: 0 } } else { false }
 }
 
+// A web address, or a folder on this computer.
+priv fn open_link(url: str) -> bool needs { std.sys.Process } {
+    if on_windows() { return spawn("rundll32", ["url.dll,FileProtocolHandler", if url.starts_with("https://") { url.clone() } else { url.replace("/", "\\") }]) }
+    spawn("xdg-open", [url.clone()])
+}
+
 priv fn carry_out(mut s: Store, mut sh: ui.Window, exe: [u8], home: str, painter: std.sync.Channel<(u64, Vec<u8>)>, task: Task) needs { std.sys.Env, std.sys.Fs, std.sys.Process, ui.WindowHost } {
     match task {
         .Copy(text) => { if !sh.clipboard_write(text) { say(mut s, "Could not copy to the clipboard.") } }
-        .Open(url) => { if !spawn("xdg-open", [url.clone()]) { say(mut s, "Could not open $url") } }
+        .Open(url) => { if !open_link(url) { say(mut s, "Could not open $url") } }
         .Launch(i) => {
             let app = s.apps[i].clone()
             if app.name == "octopus" && (std.os.env("OCTOPUS_BROWSER_BIN") ?? "") == "" && !std.sys.which("octopus-browser", .BinaryOnly).is_some() {
                 say(mut s, "Octopus needs a browser runtime. Set OCTOPUS_BROWSER_BIN to your Firefox executable.")
-            } else if !managed(app, home) || !spawn(app.path(home), launch_args(app)) { say(mut s, "Could not launch ${project_name(app)}.") }
+            } else if !managed(app, home) || !spawn(if on_windows() { target(app, home) } else { app.path(home) }, launch_args(app)) { say(mut s, "Could not launch ${project_name(app)}.") }
         }
         .Settings => { if (try save_preferences(home, s.prefs)).is_err() { say(mut s, "Could not save settings.") } }
         .Bookmarks => { if (try save_bookmarks(home, s.saved)).is_err() { say(mut s, "Could not save the bookmark.") } }
@@ -695,13 +722,17 @@ priv fn screenshot(exe: [u8], name: str) -> Vec<u8> needs { std.sys.Fs } {
 }
 
 // Whether the desktop asks for less motion.
-priv fn system_still() -> bool needs { std.sys.Process } {
+priv fn system_still() -> bool needs { Win, std.sys.Process } {
+    if std.os.target() is .Windows {
+        let animated: i32 = 1
+        return Win.setting(0x1042, 0, mut animated, 0) != 0 && animated == 0
+    }
     let setting = std.sys.command("gsettings")
     setting.args = ["get", "org.gnome.desktop.interface", "enable-animations"]
     if (try std.sys.run_bytes(setting, 64)) is .Ok(answer) { answer.stdout.view_of().starts_with(std.bytes.of_str("false")) } else { false }
 }
 
-pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, ui.WindowHost, std.os.Libc, std.sys.Clock, std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio, std.tasks.Tasks } {
+pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, Win, ui.WindowHost, std.os.Libc, std.sys.Clock, std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio, std.tasks.Tasks } {
     let list = pieces(apps)
     let (sh, pictures, still) = scope {
         let studio = fork { std.tasks.par_map_dynamic(list, 4, |piece: Piece| -> (Picture, u32) { paint(exe, piece) }) }
@@ -715,12 +746,12 @@ pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, ui.Wi
     }
     defer sh.close()
     let _ = sh.set_min_size(920.0, 600.0)
-    let program = std.sys.Fs.read_link("/proc/self/exe") ?? ""
-    load_font(mut sh, exe, REGULAR, "regular", "Inter-Regular.ttf")
-    load_font(mut sh, exe, MEDIUM, "medium", "Inter-Medium.ttf")
-    load_font(mut sh, exe, SEMIBOLD, "semibold", "Inter-SemiBold.ttf")
-    load_font(mut sh, exe, DISPLAY, "display", "Inter-Display.ttf")
-    load_font(mut sh, exe, MONO, "mono", "OpenMono.ttf")
+    let program = std.os.self_path() ?? ""
+    load_font(mut sh, exe, home, REGULAR, "regular", "Inter-Regular.ttf")
+    load_font(mut sh, exe, home, MEDIUM, "medium", "Inter-Medium.ttf")
+    load_font(mut sh, exe, home, SEMIBOLD, "semibold", "Inter-SemiBold.ttf")
+    load_font(mut sh, exe, home, DISPLAY, "display", "Inter-Display.ttf")
+    load_font(mut sh, exe, home, MONO, "mono", "OpenMono.ttf")
     let s = Store { apps: apps.clone(), home: home.clone(), version: own_version(exe), saved: load_bookmarks(home, apps), detected: scan(apps) }
     s.system_still = still
     s.prefs = preferences(home)
@@ -847,7 +878,7 @@ pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, ui.Wi
                     let before = s.apps.len()
                     let names = std.Set.new<str>()
                     for app in s.apps { let _ = names.insert(app.name.clone()) }
-                    for app in index.apps {
+                    for app in if on_windows() { for_windows(index.apps, builds(exe)) } else { index.apps.clone() } {
                         if names.contains(app.name) { continue }
                         let icon = icon_art(exe, app.name, 96)
                         s.tints.push(tint_of(icon.pixels))

@@ -1,0 +1,127 @@
+namespace bloodex
+
+// A project's Windows download, pinned by registry/windows.py. `path` is where the program sits in the archive.
+@derive(std.Json)
+pub struct Build { name: str, version: str, asset: str, sha: str, path: str }
+
+pub shareable extern service Win {
+    fn attach_console(process: u32) -> i32 = "AttachConsole"
+    fn setting(action: u32, size: u32, mut value: i32, flags: u32) -> i32 = "SystemParametersInfoW"
+}
+
+pub fn builds(exe: [u8]) -> Vec<Build> needs { std.sys.Fs } {
+    let data = resource(exe, "windows", "windows.json")
+    std.json.decode<Vec<Build>>(data.view_of().to_str() ?? "") ?? []
+}
+
+// Points every project at its Windows download. Without one, the project's own page is the next best thing.
+pub fn for_windows(apps: Vec<App>, builds: Vec<Build>) -> Vec<App> {
+    let list = apps.clone()
+    for i in 0..list.len() {
+        if list[i].guide != "" { continue }
+        let build = for b in builds { if b.name == list[i].name { break Option<Build>.Some(b.clone()) } } else { Option<Build>.None }
+        if build is .Some(b) {
+            list[i].version = b.version.clone()
+            list[i].asset = b.asset.clone()
+            list[i].sha = b.sha.clone()
+            list[i].folder = b.path.clone()
+        } else {
+            list[i].guide = list[i].source()
+            list[i].version = ""
+            list[i].asset = ""
+            list[i].sha = ""
+            list[i].folder = ""
+        }
+    }
+    list
+}
+
+priv fn little(bytes: [u8], at: u64, size: u64) -> u64 {
+    let n: u64 = 0
+    for i in 0..size { n = n << 8 | bytes[at + size - 1 - i].to_u64() }
+    n
+}
+
+// Reads a zip into memory. Names that could leave the folder they are unpacked into are refused.
+pub fn unzip(data: [u8], max: u64) -> Vec<(str, Vec<u8>)> fails { Problem } {
+    let bad = Problem { message: "Invalid archive." }
+    if data.len() < 22 { fail bad }
+    // The directory is found from the end, behind a comment of at most 64 KB.
+    let end = data.len() - 22
+    let floor = if end > 65535 { end - 65535 } else { 0 }
+    while little(data, end, 4) != 0x06054b50 {
+        if end == floor { fail bad }
+        end -= 1
+    }
+    let (count, at) = (little(data, end + 10, 2), little(data, end + 16, 4))
+    let files: Vec<(str, Vec<u8>)> = []
+    let total: u64 = 0
+    for _ in 0..count {
+        if at + 46 > end || little(data, at, 4) != 0x02014b50 { fail bad }
+        let (method, packed, size) = (little(data, at + 10, 2), little(data, at + 20, 4), little(data, at + 24, 4))
+        let (name_len, head) = (little(data, at + 28, 2), little(data, at + 42, 4))
+        if at + 46 + name_len > end || head + 30 > end || little(data, at + 8, 2) & 1 != 0 { fail bad }
+        let .Ok(raw) = try data[at + 46..at + 46 + name_len].to_str() else { fail bad }
+        let name = raw.replace("\\", "/")
+        let from = head + 30 + little(data, head + 26, 2) + little(data, head + 28, 2)
+        let crc = data[at + 16..at + 20].to_vec()
+        at += 46 + name_len + little(data, at + 30, 2) + little(data, at + 32, 2)
+        if name.ends_with("/") { continue }
+        for part in name.split("/") { if part == "" || part == "." || part == ".." || part.contains(":") { fail Problem { message: "Invalid bundle path." } } }
+        total += size
+        if total > max || from + packed > end { fail bad }
+        let body = data[from..from + packed]
+        if method == 0 {
+            if packed != size { fail bad }
+            files.push((name, body.to_vec()))
+        } else if method == 8 {
+            // The same compression as gzip, so a gzip frame around it also has the checksum verified.
+            let framed: Vec<u8> = [31, 139, 8, 0, 0, 0, 0, 0, 0, 255]
+            framed.push_bytes(body)
+            framed.push_bytes(crc)
+            for i in 0..4u64 { framed.push((size >> (i * 8) & 255).to_u8()) }
+            let .Ok(plain) = try std.compress.gzip.decompress(framed, size) else { fail bad }
+            files.push((name, move plain))
+        } else { fail bad }
+    }
+    files
+}
+
+// What a command in Bloodex's bin folder says. Windows runs it like a program, and it needs no link.
+priv fn launcher(a: App) -> str {
+    let inside = target(a, "").replace(data_dir(""), "").replace("/", "\\")
+    "@\"%~dp0..$inside\" %*\r\n"
+}
+
+priv fn install_windows(a: App, home: str, data: [u8]) needs { std.sys.Fs } fails { Problem, std.sys.IoError } {
+    verify(a, data)?
+    let root = storage(a, home)
+    let program = target(a, home)
+    let files: Vec<(str, Vec<u8>)> = []
+    if a.asset.ends_with(".zip") { files = unzip(data, 536_870_912)? }
+    else { files.push(("${a.command()}.exe", data.to_vec())) }
+    std.sys.Fs.make_dir_all("${data_dir(home)}/bin")?
+    // Nothing points here unless an earlier install was cut short.
+    if !managed(a, home) && std.sys.Fs.exists(root)? { std.sys.Fs.remove_tree(root)? }
+    errdefer std.sys.Fs.remove_tree(root) ?? ()
+    let ready = false
+    for (name, bytes) in files {
+        let path = "$root/$name"
+        std.sys.Fs.make_dir_all(std.path.parent(path) ?? root)?
+        std.sys.Fs.write(path, bytes)?
+        if path == program { ready = bytes.len() > 2 && bytes[0] == 77 && bytes[1] == 90 }
+    }
+    if !ready { fail Problem { message: "Missing program for ${a.name}." } }
+    std.sys.Fs.write_atomic(a.path(home), std.bytes.of_str(launcher(a)))?
+}
+
+// Commands work in a new terminal once their folder is on the user's own PATH. Keeps %VARIABLES% in it unexpanded,
+// and the last step tells running programs, such as Explorer, that it changed.
+priv fn reach(home: str) needs { std.sys.Process } {
+    let bin = "${data_dir(home)}/bin".replace("/", "\\").replace("'", "''")
+    let cmd = std.sys.command("powershell")
+    cmd.args = ["-NoProfile", "-NonInteractive", "-Command",
+        "$$k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $$true); $$p = [string]$$k.GetValue('Path', '', 'DoNotExpandEnvironmentNames'); if (($$p -split ';') -notcontains '$bin') { $$k.SetValue('Path', (($$p.TrimEnd(';') + ';$bin').TrimStart(';')), 'ExpandString'); [Environment]::SetEnvironmentVariable('BloodexPath', $$null, 'User') }"]
+    cmd.timeout_ns = 20 * SECOND
+    let _ = try std.sys.run_bytes(cmd, 4096)
+}

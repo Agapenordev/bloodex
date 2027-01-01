@@ -37,7 +37,7 @@ pub fn executable(a: App, archive: [u8]) -> Vec<u8> fails { Problem } {
     }
 }
 
-priv fn bundled(a: App) -> bool { a.kind == "Desktop" && (a.asset == "" || a.asset.ends_with(".tar.gz")) }
+priv fn bundled(a: App) -> bool { if on_windows() { return a.asset.ends_with(".zip") };  a.kind == "Desktop" && (a.asset == "" || a.asset.ends_with(".tar.gz")) }
 
 priv fn download(a: App) -> Vec<u8> needs { std.sys.Process } fails { Problem } {
     if bundled(a) { fetch(a.url(), a.name, 134_217_728, "180")? } else { fetch(a.url(), a.name, 33_554_432, "90")? }
@@ -56,13 +56,16 @@ priv fn fetch(url: str, what: str, max: u64, secs: str) -> Vec<u8> needs { std.s
     result.stdout
 }
 
-pub fn App.path(a: App, home: str) -> str { "$home/.local/bin/${a.command()}" }
-pub fn data_dir(home: str) -> str { "$home/.local/share/bloodex" }
+priv fn on_windows() -> bool { std.os.target() is .Windows }
+
+pub fn App.path(a: App, home: str) -> str { if on_windows() { "${data_dir(home)}/bin/${a.command()}.cmd" } else { "$home/.local/bin/${a.command()}" } }
+pub fn data_dir(home: str) -> str { if on_windows() { "$home/AppData/Local/Bloodex" } else { "$home/.local/share/bloodex" } }
 priv fn old_dir(home: str) -> str { "$home/.local/share/bloodbank" }
 
 // Early builds kept everything in "bloodbank". Move it and leave a link there, because installed
 // commands and running apps still point into that folder.
 pub fn adopt_data(home: str) needs { std.sys.Fs } {
+    if on_windows() { return }
     let (old, new) = (old_dir(home), data_dir(home))
     if (std.sys.Fs.read_link(old) ?? "") != "" || !(std.sys.Fs.exists(old) ?? false) || (std.sys.Fs.exists(new) ?? true) { return }
     if (try std.sys.Fs.rename(old, new)).is_err() { return }
@@ -72,12 +75,14 @@ pub fn adopt_data(home: str) needs { std.sys.Fs } {
 priv fn storage(a: App, home: str) -> str { "${data_dir(home)}/${a.name}-${a.version}" }
 
 priv fn target(a: App, home: str) -> str {
+    if on_windows() { return "${storage(a, home)}/${if a.folder != "" { a.folder.clone() } else { "${a.command()}.exe" }}" }
     if bundled(a) { return "${storage(a, home)}/${a.folder}${a.command()}" }
     storage(a, home)
 }
 
 pub fn managed(a: App, home: str) -> bool needs { std.sys.Fs } {
     if a.guide != "" { return false }
+    if on_windows() { return (std.sys.Fs.read_text(a.path(home)) ?? "") == launcher(a) }
     let link = std.sys.Fs.read_link(a.path(home)) ?? ""
     link == target(a, home) || link == target(a, home).replace(data_dir(home), old_dir(home))
 }
@@ -155,7 +160,7 @@ pub fn change(a: App, home: str, remove: bool) needs { std.sys.Fs, std.sys.Proce
     if remove {
         if !managed(a, home) { fail Problem { message: "No managed install of ${a.name}." } }
         std.sys.Fs.remove(path)?
-        if bundled(a) { std.sys.Fs.remove_tree(storage(a, home))? }
+        if on_windows() || bundled(a) { std.sys.Fs.remove_tree(storage(a, home))? }
         else if std.sys.Fs.exists(target(a, home))? { std.sys.Fs.remove(target(a, home))? }
         return
     }
@@ -163,6 +168,11 @@ pub fn change(a: App, home: str, remove: bool) needs { std.sys.Fs, std.sys.Proce
         fail Problem { message: "$path already exists. Left untouched." }
     }
     let archive = download(a)?
+    if on_windows() {
+        install_windows(a, home, archive)?
+        if a.kind == "CLI" { reach(home) }
+        return
+    }
     if bundled(a) { bundle(a, home, archive)? }
     else { publish(a, home, executable(a, archive)?)? }
 }

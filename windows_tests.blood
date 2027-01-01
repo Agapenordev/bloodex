@@ -1,0 +1,96 @@
+namespace bloodex
+
+// A zip with "a/tool.exe" stored ("MZ!") and "b.txt" compressed ("hello hello hello hello").
+priv fn sample() -> Vec<u8> { std.enc.hex_decode_vec("504b03041400000000000000210001623e8b03000000030000000a000000612f746f6f6c2e6578654d5a21504b030414000000080000002100e3513d8d0a0000001700000005000000622e747874cb48cdc9c957c8402701504b010214031400000000000000210001623e8b03000000030000000a0000000000000000000000800100000000612f746f6f6c2e657865504b0102140314000000080000002100e3513d8d0a0000001700000005000000000000000000000080012b000000622e747874504b050600000000020002006b000000580000000000") ?? [] }
+
+test "zips unpack stored and compressed files and refuse damaged ones" {
+    let data = sample()
+    let .Ok(files) = try unzip(data, 1000) else { assert false; return }
+    assert files.len() == 2
+    assert files[0].0 == "a/tool.exe" && files[0].1 == std.bytes.of_str("MZ!")
+    assert files[1].0 == "b.txt" && files[1].1 == std.bytes.of_str("hello hello hello hello")
+    assert (try unzip(data, 10)).is_err()
+    assert (try unzip(data[0..data.len() - 30], 1000)).is_err()
+    assert (try unzip([], 1000)).is_err()
+    // One changed byte in the compressed text no longer matches its checksum.
+    let at = 80
+    data[at] = data[at] ^ 1
+    assert (try unzip(data, 1000)).is_err()
+}
+
+test "a zip cannot write outside its folder" {
+    for name in ["../evil.ex", "a/../evil1", "..\\evil.ex", "C:/evil.ex", "/rooted.ex"] {
+        assert (try unzip(renamed(name), 1000)).is_err()
+    }
+}
+
+// The sample with its first file called something else. Only the directory at the end names what gets written.
+priv fn renamed(name: str) -> Vec<u8> {
+    let data = sample()
+    let raw = std.bytes.of_str(name)
+    for i in 0..10u64 { data[134 + i] = raw[i] }
+    data
+}
+
+test "every project gets its Windows build or a page to read" {
+    let pins: Vec<Build> = [Build { name: "bgrep", version: "9.9.9", asset: "bgrep-9.9.9-windows-x64.zip", sha: "ab", path: "bin/bgrep.exe" }]
+    let before = catalog()
+    let after = for_windows(before, pins)
+    assert after.len() == before.len()
+    for i in 0..after.len() {
+        if after[i].name == "bgrep" {
+            assert after[i].guide == "" && after[i].version == "9.9.9" && after[i].folder == "bin/bgrep.exe"
+            assert after[i].url() == "https://anoma.ly/release/bgrep/files/ab/bgrep-9.9.9-windows-x64.zip"
+        } else {
+            assert after[i].guide.starts_with("https://") && after[i].asset == "" && after[i].sha == ""
+            if before[i].guide != "" { assert after[i].guide == before[i].guide }
+        }
+    }
+}
+
+test "pinned Windows builds belong to projects that can be installed" {
+    provide { std.sys.SystemFs } {
+        let pins = builds([])
+        assert pins.len() >= 40
+        for pin in pins {
+            let app = for a in catalog() { if a.name == pin.name { break Option<App>.Some(a.clone()) } } else { Option<App>.None }
+            // Projects from the registry are not in the built-in catalog.
+            if app is .Some(a) { assert a.guide == "" }
+            assert pin.sha.len() == 64 && std.enc.is_lower_hex(pin.sha) && component(pin.asset) && component(pin.version)
+            assert pin.asset.ends_with(".exe") && pin.path == "" || pin.asset.ends_with(".zip") && std.text.ascii_lower_str(pin.path).ends_with(".exe")
+        }
+    }
+}
+
+test "files packed behind a program are found by key" {
+    provide { std.sys.SystemFs } {
+        let exe = std.bytes.of_str("PROGRAMonetwoone 7 3\ntwo 10 3\n00000017BLOODEX1")
+        assert resource(exe, "two", "") == std.bytes.of_str("two")
+        assert resource(exe, "three", "").is_empty()
+        assert resource(std.bytes.of_str("99999999BLOODEX1"), "two", "").is_empty()
+    }
+}
+
+@target(os: "windows")
+test "a Windows install leaves a working command and removes cleanly" {
+    provide { std.sys.SystemEnv, std.sys.SystemFs, std.sys.SystemProcess } {
+        let dir = std.r#test.TempDir.with_prefix("bloodex_win")?
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let home = dir.path().replace("\\", "/")
+        // whoami stands in for a download: a real program that every Windows has.
+        let data = std.sys.Fs.read("C:/Windows/System32/whoami.exe")?
+        let app = App { name: "sample", version: "1.0.0", asset: "sample.exe", folder: "", guide: "", sha: std.enc.hex_str(std.crypto.sha256(data)), ..catalog()[0].clone() }
+        assert !managed(app, home)
+        install_windows(app, home, data)?
+        assert managed(app, home)
+        let cmd = std.sys.command("cmd")
+        cmd.args = ["/c", app.path(home).replace("/", "\\")]
+        let out = std.sys.run_bytes(cmd, 4096)?
+        assert out.status == .Code { code: 0 } && !out.stdout.is_empty()
+        assert perform(app, home, true) == ""
+        assert !managed(app, home) && !(std.sys.Fs.exists(storage(app, home)) ?? true)
+        // A command that Bloodex did not write stays.
+        std.sys.Fs.write_atomic(app.path(home), std.bytes.of_str("mine"))?
+        assert perform(app, home, true) != "" && perform(app, home, false).contains("already exists")
+    }
+}

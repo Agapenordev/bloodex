@@ -98,8 +98,9 @@ priv fn github_stats(home: str, names: Vec<str>) -> Vec<Repo> needs { std.sys.Pr
             fields.push("r$i:repository(owner:${std.json.encode(parts[0])},name:${std.json.encode(parts[1])}){nameWithOwner stargazerCount licenseInfo{spdxId} pushedAt createdAt forkCount homepageUrl issues(states:OPEN){totalCount} releases{totalCount} latestRelease{tagName publishedAt}}")
         }
         if fields.is_empty() || fields.len() < 40 && i + 1 < names.len() { continue }
-        let cmd = std.sys.command("timeout")
-        cmd.args = ["8", "gh", "api", "--hostname", "github.com", "graphql", "-f", "query=query {${std.text.join(fields, " ")}}", "--jq",
+        let cmd = std.sys.command("gh")
+        cmd.timeout_ns = 8 * SECOND
+        cmd.args = ["api", "--hostname", "github.com", "graphql", "-f", "query=query {${std.text.join(fields, " ")}}", "--jq",
                     "[.data[] | select(. != null) | {repo:.nameWithOwner,stars:.stargazerCount,license:(.licenseInfo.spdxId // \"\"),pushed:((.pushedAt // \"\")[0:10]),latest:(.latestRelease.tagName // \"\"),published:((.latestRelease.publishedAt // \"\")[0:10]),forks:.forkCount,issues:.issues.totalCount,created:((.createdAt // \"\")[0:10]),releases:.releases.totalCount,site:(.homepageUrl // \"\")}]"]
         fields = []
         let .Ok(result) = try std.sys.run_bytes(cmd, LIMIT) else { continue }

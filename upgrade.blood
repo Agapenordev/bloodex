@@ -35,7 +35,7 @@ pub fn released(address: str) -> str {
 priv fn look_for_upgrade(here: str) -> Upgrade needs { std.sys.Process } {
     let cmd = std.sys.command("curl")
     cmd.args = ["-q", "--fail", "--silent", "--head", "--location", "--proto", "=https", "--max-time", "15",
-                "--output", "/dev/null", "--write-out", "%{url_effective}", "$REGISTRY/releases/latest"]
+                "--output", if on_windows() { "NUL" } else { "/dev/null" }, "--write-out", "%{url_effective}", "$REGISTRY/releases/latest"]
     let .Ok(result) = try std.sys.run_bytes(cmd, 4096) else { return .Failed("Could not run curl. Check that it is installed.") }
     if !(result.status is .Code { code: 0 }) { return .Failed("Could not reach GitHub. Check your connection.") }
     let there = released(result.stdout.view_of().to_str() ?? "")
@@ -44,7 +44,7 @@ priv fn look_for_upgrade(here: str) -> Upgrade needs { std.sys.Process } {
 
 // The checksum file holds "<sha256>  bloodex".
 priv fn replace_self(path: str, version: str) needs { std.sys.Fs, std.sys.Process } fails { Problem, std.sys.IoError } {
-    let base = "$REGISTRY/releases/download/v$version/bloodex"
+    let base = "$REGISTRY/releases/download/v$version/bloodex${if on_windows() { ".exe" } else { "" }}"
     let sums = fetch("$base.sha256", "the update", 4096, "30")?
     let data = fetch(base, "the update", 134_217_728, "300")?
     let want = (sums.view_of().to_str() ?? "").split(" ")[0].trim()
@@ -54,7 +54,7 @@ priv fn replace_self(path: str, version: str) needs { std.sys.Fs, std.sys.Proces
 
 // The new file has to start and name its version before it takes the old one's place.
 priv fn swap_program(path: str, version: str, data: [u8]) needs { std.sys.Fs, std.sys.Process } fails { Problem, std.sys.IoError } {
-    let fresh = "$path.update"
+    let fresh = if on_windows() { "$path.update.exe" } else { "$path.update" }
     std.sys.Fs.remove(fresh) ?? ()
     write_new(fresh, 0o755, data)?
     errdefer std.sys.Fs.remove(fresh) ?? ()
@@ -62,6 +62,13 @@ priv fn swap_program(path: str, version: str, data: [u8]) needs { std.sys.Fs, st
     cmd.args = ["--version"]
     let .Ok(result) = try std.sys.run_bytes(cmd, 256) else { fail Problem { message: "The update doesn't start on this PC. Your version was kept." } }
     if (result.stdout.view_of().to_str() ?? "").trim() != "bloodex $version" { fail Problem { message: "The update doesn't start on this PC. Your version was kept." } }
+    // Windows refuses to replace a running program but lets it be renamed. The next start removes the old one.
+    let old = "$path.old"
+    if on_windows() {
+        std.sys.Fs.remove(old) ?? ()
+        std.sys.Fs.rename(path, old)?
+    }
+    errdefer if on_windows() { std.sys.Fs.rename(old, path) ?? () }
     std.sys.Fs.rename(fresh, path)?
 }
 

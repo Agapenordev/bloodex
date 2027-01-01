@@ -81,15 +81,18 @@ priv fn cli(args: Vec<str>, apps: Vec<App>, home: str) -> u8 needs { std.sys.Env
 }
 
 pub fn main() -> u8 {
-    provide { Native, ui.WindowHost, std.os.Libc, std.sys.Host, std.tasks.PoolTasks } {
-        let home = std.os.env("HOME") ?? ""
-        if !home.starts_with("/") {
-            std.sys.Stdio.eprintln("HOME must be an absolute path.")
+    provide { Native, Win, ui.WindowHost, std.os.Libc, std.sys.Host, std.tasks.PoolTasks } {
+        // Windows starts this as a window program, which has to ask for the terminal it was typed into.
+        if std.os.target() is .Windows { if !std.os.args().is_empty() { let _ = Win.attach_console(0xffffffff) } }
+        let home = (std.sys.home_dir() ?? "").replace("\\", "/")
+        if !home.starts_with("/") && !(on_windows() && home.contains(":/")) {
+            std.sys.Stdio.eprintln("The home folder must be an absolute path.")
             return 1
         }
         adopt_data(home)
         let apps = catalog()
         let args = std.os.args()
+        let program = std.os.self_path() ?? ""
         if args == ["sync"] {
             let fresh = sync_catalog(home) catch {
                 Problem { message } => { std.sys.Stdio.eprintln(message); return 1 }
@@ -99,11 +102,11 @@ pub fn main() -> u8 {
             return 0
         }
         if args == ["--version"] || args == ["update"] {
-            let here = own_version(std.sys.Fs.read("/proc/self/exe") ?? [])
+            let here = own_version(std.sys.Fs.read(program) ?? [])
             if here == "" { std.sys.Stdio.write_out("bloodex (development build)\n") ?? (); return 0 }
             if args == ["--version"] { std.sys.Stdio.write_out("bloodex $here\n") ?? (); return 0 }
             let found = look_for_upgrade(here)
-            if found is .Ready(version) { found = upgrade(std.sys.Fs.read_link("/proc/self/exe") ?? "", version) }
+            if found is .Ready(version) { found = upgrade(program, version) }
             match found {
                 .Done(version) => { std.sys.Stdio.write_out("Updated to $version.\n") ?? () }
                 .Failed(message) => { std.sys.Stdio.eprintln(message); return 1 }
@@ -113,12 +116,16 @@ pub fn main() -> u8 {
         }
         let index = cached(home)
         let exe: Vec<u8> = []
-        if args.is_empty() || index.revision == 0 { exe = std.sys.Fs.read("/proc/self/exe") ?? [] }
+        if args.is_empty() || index.revision == 0 || on_windows() { exe = std.sys.Fs.read(program) ?? [] }
         if index.revision == 0 {
             let bytes = resource(exe, "registry", "")
             if (try parse_index(bytes.view_of().to_str() ?? "")) is .Ok(snapshot) { index = snapshot }
         }
         for app in index.apps { apps.push(app.clone()) }
+        if on_windows() {
+            std.sys.Fs.remove("$program.old") ?? ()
+            apps = for_windows(apps, builds(exe))
+        }
         if args.is_empty() { return desktop(apps, home, exe) }
         cli(args, apps, home) ?? 1
     }

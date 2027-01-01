@@ -3,7 +3,11 @@ Package {
     version: "0.1.2"
     entry: "bloodex.main"
     toolchain: "0.0.28"
-    ffi: Ffi { symbols: ["memfd_create"] }
+    windows: Windows { icon: "assets/bloodex.ico", product: "Bloodex", description: "The index of apps written in Blood" }
+    ffi: Ffi {
+        symbols: ["memfd_create", "AttachConsole", "SystemParametersInfoW"]
+        windows: Link { libs: ["user32", "kernel32"], ld_flags: ["-Wl,/SUBSYSTEM:WINDOWS"] }
+    }
     deps: [
         Dep { name: "tar", source: .Blood }
         Dep { name: "binfmt", source: .Blood }
