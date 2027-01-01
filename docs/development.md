@@ -58,6 +58,14 @@ Every few hours, and when it opens, the app asks GitHub for the newest `v*` rele
 
 Direct installs are Linux x86-64 releases from [Anomaly](https://anoma.ly) or a project's GitHub Releases, each pinned by version and SHA-256. A command-line install keeps one executable. A desktop app keeps its libraries beside it in a versioned folder. Links inside archives are skipped. Tools without a pinned release open the maintainer's guide instead.
 
+### On Windows
+
+`windows.blood` has what only Windows needs. `assets/windows.json` pins the Windows download of each project: version, SHA-256 and where the program sits in the archive. Run `python3 registry/windows.py target/release/bloodex` after changing a pinned release; it downloads every file and writes the list again. A project that isn't on it opens its own page instead of installing.
+
+Installs go to `AppData\Local\Bloodex`, one folder per version. `bin` holds a small `.cmd` file for each command, and the first command-line install puts that folder on the user's `PATH`.
+
+`build.sh` works in Git Bash, with Blood, LLVM and the Windows SDK installed. A Windows program can't carry hundreds of extra sections, so `tools/pack.py` puts the pictures and fonts behind it. `tools/setup.iss` is the installer, and `tools/shoot.ps1` clicks through the app and saves screenshots, which the Release workflow keeps on the run's page.
+
 ## Catalog updates
 
 The app downloads `index.json` from this repository's `registry` release when it starts, or when you choose **Settings → Refresh now**. New listings appear right away. Changes to existing ones show up after a restart. An update never installs or upgrades anything.
@@ -74,7 +82,7 @@ python3 website/build.py
 
 Needs Python 3.12+ and a finished `./build.sh`. Links leave out `.html`, so preview `website/dist` with a server that fills it in, as GitHub Pages does: `npx serve website/dist`. It has a page for every project and for every program with a counterpart.
 
-`python3 website/platforms.py` refreshes `website/platforms.json`, which records the systems each project publishes downloads for. Put a `bloodex.exe` or `bloodex-macos` beside `target/release/bloodex` and the download page offers it. Until then that system says "Coming soon".
+`python3 website/platforms.py` refreshes `website/platforms.json`, which records the systems each project publishes downloads for. Put a `bloodex-setup.exe` or `bloodex-macos` beside `target/release/bloodex` and the download page offers it. Until then that system says "Coming soon".
 
 [`website.yml`](../.github/workflows/website.yml) publishes the site to [bloodex.org](https://bloodex.org) after every release, and when something in `website/` changes on `main`. It builds from the released app, so the checksum on the download page is the released file's. While the version in `package.blood` has no release, it uses the newest build from `main` and the site says the download is coming.
 

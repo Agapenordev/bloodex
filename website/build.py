@@ -30,10 +30,12 @@ shutil.copy(root / ".github/images/banner.jpg", out)
 shutil.copy(assets / "icons/NOTICES.txt", out / "icons")
 shutil.copy(assets / "previews/sources.txt", out / "previews")
 # A system gets a download button once its build exists next to the Linux one.
-builds = {"Linux": ("bloodex", "x86-64"), "Windows": ("bloodex.exe", "Windows 10 or later, x86-64"), "macOS": ("bloodex-macos", "Apple silicon")}
+builds = {"Linux": ("bloodex", "x86-64"), "Windows": ("bloodex-setup.exe", "Windows 10 or later, x86-64"), "macOS": ("bloodex-macos", "Apple silicon")}
 builds = {system: (name, needs, (binary.parent / name).is_file()) for system, (name, needs) in builds.items()}
 unreleased = bool(os.environ.get("UNRELEASED"))  # no release to link to yet, so nothing on the site offers a download
 digest = hashlib.sha256(binary.read_bytes()).hexdigest()
+
+on_windows = {b["name"] for b in json.loads((assets / "windows.json").read_text())} if builds["Windows"][2] else set()
 
 # An empty home keeps personal data on this computer out of the build.
 with tempfile.TemporaryDirectory() as home:
@@ -296,10 +298,10 @@ def releases(a):
 for a in apps:
     gh, title = a["gh"], esc(a["title"])
     guide = a["guide"]
-    others = [s for s in a["systems"] if s != "Linux"]
+    others = [s for s in a["systems"] if s != "Linux" and not (s == "Windows" and a["name"] in on_windows)]
     elsewhere = f'<p>{either(others)} builds are on the project’s <a href="{releases(a)}">release page</a></p>' if others else ""
     if a["direct"]:
-        act = f'''<div class="install"><h2>Install with Bloodex</h2>{code("bloodex install " + a["name"])}<p>New here? <a href="../get.html">Get Bloodex first</a></p>{elsewhere}</div>'''
+        act = f'''<div class="install"><h2>Install with Bloodex</h2>{code("bloodex install " + a["name"])}<p>New here? <a href="../get.html">Get Bloodex first</a></p>{"<p>Works on Linux and Windows</p>" if a["name"] in on_windows else ""}{elsewhere}</div>'''
     else:
         act = f'''<div class="install"><h2>{"Open in your browser" if a["kind"] == "Web app" else "Set up from the project"}</h2><p>{"This one runs on the web, so there is nothing to install." if a["kind"] == "Web app" else "The maintainer publishes the steps. Bloodex does not package this one."}</p><a class="button" href="{esc(guide)}">{"Open " + title if a["kind"] == "Web app" else "Read the guide"}{svg("out")}</a></div>'''
     facts = [("Developer", a["maker"]), ("Category", MAKERS.get(a.get("shelf"), GROUPS[a["group"]])), ("Type", KINDS[a["kind"]]), ("Version", a["version"]),
@@ -377,6 +379,9 @@ page("developers.html", "For developers · Bloodex", f"{len(libraries)} librarie
 # ---- Get Bloodex
 setup = "" if unreleased else f'''<section class="wrap steps"><h2>Set it up on Linux</h2><ol><li><h3>Make it runnable</h3><p>Move the file somewhere on your PATH and mark it as a program.</p>{code("mkdir -p ~/.local/bin" + chr(10) + "install -m 755 ~/Downloads/bloodex ~/.local/bin/bloodex")}</li>
 <li><h3>Check the download</h3><p>The result should match this checksum.</p>{code("echo '" + digest + "  '$HOME/.local/bin/bloodex | sha256sum -c")}</li><li><h3>Open it</h3><p>Run it with no arguments for the window, or with a command in the terminal.</p>{code("bloodex")}</li></ol></section>'''
+if builds["Windows"][2] and not unreleased:
+    setup += f'''<section class="wrap steps"><h2>Set it up on Windows</h2><ol><li><h3>Open the installer</h3><p>It installs for your account only, so it needs no administrator.</p></li>
+<li><h3>Get past the warning</h3><p>The installer isn’t signed yet, so Windows may say it protected your PC. Choose More info, then Run anyway.</p></li><li><h3>Open it</h3><p>Bloodex is in the Start menu. {len(on_windows)} projects install on Windows so far, and the others link to their own page.</p></li></ol></section>'''
 tiles = "".join(f'''<div><h3>{system}</h3><p>{("Next version coming soon" if unreleased else needs) if ready else "Coming soon"}</p>{f'<a class="button light" href="{DOWNLOAD}{name}">{svg("down")}Download</a><small>{(binary.parent / name).stat().st_size / 1e6:.0f} MB</small>' if ready and not unreleased else ""}</div>''' for system, (name, needs, ready) in builds.items())
 page("get.html", "Get Bloodex", "Download the Bloodex desktop app and command-line tool.", f'''<section class="band tall"><div class="wrap"><div><h1>Bloodex on your desktop</h1><p>Browse the catalog, install with one click and keep track of what you have. The window and the command line are the same file.</p><div class="systems">{tiles}</div></div><img src="desktop.jpg" width="1440" height="900" alt="Bloodex on the desktop, showing Bloodshot"></div></section>
 {setup}

@@ -38,10 +38,12 @@ It lists 161 projects today. 93 of them install with one click.
 | System | Status |
 | --- | --- |
 | Linux x86-64 | [Download](https://github.com/Agapenordev/bloodex/releases/latest) |
-| Windows | Planned |
+| Windows 10 and later, x86-64 | [Download](https://github.com/Agapenordev/bloodex/releases/latest) (`bloodex-setup.exe`) |
 | macOS | Planned |
 
-Save the `bloodex` file, then:
+On Windows, run `bloodex-setup.exe`. It installs for your account only. It isn't signed yet, so Windows may warn you first: choose **More info**, then **Run anyway**.
+
+On Linux, save the `bloodex` file, then:
 
 ```sh
 mkdir -p ~/.local/bin
@@ -62,7 +64,7 @@ cd bloodex
 target/release/bloodex
 ```
 
-Many of the listed projects publish their own Windows and macOS builds. Their pages link to them.
+Not every project has a Windows build that Bloodex can install. The others, and macOS builds, are linked from their pages.
 
 ## In the terminal
 
