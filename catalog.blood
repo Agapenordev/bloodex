@@ -757,7 +757,7 @@ pub fn catalog() -> Vec<App> {
             note: "Runs the commands directly, without a shell. Add --shell sh when a command needs pipes or redirects."
             sha: "1b6c6367ff5c2e842ad3930cab80486328fe54b40d0815dc7a86d6547086c95b"
             instead: "hyperfine"
-            output: "Command        Median ± MAD               95% CI         Mean ± σ   IQR (p25–p75)       p95    CV         Min … Max  Welch p  Peak RSS   CPU (usr/sys)       Bin (strip)  Parity              Relative\n──────────  ───────────────  ───────────────────  ───────────────  ──────────────  ────────  ────  ────────────────  ───────  ────────  ──────────────  ────────────────  ────────  ──────────────────\nsleep 0.01  11.47 ± 0.07 ms  [11.41 .. 11.52 ms]  11.49 ± 0.21 ms  11.40–11.55 ms  11.70 ms  1.8%  11.17 … 12.18 ms        —  2.12 MiB  0.00 / 1.21 ms  34.5 KiB (dyn:1)  BASELINE    1.00x (baseline)\nsleep 0.02  21.43 ± 0.08 ms  [21.38 .. 21.50 ms]  21.45 ± 0.15 ms  21.37–21.51 ms  21.73 ms  0.7%  21.12 … 21.79 ms  < 0.001  2.12 MiB  0.00 / 1.20 ms  34.5 KiB (dyn:1)  PASS      0.53x [0.53..0.54]"
+            output: "Command        Median ± MAD               95% CI  …\n──────────  ───────────────  ───────────────────  …\nsleep 0.01  11.47 ± 0.07 ms  [11.41 .. 11.52 ms]  …\nsleep 0.02  21.43 ± 0.08 ms  [21.38 .. 21.50 ms]  …"
         },
         App {
             name: "bfzf", version: "0.1.0", group: "Files", alternative: "fzf"
