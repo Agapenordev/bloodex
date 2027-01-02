@@ -56,6 +56,7 @@ class RegistryTest(unittest.TestCase):
         self.assertTrue(next(a for a in new["apps"] if a["name"] == "bloodmotion")["bundle"])
         for app in old["apps"]:
             app.pop("icon", None)
+            app.pop("screenshot", None)
             catalog.validate(app)
         self.assertEqual(next(a for a in old["apps"] if a["name"] == "bloodmotion")["guide"], "https://github.com/bikinmotion/bloodmotion")
 
@@ -75,9 +76,27 @@ class RegistryTest(unittest.TestCase):
         app = next(a for a in json.loads(catalog.build(1))["apps"] if a["name"] == "bloodmotion")
         self.assertEqual(app["icon"], hashlib.sha256((catalog.ROOT / "icons/bloodmotion.png").read_bytes()).hexdigest())
 
+    def test_screenshots(self):
+        def jpeg(width, height, sof=b"\xc0"):
+            size = height.to_bytes(2, "big") + width.to_bytes(2, "big")
+            return b"\xff\xd8\xff\xe0\0\x04ab\xff" + sof + b"\0\x0b\x08" + size + b"\x01\x01\x11\0\xff\xda\0\x08\x01\x01\0\0\x3f\0picture\xff\xd9"
+
+        for good in (jpeg(1280, 800), jpeg(1280, 800, b"\xc2"), jpeg(640, 960)):
+            catalog.check_screenshot(good, ".jpg")
+        good = jpeg(1280, 800)
+        for bad in (b"", b"\xff\xd8\xff\xd9", b"<svg/>", good[:30], good[:-1], good + b"extra", jpeg(320, 200), jpeg(5000, 3000), jpeg(800, 1600), jpeg(2000, 100),
+                    good.replace(b"picture", b"p" * 1024**2)):
+            with self.subTest(bad=bad[:40]), self.assertRaises(ValueError):
+                catalog.check_screenshot(bad, ".jpg")
+        for data, kind in ((good, ".png"), ((catalog.ROOT / "icons/bloodmotion.png").read_bytes(), ".png")):
+            with self.assertRaises(ValueError):
+                catalog.check_screenshot(data, kind)
+        app = next(a for a in json.loads(catalog.build(1))["apps"] if a["name"] == "veintap")
+        self.assertEqual(app["screenshot"], hashlib.sha256((catalog.ROOT / "screenshots/veintap.jpg").read_bytes()).hexdigest() + ".jpg")
+
     @patch("catalog.subprocess.check_output")
     def test_icon_goes_with_its_project(self, diff):
-        for files in (b"registry/icons/bloodmotion.png\0", b"registry/apps/bloodmotion.json\0registry/icons/bloodmotion.png\0"):
+        for files in (b"registry/icons/bloodmotion.png\0", b"registry/apps/bloodmotion.json\0registry/icons/bloodmotion.png\0registry/screenshots/bloodmotion.jpg\0"):
             diff.return_value = files
             self.assertEqual(catalog.changed_apps("base", True), [catalog.ROOT / "apps/bloodmotion.json"])
 
@@ -86,7 +105,7 @@ class RegistryTest(unittest.TestCase):
         app = b"registry/apps/timbre-blood.json\0"
         diff.return_value = app
         self.assertEqual(catalog.changed_apps("base", True), [catalog.ROOT / "apps/timbre-blood.json"])
-        for extra in (b"registry/catalog.py\0", b"registry/icons/other.png\0", b"registry/icons/timbre-blood.svg\0"):
+        for extra in (b"registry/catalog.py\0", b"registry/icons/other.png\0", b"registry/icons/timbre-blood.svg\0", b"registry/screenshots/other.jpg\0", b"registry/screenshots/timbre-blood.gif\0"):
             diff.return_value = app + extra
             with self.assertRaisesRegex(ValueError, "one project"):
                 catalog.changed_apps("base", True)

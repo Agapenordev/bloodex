@@ -27,6 +27,8 @@ pub struct App {
     bundle: bool = false
     // SHA-256 of the icon that came with a submission.
     icon: str = ""
+    // The screenshot that came with one: its SHA-256, then .png or .jpg.
+    screenshot: str = ""
 }
 
 pub fn App.command(a: App) -> str {

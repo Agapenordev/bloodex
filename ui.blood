@@ -684,7 +684,7 @@ priv fn open_link(url: str) -> bool needs { std.sys.Process } {
     spawn("xdg-open", [url.clone()])
 }
 
-priv fn carry_out(mut s: Store, mut sh: ui.Window, exe: [u8], home: str, painter: std.sync.Channel<(u64, Vec<u8>)>, task: Task) needs { std.sys.Env, std.sys.Fs, std.sys.Process, ui.WindowHost } {
+priv fn carry_out(mut s: Store, mut sh: ui.Window, exe: [u8], home: str, painter: std.sync.Channel<(u64, Vec<u8>)>, gallery: std.sync.Channel<(u64, App)>, task: Task) needs { std.sys.Env, std.sys.Fs, std.sys.Process, ui.WindowHost } {
     match task {
         .Copy(text) => { if !sh.clipboard_write(text) { say(mut s, "Could not copy to the clipboard.") } }
         .Open(url) => { if !open_link(url) { say(mut s, "Could not open $url") } }
@@ -706,7 +706,16 @@ priv fn carry_out(mut s: Store, mut sh: ui.Window, exe: [u8], home: str, painter
                 return
             }
             s.preview_ratio = 0.0
-            let bytes = screenshot(exe, s.apps[i].name)
+            let app = s.apps[i].clone()
+            let bytes = if app.screenshot == "" { screenshot(exe, app.name) } else { std.sys.Fs.read(shot_file(home, app)) ?? [] }
+            if bytes.is_empty() && app.screenshot != "" {
+                // Its real height is known once it is here.
+                if gallery.try_send((i, move app)) is .Ok(_) {
+                    s.preview_ratio = 0.6
+                    s.loading = true
+                }
+                return
+            }
             if image.probe(bytes, image.Caps.default()) is .Some(head) {
                 if painter.try_send((i, move bytes)) is .Ok(_) {
                     s.preview_ratio = head.h.to_f32() / head.w.to_f32()
@@ -782,6 +791,7 @@ pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, Win, 
     let jobs = std.sync.Channel.new<(u64, bool, App)>(64)
     let done = std.sync.Channel.new<(u64, bool, str)>(64)
     let painter = std.sync.Channel.new<(u64, Vec<u8>)>(4)
+    let gallery = std.sync.Channel.new<(u64, App)>(4)
     let art = std.sync.Channel.new<(u64, Picture)>(64)
     let requests = std.sync.Channel.new<bool>(1)
     let catalogs = std.sync.Channel.new<(Option<Index>, str, Vec<Repo>)>(2)
@@ -836,6 +846,15 @@ pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, Win, 
                 let _ = art.try_send((i, decode(bytes)))
             }
         }
+        // Downloads have their own worker, so a slow connection never holds up the pictures that are here.
+        let collector = fork {
+            loop {
+                let .Ok(job) = try gallery.recv() else { break }
+                while gallery.try_recv() is .Ok(newer) { job = newer }
+                let (i, app) = job
+                let _ = art.try_send((i, decode(fetch_shot(home, app))))
+            }
+        }
         let wait: u64 = 0
         let moving = false
         while sh.poll_inputs_with(wait, mut events, mut scene, mut s, ui.OutlineText {}, { s, mut v => draw(s, mut v) }, { mut s, move m, move c => { update(mut s, move m, mut c); move c } }) {
@@ -855,7 +874,7 @@ pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, Win, 
             s.searching = focused
             let dirty = tick(mut s, start) || focus_changed
             for task in std.mem.take(mut s.todo) {
-                carry_out(mut s, mut sh, exe, home, painter, task)
+                carry_out(mut s, mut sh, exe, home, painter, gallery, task)
                 dirty = true
             }
             if s.refreshing && !checking {
@@ -926,7 +945,10 @@ pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, Win, 
                     dirty = true
                 } else if s.shown == .Some(i) {
                     if picture.w == 0 { s.preview_ratio = 0.0 }
-                    else { s.preview = upload(mut sh, s.preview, picture) }
+                    else {
+                        s.preview_ratio = picture.h.to_f32() / picture.w.to_f32()
+                        s.preview = upload(mut sh, s.preview, picture)
+                    }
                     s.loading = false
                     dirty = true
                 }
@@ -960,8 +982,10 @@ pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, Win, 
         std.tasks.Task.join_ok(move upgrader)
         std.sync.Channel.close(jobs)
         std.sync.Channel.close(painter)
+        std.sync.Channel.close(gallery)
         std.tasks.Task.join_ok(move worker)
         std.tasks.Task.join_ok(move studio)
+        std.tasks.Task.join_ok(move collector)
     }
     std.sync.Channel.release(move requests)
     std.sync.Channel.release(move catalogs)
@@ -970,6 +994,7 @@ pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, Win, 
     std.sync.Channel.release(move jobs)
     std.sync.Channel.release(move done)
     std.sync.Channel.release(move painter)
+    std.sync.Channel.release(move gallery)
     std.sync.Channel.release(move art)
     0
 }

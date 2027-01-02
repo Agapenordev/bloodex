@@ -68,7 +68,7 @@ Installs go to `AppData\Local\Bloodex`, one folder per version. `bin` holds a sm
 
 ## Catalog updates
 
-The app downloads `catalog.json` from this repository's `registry` release when it starts, or when you choose **Settings → Refresh now**. New listings appear right away. Changes to existing ones show up after a restart. An update never installs or upgrades anything. Icons of submitted projects come from `registry/icons` on `main`; the catalog lists each one's SHA-256, and a file that doesn't match is thrown away.
+The app downloads `catalog.json` from this repository's `registry` release when it starts, or when you choose **Settings → Refresh now**. New listings appear right away. Changes to existing ones show up after a restart. An update never installs or upgrades anything. Icons of submitted projects come from `registry/icons` on `main`; the catalog lists each one's SHA-256, and a file that doesn't match is thrown away. Their screenshots work the same way from `registry/screenshots`, but each is downloaded the first time its page is opened.
 
 The release is published by [`catalog.yml`](../.github/workflows/catalog.yml) after the owner merges a submission. [The registry guide](../registry/README.md) walks through reviewing one.
 

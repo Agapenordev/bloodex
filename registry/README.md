@@ -9,7 +9,8 @@ Suppose you maintain a Blood app called My Player. Start with a guide listing if
 1. Open [the registry's apps folder](https://github.com/Agapenordev/bloodex/tree/main/registry/apps). Choose **Add file → Create new file**. Name it `my-player.json`. Replace the sample values below, including both occurrences of `owner/my-player`.
 2. Choose **Commit changes**. GitHub makes a fork for you.
 3. If the project has an icon, open `registry/icons` in your fork on the same branch, choose **Add file → Upload files** and add `my-player.png`: square, 128 to 512 pixels wide, up to 100 KB.
-4. Open a pull request with base `main` and nothing else in it. Link the Blood source and instructions, then describe your Linux test and any limitations.
+4. If you want a screenshot on its page, do the same in `registry/screenshots` with `my-player.png` or `my-player.jpg`: 640 to 2560 pixels wide, up to 1 MB.
+5. Open a pull request with base `main` and nothing else in it. Link the Blood source and instructions, then describe your Linux test and any limitations.
 
 ```json
 {
@@ -28,11 +29,11 @@ Suppose you maintain a Blood app called My Player. Start with a guide listing if
 }
 ```
 
-From a local checkout, start with `git switch -c add-my-player origin/main`. After adding the file, run `python3 registry/catalog.py > /dev/null`, commit only the manifest and icon, and push your branch. The local command checks the schema. The pull request also checks that the project is public and that any release matches.
+From a local checkout, start with `git switch -c add-my-player origin/main`. After adding the file, run `python3 registry/catalog.py > /dev/null`, commit only the manifest and its pictures, and push your branch. The local command checks the schema. The pull request also checks that the project is public and that any release matches.
 
 ## Review and publish
 
-Open [pull requests](https://github.com/Agapenordev/bloodex/pulls). Select the submission and check **Files changed** for exactly one manifest and at most its icon, then **Checks** for the Catalog submission job. Review the public source, license, alternatives and setup requirements. For installs, compare the pinned filename, SHA-256, architecture and archive contents with the upstream release. Automated checks cannot establish whether software is safe.
+Open [pull requests](https://github.com/Agapenordev/bloodex/pulls). Select the submission and check **Files changed** for exactly one manifest and at most its icon and screenshot, then **Checks** for the Catalog submission job. Review the public source, license, alternatives and setup requirements. For installs, compare the pinned filename, SHA-256, architecture and archive contents with the upstream release. Automated checks cannot establish whether software is safe.
 
 For an AI-assisted review, give the reviewer the PR URL and ask it to compare the manifest with the README and release, flag unsupported claims, and report findings without running the upload or merging. Use **Review changes** to request corrections. The owner makes the final decision.
 

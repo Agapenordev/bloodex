@@ -87,11 +87,44 @@ test "a submitted icon is used only when it matches its checksum" {
         let file = icon_file(home, icon)
         std.sys.Fs.make_dir_all("${data_dir(home)}/icons") ?? ()
         std.sys.Fs.write("$file.part", std.bytes.of_str("something else")) ?? ()
-        keep_icon(home, icon)
+        keep_picture(file, icon)
         assert !(std.sys.Fs.exists(file) ?? true) && !(std.sys.Fs.exists("$file.part") ?? true)
         std.sys.Fs.write("$file.part", data) ?? ()
-        keep_icon(home, icon)
+        keep_picture(file, icon)
         assert (std.sys.Fs.read(file) ?? []) == data
         assert icon_art([], home, "no-such-project", icon, 96).w == 256
+    }
+}
+
+test "a screenshot is named by its checksum and type" {
+    let a = submission()
+    let sha = a.sha.clone()
+    for name in ["$sha.png", "$sha.jpg"] {
+        a.screenshot = name.clone()
+        assert valid_entry(a)
+    }
+    for name in [sha.clone(), "$sha.svg", "$sha.jpeg", "../$sha.png", "${sha[0..63]}/.png", "${sha[0..61]}../.png"] {
+        a.screenshot = name.clone()
+        assert !valid_entry(a)
+    }
+}
+
+test "an installed project gets its new pictures but keeps its release" {
+    provide { std.sys.Host } {
+        let .Ok(dir) = try std.r#test.TempDir.with_prefix("pictures") else { assert false; return }
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let home = dir.path()
+        let a = submission()
+        a.kind = "CLI"
+        let _ = save_index(home, std.json.encode(Index { schema: 1, revision: 1, apps: [a.clone()] })) catch { _ => { assert false; return } }
+        std.sys.Fs.make_dir_all(std.path.parent(a.path(home)) ?? "") ?? ()
+        if on_windows() { std.sys.Fs.write(a.path(home), std.bytes.of_str(launcher(a))) ?? () }
+        else { std.sys.Fs.symlink(target(a, home), a.path(home)) ?? () }
+        assert managed(a, home)
+        let newer = a.clone()
+        newer.version = "2.0"
+        newer.screenshot = "${a.sha}.jpg"
+        let index = save_index(home, std.json.encode(Index { schema: 1, revision: 2, apps: [newer.clone()] })) catch { _ => { assert false; return } }
+        assert index.apps[0].version == "1.0" && index.apps[0].screenshot == newer.screenshot
     }
 }

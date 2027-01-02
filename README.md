@@ -31,7 +31,7 @@ It lists 161 projects today. 93 of them install with one click.
 
 **Installs carefully.** Downloads are pinned to a SHA-256 checksum. If it doesn't match, nothing is installed. Apps go in your home folder, existing commands are left alone, and setup scripts inside archives are never run. You can remove an app from the same page you installed it.
 
-**Works offline.** The catalog, icons and screenshots are inside the program. You only need a connection to install something or refresh the list.
+**Works offline.** The catalog, icons and most screenshots are inside the program. You only need a connection to install something, refresh the list, or see the screenshot of a submitted project for the first time.
 
 ## Get it
 
@@ -85,7 +85,7 @@ bloodex update              # get the newest Bloodex
 
 If it's written in Blood and the source is public, it can be listed.
 
-1. Add one small JSON file to [`registry/apps`](registry/apps), and an icon to [`registry/icons`](registry/icons) if it has one.
+1. Add one small JSON file to [`registry/apps`](registry/apps), an icon to [`registry/icons`](registry/icons) and a screenshot to [`registry/screenshots`](registry/screenshots) if it has them.
 2. Open a pull request.
 
 The [submission guide](registry/CONTRIBUTING.md) has the format, an example to copy and a badge for your README if you'd like one. A maintainer reads the source and checks the claims before merging. That review isn't a security audit, so still look at a project before you trust it.

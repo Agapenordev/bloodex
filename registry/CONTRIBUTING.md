@@ -10,7 +10,7 @@ A badge for your README is optional. If you'd like one:
 [![Listed on Bloodex](https://img.shields.io/badge/Listed_on-Bloodex-d3263f)](https://github.com/Agapenordev/bloodex)
 ```
 
-Fork this repository and add only `registry/apps/<name>.json`, plus an icon if you have one. Use [Timbre Blood](apps/timbre-blood.json) as a guide example. Give the primary alternative its product spelling, such as `Discord` or `Spotify`. Describe account, hardware and runtime requirements in `note`. Say when a client still needs the original service.
+Fork this repository and add only `registry/apps/<name>.json`, plus an icon and a screenshot if you have them. Use [Timbre Blood](apps/timbre-blood.json) as a guide example. Give the primary alternative its product spelling, such as `Discord` or `Spotify`. Describe account, hardware and runtime requirements in `note`. Say when a client still needs the original service.
 
 For a direct install, use this format and replace the example values with a real Linux x86-64 release. The tag must be `v<version>`.
 
@@ -44,4 +44,6 @@ For a guide, omit `sha`, `asset` and `folder`. Use an empty version and set `gui
 
 To give the project its own icon, add `registry/icons/<name>.png` in the same pull request: a square PNG, 128 to 512 pixels wide and up to 100 KB. Use the project's real icon, and leave it out if there isn't one; Bloodex draws one instead.
 
-Run `python3 registry/catalog.py > /dev/null` to check the catalog locally. Open one pull request against `main`. Link your README, Blood sources and any release. Describe what you tested. Checks validate the manifest and icon, that the project is public, and any release digest. Maintainers review the source, package contents, claims and requirements before deciding whether to merge. A listing is not a security guarantee.
+To show a screenshot on the project's page, in the app and on the website, add `registry/screenshots/<name>.png` or `<name>.jpg`: one PNG or JPEG, 640 to 2560 pixels wide and up to 1 MB. A landscape picture of the real program works best. Leave out anything private, such as names, messages or file paths. Without one, the page just has no picture.
+
+Run `python3 registry/catalog.py > /dev/null` to check the catalog locally. Open one pull request against `main`. Link your README, Blood sources and any release. Describe what you tested. Checks validate the manifest and pictures, that the project is public, and any release digest. Maintainers review the source, package contents, claims and requirements before deciding whether to merge. A listing is not a security guarantee.

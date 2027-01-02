@@ -3,6 +3,7 @@ namespace bloodex
 priv const REGISTRY: str = "https://github.com/Agapenordev/bloodex"
 priv const LIMIT: u64 = 2_097_152
 priv const ICONS: str = "https://raw.githubusercontent.com/Agapenordev/bloodex/main/registry/icons"
+priv const SHOTS: str = "https://raw.githubusercontent.com/Agapenordev/bloodex/main/registry/screenshots"
 
 @derive(std.Json)
 priv struct Index {
@@ -38,6 +39,10 @@ priv fn valid_entry(a: App) -> bool {
     for line in a.features { if !plain(line, 140) { return false } }
     if a.example != "" && !plain(a.example, 160) || a.output.len() > 1500 { return false }
     if a.icon != "" && (a.icon.len() != 64 || !std.enc.is_lower_hex(a.icon)) { return false }
+    if a.screenshot != "" {
+        if a.screenshot.len() != 68 || !std.enc.is_lower_hex(a.screenshot[0..64]) { return false }
+        if !a.screenshot.ends_with(".png") && !a.screenshot.ends_with(".jpg") { return false }
+    }
     if a.guide != "" {
         let root = "https://github.com/${a.repo}"
         return (a.guide == root || a.guide == "$root#install" || a.guide == "$root#readme" || a.kind == "Web app" && a.guide == "https://${repo[0]}.github.io/${repo[1]}/") &&
@@ -86,7 +91,13 @@ priv fn save_index(home: str, data: str) -> Index needs { std.sys.Fs } fails { P
     for old in prior.apps {
         if !managed(old, home) { continue }
         let found = for i in 0..fresh.apps.len() {
-            if fresh.apps[i].name == old.name { fresh.apps[i] = old.clone(); break true }
+            if fresh.apps[i].name == old.name {
+                let kept = old.clone()
+                kept.icon = fresh.apps[i].icon.clone()
+                kept.screenshot = fresh.apps[i].screenshot.clone()
+                fresh.apps[i] = move kept
+                break true
+            }
         } else { false }
         if !found { fresh.apps.push(old.clone()) }
     }
@@ -115,13 +126,27 @@ priv fn fetch_icons(exe: [u8], home: str, apps: Vec<App>) needs { std.sys.Fs, st
     }
     if wanted.is_empty() || (try std.sys.Fs.make_dir_all("${data_dir(home)}/icons")).is_err() { return }
     let _ = try std.sys.run_bytes(cmd, 4096)
-    for icon in wanted { keep_icon(home, icon) }
+    for icon in wanted { keep_picture(icon_file(home, icon), icon) }
 }
 
-priv fn keep_icon(home: str, icon: str) needs { std.sys.Fs } {
-    let file = icon_file(home, icon)
+// A finished download, if it is the file that the catalog names. Anything else is thrown away.
+priv fn keep_picture(file: str, sha: str) needs { std.sys.Fs } {
     let data = std.sys.Fs.read("$file.part") ?? []
-    if std.enc.hex_str(std.crypto.sha256(data)) == icon { std.sys.Fs.rename("$file.part", file) ?? () } else { std.sys.Fs.remove("$file.part") ?? () }
+    if std.enc.hex_str(std.crypto.sha256(data)) == sha { std.sys.Fs.rename("$file.part", file) ?? () } else { std.sys.Fs.remove("$file.part") ?? () }
+}
+
+priv fn shot_file(home: str, app: App) -> str { "${data_dir(home)}/screenshots/${app.screenshot}" }
+
+// Downloads a submitted screenshot the first time its page is opened. Empty if that fails.
+priv fn fetch_shot(home: str, app: App) -> Vec<u8> needs { std.sys.Fs, std.sys.Process } {
+    let file = shot_file(home, app)
+    if (try std.sys.Fs.make_dir_all("${data_dir(home)}/screenshots")).is_err() { return [] }
+    let cmd = std.sys.command("curl")
+    cmd.args = ["-q", "--fail", "--silent", "--location", "--proto", "=https", "--max-time", "15", "--max-filesize", "1048576",
+                "--output", "$file.part", "$SHOTS/${app.name}${app.screenshot[64..68]}"]
+    let _ = try std.sys.run_bytes(cmd, 4096)
+    keep_picture(file, app.screenshot[0..64])
+    std.sys.Fs.read(file) ?? []
 }
 
 // The new catalog, or the reason there isn't one.

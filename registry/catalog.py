@@ -62,17 +62,40 @@ def validate(app):
         require(app["asset"].endswith(".tar.gz") and len(folder) <= 200 and folder.endswith("/") and all(map(component, folder[:-1].split("/"))), "Invalid archive folder")
 
 
-def check_icon(data):
-    require(len(data) <= 100 * 1024 and data[:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR", "An icon must be a PNG of up to 100 KB")
-    width, height = (int.from_bytes(data[i:i + 4], "big") for i in (16, 20))
-    require(width == height and 128 <= width <= 512, "An icon must be square, 128 to 512 pixels wide")
+def png_size(data):
+    require(data[:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR", "Expected a PNG picture")
     at, kind = 8, b""
     while kind != b"IEND":
         size, kind = int.from_bytes(data[at:at + 4], "big"), data[at + 4:at + 8]
         end = at + 8 + size
-        require(end + 4 <= len(data) and zlib.crc32(data[at + 4:end]) == int.from_bytes(data[end:end + 4], "big"), "The icon is damaged")
+        require(end + 4 <= len(data) and zlib.crc32(data[at + 4:end]) == int.from_bytes(data[end:end + 4], "big"), "The picture is damaged")
         at = end + 4
-    require(at == len(data), "The icon has extra data after the picture")
+    require(at == len(data), "The picture file has extra data after the picture")
+    return tuple(int.from_bytes(data[i:i + 4], "big") for i in (16, 20))
+
+
+def jpeg_size(data):
+    require(data[:2] == b"\xff\xd8" and data[-2:] == b"\xff\xd9", "Expected a JPEG picture")
+    at, size = 2, None
+    while size is None or data[at + 1] != 0xDA:  # the picture itself starts at DA
+        require(at + 9 <= len(data) and data[at] == 0xFF, "The picture is damaged")
+        if data[at + 1] in (0xC0, 0xC1, 0xC2):
+            size = int.from_bytes(data[at + 7:at + 9], "big"), int.from_bytes(data[at + 5:at + 7], "big")
+        at += 2 + int.from_bytes(data[at + 2:at + 4], "big")
+        require(at + 2 <= len(data), "The picture is damaged")
+    return size
+
+
+def check_icon(data):
+    require(len(data) <= 100 * 1024, "An icon can be up to 100 KB")
+    width, height = png_size(data)
+    require(width == height and 128 <= width <= 512, "An icon must be square, 128 to 512 pixels wide")
+
+
+def check_screenshot(data, kind):
+    require(len(data) <= 1024**2, "A screenshot can be up to 1 MB")
+    width, height = png_size(data) if kind == ".png" else jpeg_size(data)
+    require(640 <= width <= 2560 and width / 4 <= height <= width * 1.5, "A screenshot must be 640 to 2560 pixels wide, and not much taller than wide")
 
 
 def github(path):
@@ -104,6 +127,7 @@ def build(revision, submissions=()):
     seen = set((ROOT / "reserved.txt").read_text().splitlines())
     apps = []
     icons = {path.name: path for path in (ROOT / "icons").iterdir()}
+    shots = {path.name: path for path in (ROOT / "screenshots").iterdir()}
     for path in sorted((ROOT / "apps").iterdir()):
         require(not path.is_symlink() and path.is_file() and path.stat().st_size <= 16384, f"Invalid file {path.name}")
         app = json.loads(path.read_text(), object_pairs_hook=unique)
@@ -119,8 +143,17 @@ def build(revision, submissions=()):
             data = icon.read_bytes()
             check_icon(data)
             app["icon"] = hashlib.sha256(data).hexdigest()
+        for kind in (".jpg", ".png"):
+            shot = shots.pop(name + kind, None)
+            if shot:
+                require("screenshot" not in app, f"{name} has two screenshots. Keep one")
+                require(not shot.is_symlink() and shot.is_file(), f"Invalid screenshot {shot.name}")
+                data = shot.read_bytes()
+                check_screenshot(data, kind)
+                app["screenshot"] = hashlib.sha256(data).hexdigest() + kind
         apps.append(app)
     require(not icons, f"No project for {sorted(icons)}. Name an icon after its project, like my-player.png")
+    require(not shots, f"No project for {sorted(shots)}. Name a screenshot after its project, like my-player.png or my-player.jpg")
     feed = json.dumps(dict(schema=1, revision=revision, apps=apps), ensure_ascii=False, separators=(",", ":")).encode()
     require(len(feed) <= 2097152 and len(apps) <= 2000, "Registry exceeds client limits")
     return feed
@@ -140,11 +173,11 @@ def for_old_apps(feed):
 def changed_apps(base, single):
     command = ["git", "diff", "--name-only", "--no-renames", "-z", base, "HEAD"]
     files = subprocess.check_output(command, cwd=ROOT.parent).decode().split("\0")[:-1]
-    found = [re.fullmatch(r"registry/(?:apps/([a-z0-9._-]+)\.json|icons/([a-z0-9._-]+)\.png)", f) for f in files]
-    names = sorted({m[1] or m[2] for m in found if m})
+    found = [re.fullmatch(r"registry/(?:apps/([a-z0-9._-]+)\.json|icons/([a-z0-9._-]+)\.png|screenshots/([a-z0-9._-]+)\.(?:png|jpg))", f) for f in files]
+    names = sorted({m[1] or m[2] or m[3] for m in found if m})
     paths = [ROOT / "apps" / (name + ".json") for name in names]
     if single:
-        require(all(found) and len(paths) == 1 and paths[0].is_file(), "Submit one project: its app manifest, and its icon if it has one")
+        require(all(found) and len(paths) == 1 and paths[0].is_file(), "Submit one project: its app manifest, and its icon and screenshot if it has them")
     return paths
 
 

@@ -2,7 +2,7 @@ name: Catalog
 on:
   pull_request:
     branches: [main]
-    paths: ['registry/apps/**', 'registry/icons/**']
+    paths: ['registry/apps/**', 'registry/icons/**', 'registry/screenshots/**']
   push:
     paths: ['registry/**', '.github/workflows/catalog.yml']
     branches: [main]
