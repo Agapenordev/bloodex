@@ -56,6 +56,7 @@ c58ca228bc07e2583a0cbac3285b0cf417d3ba1729e5cf3b3363e1a0eada4e15  bmd.svg  https
 296bd70579e9815cb93bf4329de6db9c3d5df8ed952bc96fba2cc879e88a25bc  discord.blood.svg  https://raw.githubusercontent.com/infinitytmbots/discord.blood/v0.7.0/docs/assets/favicon.svg
 fb69e4d9e0e2f61aa238fbbe12b0e781295e07802954548bc0ae064ce32931d0  dora.svg  https://raw.githubusercontent.com/butttons/dora/v3.2.1/assets/icon.svg
 4196b357dbf6982a9c2c98f212e4a149c42a0722bd8b9b6af60a7d1532c8c91f  duniya.svg  https://raw.githubusercontent.com/Belweave/duniya/6e05e017dd4cea66bc62daa6aaba1bbe8e67cbb0/site/brand/basin-on-red.svg
+b788143a5fca7f7ce76fd05dcb2500ee65c4211892fa498c4fe08f4583606817  fleam.png  https://raw.githubusercontent.com/anartz/Fleam-Code-Editor/d4fc1c29bb6e5628b38b1ba16e790aa4b7ddebf2/docs/logo.png
 9c3bf0bac1aa22a5674da939e12d4fb1fe23d11d9288ab03186ece0210de419b  flex.svg  https://raw.githubusercontent.com/AZGDO/flex/cc1adc0780abdbc714151bc8d57a04ecd625b37a/assets/icons/flex-icon-1024.svg
 b9a2f0b7b08796e32d89d6e9a7de388f1ed85eb91dedfe84cea3ccb5c2e420a7  flowscope.svg  https://raw.githubusercontent.com/pondpilot/flowscope/26378865c560fec4df3d318a6e34f1e7546a0681/app/public/favicon.svg
 724c827ab5d8f52e1141e3894c0371b6c6417365e7f6963737bdc34d468809c6  fullbleed.png  https://raw.githubusercontent.com/afomera/fullbleed/v0.6.0/linux/fullbleed.png

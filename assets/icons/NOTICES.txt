@@ -10513,3 +10513,13 @@ TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
    of your accepting any such warranty or additional liability.
 
 END OF TERMS AND CONDITIONS
+
+
+------------------------
+
+fleam.png
+https://raw.githubusercontent.com/anartz/Fleam-Code-Editor/d4fc1c29bb6e5628b38b1ba16e790aa4b7ddebf2/docs/logo.png
+
+Fleam Code Editor · © 2026 anartz
+https://github.com/anartz/Fleam-Code-Editor
+GNU General Public License, version 3 or later. The full text of version 3 is under baku.png above.

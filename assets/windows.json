@@ -21,6 +21,20 @@
   "path": ""
  },
  {
+  "name": "bbat",
+  "version": "0.1.0",
+  "asset": "bbat-0.1.0-windows-x64.zip",
+  "sha": "704c1a1f11fe0c02d3706331b23170470bb8d65dbf7bc1566d81b3c572fba1ac",
+  "path": "bbat.exe"
+ },
+ {
+  "name": "bbench",
+  "version": "0.1.0",
+  "asset": "bbench-0.1.0-windows-x64.zip",
+  "sha": "d5a464637a1960d9f7d93e3d260f3608d2e68f90f840aff6708843c71032e120",
+  "path": "bbench.exe"
+ },
+ {
   "name": "bcsv",
   "version": "0.1.3",
   "asset": "bcsv-0.1.3-windows-x64.zip",
@@ -49,6 +63,13 @@
   "path": "bfd.exe"
  },
  {
+  "name": "bfzf",
+  "version": "0.1.0",
+  "asset": "bfzf-0.1.0-windows-x64.zip",
+  "sha": "bd353e058f03ada7af6d0ff993ab97cfd160f40bcacb5b3b1f7d6669308209c6",
+  "path": "bfzf.exe"
+ },
+ {
   "name": "bgrep",
   "version": "0.1.9",
   "asset": "bgrep-0.1.9-windows-x64.zip",
@@ -70,11 +91,25 @@
   "path": "bleedability-v0.1.0-windows-x86_64/bleedability.exe"
  },
  {
+  "name": "blood-loc",
+  "version": "0.1.0",
+  "asset": "blood-loc-0.1.0-windows-x64.zip",
+  "sha": "c2194390f5fa392e78a927da96dc8e84bb2f5ec3248f159a1e7fb25848cc1ad8",
+  "path": "blood-loc.exe"
+ },
+ {
   "name": "blood-office",
   "version": "0.16.0",
   "asset": "blood-office-windows-x86_64.zip",
   "sha": "39f371ad4607f6a3b259d392bffe2be63ce45fb887714e533e2a4474e7108195",
   "path": "blood-office-windows-x86_64/blood-office.exe"
+ },
+ {
+  "name": "blood-sd",
+  "version": "0.1.0",
+  "asset": "blood-sd-0.1.0-windows-x64.zip",
+  "sha": "6f448b5f9524598b053fdf5dafe1d1955c65b2d2665ed83ff847ab072ce13d71",
+  "path": "blood-sd.exe"
  },
  {
   "name": "blood-tools",
@@ -168,6 +203,13 @@
   "path": "BottleBeats.exe"
  },
  {
+  "name": "bsed",
+  "version": "0.1.0",
+  "asset": "bsed-0.1.0-windows-x64.zip",
+  "sha": "885fe322165430777a2834d0d329505540afc6ee7fd6d5a55459b75b8e106bca",
+  "path": "bsed.exe"
+ },
+ {
   "name": "bsort",
   "version": "0.1.2",
   "asset": "bsort-0.1.2-windows-x64.zip",
@@ -182,11 +224,25 @@
   "path": "btoml.exe"
  },
  {
+  "name": "bwc",
+  "version": "0.1.0",
+  "asset": "bwc-0.1.0-windows-x64.zip",
+  "sha": "709e5136d7972d29398bd72199dbcc470cb5de44ec23c22324a58384613dabaa",
+  "path": "bwc.exe"
+ },
+ {
   "name": "coagula",
   "version": "0.3.0",
   "asset": "coagula-v0.3.0-windows-x86_64.zip",
   "sha": "d3c7fd5f7640f0a597badd0c8a7cfde945d1b9b7b8a255fec9cc5f7736def2e7",
   "path": "coagula-v0.3.0-windows-x86_64/coagula.exe"
+ },
+ {
+  "name": "fleam",
+  "version": "1.1.8",
+  "asset": "Fleam-windows.zip",
+  "sha": "4ca8b1474e8f8b76e4a6087bd55c71733f633dcdd0b86a848efd5d8d1bf9e17a",
+  "path": "Fleam/fleam.exe"
  },
  {
   "name": "flex",

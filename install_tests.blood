@@ -38,7 +38,7 @@ test "expanded catalog includes pinned releases and source guides" {
         assert a.summary != "" && a.note != ""
         assert a.source().starts_with("https://")
         if a.name == "switchblade" { release = a.kind == "Desktop" && a.sha.len() == 64 }
-        if a.name == "bbat" { source_guide = a.guide != "" && a.sha == "" && a.matches("Anomaly") }
+        if a.name == "bhash" { source_guide = a.guide != "" && a.sha == "" && a.matches("Anomaly") }
     }
     assert release && source_guide
 }

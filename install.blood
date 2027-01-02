@@ -40,13 +40,14 @@ pub fn executable(a: App, archive: [u8]) -> Vec<u8> fails { Problem } {
 priv fn bundled(a: App) -> bool { if on_windows() { return a.asset.ends_with(".zip") };  (a.kind == "Desktop" || a.bundle) && (a.asset == "" || a.asset.ends_with(".tar.gz")) }
 
 priv fn download(a: App) -> Vec<u8> needs { std.sys.Process } fails { Problem } {
-    if bundled(a) { fetch(a.url(), a.name, 134_217_728, "180")? } else { fetch(a.url(), a.name, 33_554_432, "90")? }
+    if bundled(a) { fetch(a.url(), a.name, 134_217_728, "600")? } else { fetch(a.url(), a.name, 33_554_432, "90")? }
 }
 
 priv fn fetch(url: str, what: str, max: u64, secs: str) -> Vec<u8> needs { std.sys.Process } fails { Problem } {
     let cmd = std.sys.command("curl")
     cmd.args = ["-q", "--fail", "--silent", "--show-error", "--location", "--proto", "=https",
-                "--max-time", secs.clone(), "--max-filesize", "$max", url.clone()]
+                "--max-time", secs.clone(), "--speed-limit", "1000", "--speed-time", "30",
+                "--max-filesize", "$max", url.clone()]
     let .Ok(result) = try std.sys.run_bytes(cmd, max) else {
         fail Problem { message: "Could not run curl. Check that it is installed." }
     }
@@ -110,7 +111,7 @@ pub fn publish(a: App, home: str, data: [u8]) needs { std.sys.Fs } fails { std.s
 // enter a newly created private directory. Never follow archive links or run setup scripts.
 pub fn bundle(a: App, home: str, archive: [u8]) needs { std.sys.Fs } fails { Problem, std.sys.IoError } {
     verify(a, archive)?
-    let bytes = std.compress.gzip.decompress(archive, 201_326_592) ?? []
+    let bytes = std.compress.gzip.decompress(archive, 268_435_456) ?? []
     let root = storage(a, home)
     std.sys.Fs.make_dir_all("$home/.local/bin")?
     std.sys.Fs.make_dir_all(data_dir(home))?

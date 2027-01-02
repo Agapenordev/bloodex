@@ -744,22 +744,28 @@ pub fn catalog() -> Vec<App> {
             example: ""
         },
         App {
-            name: "bbat", version: "", group: "Files", alternative: "bat • cat"
-            summary: "Syntax-highlighting cat with Git change marks.", note: "Build from the Blood repository with blood build bbat.main -o bbat, then run the bbat binary."
-            kind: "Source", guide: "https://github.com/anomalyco/blood/tree/dev/apps/bbat#readme", instead: "bat"
-            example: ""
+            name: "bbat", version: "0.1.0", group: "Files", alternative: "bat • cat"
+            summary: "Syntax-highlighting cat with Git change marks.", example: "bbat -n demo.blood"
+            note: "Follows the command line of bat. Colors and the margin turn off by themselves when the output goes to a pipe."
+            sha: "33d3fedb5711a92d859884d625bc4c3256f2dcb05962679132e0fbe841345145"
+            instead: "bat"
+            output: "   1 namespace demo\n   2\n   3 pub fn greet(name: str) -> str {\n   4     // Say hello.\n   5     \"Hello, $$name\"\n   6 }"
         },
         App {
-            name: "bbench", version: "", group: "System", alternative: "hyperfine"
-            summary: "Benchmark commands with interleaved runs and statistical summaries.", note: "Build with blood build bbench.main -o bbench. Reports use stdout and exit-code checks between runs."
-            kind: "Source", guide: "https://github.com/anomalyco/blood/tree/dev/apps/bbench#readme", instead: "hyperfine"
-            example: ""
+            name: "bbench", version: "0.1.0", group: "System", alternative: "hyperfine"
+            summary: "Benchmark commands with interleaved runs and statistical summaries.", example: "bbench -q -r 20 'sleep 0.01' 'sleep 0.02'"
+            note: "Runs the commands directly, without a shell. Add --shell sh when a command needs pipes or redirects."
+            sha: "1b6c6367ff5c2e842ad3930cab80486328fe54b40d0815dc7a86d6547086c95b"
+            instead: "hyperfine"
+            output: "Command        Median ± MAD               95% CI         Mean ± σ   IQR (p25–p75)       p95    CV         Min … Max  Welch p  Peak RSS   CPU (usr/sys)       Bin (strip)  Parity              Relative\n──────────  ───────────────  ───────────────────  ───────────────  ──────────────  ────────  ────  ────────────────  ───────  ────────  ──────────────  ────────────────  ────────  ──────────────────\nsleep 0.01  11.47 ± 0.07 ms  [11.41 .. 11.52 ms]  11.49 ± 0.21 ms  11.40–11.55 ms  11.70 ms  1.8%  11.17 … 12.18 ms        —  2.12 MiB  0.00 / 1.21 ms  34.5 KiB (dyn:1)  BASELINE    1.00x (baseline)\nsleep 0.02  21.43 ± 0.08 ms  [21.38 .. 21.50 ms]  21.45 ± 0.15 ms  21.37–21.51 ms  21.73 ms  0.7%  21.12 … 21.79 ms  < 0.001  2.12 MiB  0.00 / 1.20 ms  34.5 KiB (dyn:1)  PASS      0.53x [0.53..0.54]"
         },
         App {
-            name: "bfzf", version: "", group: "Files", alternative: "fzf"
-            summary: "Filter lines from stdin with fuzzy scoring.", note: "Build with blood build bfzf.main -o bfzf. This is a non-interactive filter for pipes rather than an interactive picker."
-            kind: "Source", guide: "https://github.com/anomalyco/blood/tree/dev/apps/bfzf#readme", instead: "fzf"
-            example: ""
+            name: "bfzf", version: "0.1.0", group: "Files", alternative: "fzf"
+            summary: "Filter lines from stdin with fuzzy scoring.", example: "bfzf an < fruit.txt"
+            note: "Filters lines and exits. It has no interactive picker, so it does not replace fzf in key bindings."
+            sha: "2379bfde88e86cf4870a21a3fc20ddc8019cb24b17d67cc044bcbbb58f513e71"
+            instead: "fzf"
+            output: "banana"
         },
         App {
             name: "bhash", version: "", group: "Data", alternative: "sha256sum • b3sum"
@@ -768,16 +774,20 @@ pub fn catalog() -> Vec<App> {
             example: ""
         },
         App {
-            name: "blood-loc", version: "", group: "Dev", alternative: "tokei • scc"
-            summary: "Count code lines and languages in a source tree.", note: "Build with blood build blood_loc.main -o blood-loc. Supports language breakdowns and JSON output."
-            kind: "Source", guide: "https://github.com/anomalyco/blood/tree/dev/apps/blood-loc#readme", instead: "tokei"
-            example: ""
+            name: "blood-loc", version: "0.1.0", group: "Dev", alternative: "tokei • scc"
+            summary: "Count code lines and languages in a source tree.", example: "blood-loc ."
+            note: "Skips files listed in .gitignore. Counts can differ a little from tokei, because every counter reads comments in its own way."
+            sha: "81deef3fecc5b0fc7b1be2b17671e3f8b966546c2571bec058fab9747e9fbe2f"
+            instead: "tokei"
+            output: "=====================================================\nLanguage  Files  Lines  Code  Comments  Blanks  Bytes\n-----------------------------------------------------\nBlood         1      6     4         1       1     88\n=====================================================\nTotal         1      6     4         1       1     88\n====================================================="
         },
         App {
-            name: "blood-sd", version: "", group: "Text", alternative: "sd"
-            summary: "Find and replace text across stdin or files.", note: "Build with blood build blood_sd.main -o blood-sd. In-place replacement uses atomic temporary-file rename; test patterns on copies first."
-            kind: "Source", guide: "https://github.com/anomalyco/blood/tree/dev/apps/blood-sd#readme", instead: "sd"
-            example: ""
+            name: "blood-sd", version: "0.1.0", group: "Text", alternative: "sd"
+            summary: "Find and replace text across stdin or files.", example: "blood-sd -p pear plum fruit.txt"
+            note: "Writes changes into the file unless you add -p for a preview. Try a pattern with -p first."
+            sha: "e9464ba36e2ac839a9f84e2ffbb0c0fd59380ec6968644ef5f4f1fe1547b6c5a"
+            instead: "sd"
+            output: "--- fruit.txt\n+++ fruit.txt\n@@ -1,3 +1,3 @@\n-pear\n+plum\n apple\n banana"
         },
         App {
             name: "bproto", version: "", group: "Dev", alternative: "protoc"
@@ -786,10 +796,12 @@ pub fn catalog() -> Vec<App> {
             example: ""
         },
         App {
-            name: "bsed", version: "", group: "Text", alternative: "sed"
-            summary: "Stream-edit text with POSIX and GNU sed syntax.", note: "Build with blood build bsed.main -o bsed. Check scripts that rely on unusual locale or extension behavior."
-            kind: "Source", guide: "https://github.com/anomalyco/blood/tree/dev/apps/bsed#readme", instead: "sed"
-            example: ""
+            name: "bsed", version: "0.1.0", group: "Text", alternative: "sed"
+            summary: "Stream-edit text with POSIX and GNU sed syntax.", example: "bsed 's/apple/cherry/' fruit.txt"
+            note: "Follows POSIX and GNU sed. Check scripts that depend on your language settings or rare extensions."
+            sha: "73d267fad41e548fc797e638a8c3ba42705c245b698d84ebbf460b2b686442be"
+            instead: "sed", familiar: true
+            output: "pear\ncherry\nbanana"
         },
         App {
             name: "bsqlite", version: "", group: "Data", alternative: "sqlite3"
@@ -798,10 +810,12 @@ pub fn catalog() -> Vec<App> {
             example: ""
         },
         App {
-            name: "bwc", version: "", group: "Text", alternative: "wc"
-            summary: "Count lines, words, bytes and UTF-8 characters.", note: "Build with blood build bwc.main -o bwc. Supports -l, -w, -c, -m and -L."
-            kind: "Source", guide: "https://github.com/anomalyco/blood/tree/dev/apps/bwc#readme", instead: "wc"
-            example: ""
+            name: "bwc", version: "0.1.0", group: "Text", alternative: "wc"
+            summary: "Count lines, words, bytes and UTF-8 characters.", example: "bwc fruit.txt demo.blood"
+            note: "Supports -l, -w, -c, -m and -L."
+            sha: "b5a7e301dda310afa32bf07ce8f39401151adfb10beb596538207c45639cc6ba"
+            instead: "wc", familiar: true
+            output: "  3   3  18 fruit.txt\n  6  15  88 demo.blood\n  9  18 106 total"
         },
         App {
             name: "bterm", version: "", group: "Desktop", alternative: "Alacritty • GNOME Terminal"
@@ -1224,9 +1238,10 @@ pub fn catalog() -> Vec<App> {
         App {
             name: "fleam", title: "Fleam", kind: "Desktop", group: "Desktop"
             summary: "Edit Blood projects and open a local web preview."
-            note: "The upstream release includes a separate editor package and compiler downloads. Follow the setup instructions for your platform."
+            note: "A 117 MB download, because it brings its own Blood compiler. Running programs also needs clang, which Fleam offers to install and asks your password for."
             alternative: "VS Code", instead: "VS Code"
-            repo: "anartz/Fleam-Code-Editor", version: "", guide: "https://github.com/anartz/Fleam-Code-Editor#readme"
+            version: "1.1.8", repo: "anartz/Fleam-Code-Editor", asset: "Fleam-linux.tar.gz", folder: "Fleam/"
+            sha: "d12715c525788c81d70cf08f54437fb2573e7c66a86e4a69bd7091e2c61f1231"
             example: ""
         },
         App {
