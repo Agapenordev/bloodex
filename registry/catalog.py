@@ -112,13 +112,14 @@ def github(path):
         return json.load(result)
 
 
-def check_submission(app):
+def check_release(app, submitted=True):
     repo = app["repo"]
     if not repo:
         if not app.get("guide"):
-            with urllib.request.urlopen(f"https://anoma.ly/release/{app['name']}/cli/stable.json", timeout=15) as result:
-                release = json.load(result)["release"]
-            require(release["version"] == app["version"] and release["targets"]["linux-x64-baseline"]["sha256"] == app["sha"], "Anomaly release or digest mismatch")
+            # Anomaly's index only lists the newest version, and the pinned one may be older, so this asks for the file itself.
+            url = f"https://anoma.ly/release/{app['name']}/files/{app['sha']}/{app.get('asset') or '{name}-{version}-linux-x64-baseline.tar.gz'.format(**app)}"
+            with urllib.request.urlopen(url, timeout=30) as result:
+                require(hashlib.sha256(result.read(32 * 1024**2)).hexdigest() == app["sha"], "Anomaly release or digest mismatch")
         return
     github(repo)  # fails unless the project is public
     if not app.get("guide"):
@@ -126,7 +127,7 @@ def check_submission(app):
         asset = next((a for a in release["assets"] if a["name"] == app["asset"]), None)
         require(asset and asset.get("digest") == "sha256:" + app["sha"], "GitHub release asset or digest mismatch")
         bundle = (app["kind"] == "Desktop" or app.get("bundle")) and app["asset"].endswith(".tar.gz")
-        require(asset["size"] <= (64 if bundle else 32) * 1024**2, "Asset exceeds download limit")
+        require(asset["size"] <= ((64 if submitted else 128) if bundle else 32) * 1024**2, "Asset exceeds download limit")
 
 
 def unique(pairs):
@@ -231,12 +232,12 @@ def build(revision, submissions=(), strict=False):
         app = json.loads(path.read_text(), object_pairs_hook=unique)
         try:
             validate(app, strict and path in submissions)
-        except ValueError as error:
+            if path in submissions:
+                check_release(app, strict)
+        except (ValueError, OSError) as error:
             raise ValueError(f"{path.name}: {error}") from None
         name = app["name"]
         require(path.name == name + ".json" and (name in order or name not in reserved), f"Duplicate or mismatched name {name}")
-        if path in submissions:
-            check_submission(app)
         icon = icons.pop(name + ".png", None)
         if icon:
             require(not icon.is_symlink() and icon.is_file(), f"Invalid icon {icon.name}")

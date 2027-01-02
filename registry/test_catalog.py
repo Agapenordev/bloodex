@@ -34,13 +34,22 @@ class RegistryTest(unittest.TestCase):
     def test_public_and_digest(self, github):
         github.side_effect = HTTPError("", 404, "Not Found", None, None)
         with self.assertRaises(HTTPError):
-            catalog.check_submission({**self.app, "guide": "https://github.com/owner/sample"})
+            catalog.check_release({**self.app, "guide": "https://github.com/owner/sample"})
         release = {"assets": [{"name": "sample.tar.gz", "size": 512, "digest": "sha256:" + self.app["sha"]}]}
         github.side_effect = [{}, release, {}, release]
-        catalog.check_submission(self.app)
+        catalog.check_release(self.app)
         self.app["sha"] = "b" * 64
         with self.assertRaisesRegex(ValueError, "digest"):
-            catalog.check_submission(self.app)
+            catalog.check_release(self.app)
+
+    @patch("catalog.urllib.request.urlopen")
+    def test_anomaly_files_are_checked_themselves(self, urlopen):
+        app = {**self.app, "repo": "", "asset": "", "folder": "", "sha": hashlib.sha256(b"program").hexdigest()}
+        urlopen.return_value.__enter__.side_effect = lambda: io.BytesIO(b"program")
+        catalog.check_release(app, submitted=False)
+        self.assertEqual(urlopen.call_args[0][0], f"https://anoma.ly/release/sample/files/{app['sha']}/sample-1-linux-x64-baseline.tar.gz")
+        with self.assertRaisesRegex(ValueError, "digest"):
+            catalog.check_release({**app, "sha": "b" * 64}, submitted=False)
 
     @patch.dict("os.environ", {"GH_TOKEN": "secret"})
     @patch("catalog.urllib.request.urlopen")
