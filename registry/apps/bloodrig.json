@@ -1,0 +1,23 @@
+{
+  "name": "bloodrig",
+  "title": "bloodrig",
+  "repo": "Eliasdevai/bloodrig",
+  "kind": "CLI",
+  "group": "Media",
+  "alternative": "character rigging tools",
+  "instead": "character rigging tools",
+  "summary": "Build rigged 3D models from JSON and export GLB files.",
+  "about": "BloodRig builds rigged 3D characters from a short JSON recipe. The same recipe always gives the same model, complete with bones, materials and animations.",
+  "features": [
+    "Eight built-in animations",
+    "Export GLB for Blender, Godot and Unity",
+    "Sprite sheets",
+    "Web page to inspect the model"
+  ],
+  "note": "Local builds use a model description. Generating descriptions from prompts requires additional setup.",
+  "version": "0.11.0",
+  "asset": "bloodrig-linux-x86_64.tar.gz",
+  "sha": "350205f12c262083859860aacdb77d5a143243d91c9e2d5a8d3c316ccca3f2b5",
+  "example": "bloodrig --version",
+  "output": "bloodrig 0.11.0"
+}

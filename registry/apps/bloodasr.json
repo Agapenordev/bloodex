@@ -1,0 +1,22 @@
+{
+  "name": "bloodasr",
+  "title": "BloodASR",
+  "repo": "SaddexRnx/BloodASR",
+  "kind": "Desktop",
+  "group": "Desktop",
+  "alternative": "Whisper",
+  "instead": "Whisper",
+  "summary": "Transcribe speech locally in a browser window.",
+  "about": "BloodASR turns speech into text on your own computer. Drop in a recording or speak into the microphone, then copy the text or save it as subtitles.",
+  "features": [
+    "Works offline after the first download",
+    "Transcribe audio and video files",
+    "Save subtitles",
+    "23 languages available"
+  ],
+  "note": "This download includes the English model for Linux x86-64 and requires AVX2. Other languages are separate downloads upstream.",
+  "version": "0.3.0",
+  "asset": "bloodasr-en-linux-x64",
+  "sha": "afb1bba5fd90af3c9808ca5e0ee9248ab46b4bc283cef3d01898805d351dedd9",
+  "example": ""
+}

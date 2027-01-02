@@ -1,0 +1,24 @@
+{
+  "name": "r10n",
+  "title": "r10n",
+  "repo": "pruthivithejan/r10n",
+  "kind": "CLI",
+  "group": "System",
+  "alternative": "imagemagick • automation",
+  "instead": "imagemagick",
+  "summary": "Run repeatable image, PDF and file automation tasks.",
+  "about": "r10n bundles small automations for the files you handle every day, such as resizing images, filling in PDFs or cleaning up contacts.",
+  "features": [
+    "Image and video batches",
+    "Fill PDF forms from data",
+    "Clean up contact lists",
+    "Dry runs for supported tasks"
+  ],
+  "note": "Automations for images, video, PDFs, contacts and other batch jobs. Use --yes only after checking flags and --dry-run support for the chosen task.",
+  "version": "0.19.1",
+  "asset": "r10n-linux-x86_64.tar.gz",
+  "folder": "r10n/",
+  "sha": "18a01a4b5c7a0188c2122fc6e113933a1f430c7d6868c472c238e56e2e094c69",
+  "example": "r10n list",
+  "output": "Design\n  images           Optimize images — Compress and convert batches of images to WebP.\n  video            Create asset video — Turn images and PDF pages into a short MP4.\nDocuments\n  fill-pdfs        Fill PDF templates — Generate personalized PDFs from structured recipient data.\nNetwork\nUtilities"
+}

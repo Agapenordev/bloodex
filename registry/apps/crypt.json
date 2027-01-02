@@ -1,0 +1,22 @@
+{
+  "name": "crypt",
+  "title": "crypt",
+  "repo": "anomalyco/crypt",
+  "kind": "Desktop",
+  "group": "Desktop",
+  "topic": "Email",
+  "alternative": "mail clients • email",
+  "instead": "mail clients",
+  "summary": "A local-first email client and server written in Blood.",
+  "about": "Crypt is an email app that keeps your mail on your own computer. It has a desktop window and a browser view, and a sample mailbox you can open without an account.",
+  "features": [
+    "Local mail storage",
+    "Three window layouts",
+    "Desktop and browser views",
+    "Command line and MCP access"
+  ],
+  "note": "Official Anomaly mail client with local storage, mail transport libraries, a CLI and MCP support. Follow the Linux build instructions in the upstream repository.",
+  "version": "",
+  "guide": "https://github.com/anomalyco/crypt",
+  "example": ""
+}

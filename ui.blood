@@ -3,42 +3,7 @@ namespace bloodex
 priv fn sections() -> Vec<str> { ["Discover", "All apps", "On this PC", "Installed", "Saved", "Desktop apps", "Command line", "Community", "Most starred", "Settings", "New in the catalog", "Libraries", "Build tools"] }
 priv fn groups() -> Vec<str> { ["All", "Desktop", "Files", "Text", "Data", "Dev", "Media", "System"] }
 
-priv fn project_name(app: App) -> str {
-    if app.title != "" { return app.title.clone() }
-    match app.name {
-        "hemoglobin" => "Hemoglobin"
-        "fullbleed" => "FullBleed"
-        "platelet" => "Platelet"
-        "bludcord" => "Bludcord"
-        "octopus" => "Octopus"
-        "blood-office" => "Blood Office"
-        "transfuse" => "Transfuse"
-        "bloodchart" => "BloodChart"
-        "blooddb" => "BloodDB"
-        "fcb" => "Firecrawl Local"
-        "blood-scanner" => "Blood Scanner"
-        "flowscope" => "FlowScope"
-        "bloodjs" => "BloodJS"
-        "baws" => "Blood AWS"
-        "coagula" => "Coagula"
-        "undermind" => "Undermind"
-        "blood-triage" => "BloodTriage"
-        "bloodlust" => "BloodLust"
-        "blood-transfusion" => "Blood Transfusion"
-        "serumui" => "SerumUI"
-        "blood-native" => "Blood Native"
-        "blood-by-example" => "Blood by Example"
-        "switchblade" => "Switchblade"
-        "blooddisk" => "BloodDisk"
-        "bloodterm" => "Bloodterm"
-        "hemopty" => "Hemopty"
-        "ichr" => "Ichr"
-        "blodo" => "Blodo"
-        "hemoglobird" => "Hemoglobird"
-        "bloodshot" => "Bloodshot"
-        _ => app.name.clone()
-    }
-}
+priv fn project_name(app: App) -> str { if app.title != "" { app.title.clone() } else { app.name.clone() } }
 
 priv fn command_prefix(example: str, count: u64) -> str {
     let bytes = std.bytes.of_str(example)
@@ -140,7 +105,9 @@ pub struct Store {
     prefs: Preferences = Preferences {}
     system_still: bool = false
     stats: Vec<Repo> = []
-    info: Vec<Info> = []
+    // The banner and the rows on Discover, from registry/featured.json.
+    hero: Vec<str> = []
+    shelves: Vec<Shelf> = []
     search_text: Vec<str> = []
     searching: bool = false
     // Empty until a refresh finishes, then why it failed or "Up to date".
@@ -151,6 +118,8 @@ pub struct Store {
     // A new namespace prevents unrelated layout changes from moving icons.
     layout: u64 = 0
     installed: Vec<bool> = []
+    // Installed, but the catalog has another version.
+    behind: Vec<bool> = []
     saved: Vec<str> = []
     detected: Vec<str> = []
     // Installs and removals in the order they were asked for. The first one is running.
@@ -168,9 +137,11 @@ pub struct Store {
     icons: Vec<ui.ImageId> = []
     tints: Vec<u32> = []
     glyphs: Vec<Glyph> = []
-    covers: Vec<(ui.ImageId, f32)> = []
+    // Full screenshots for the banner, with height over width.
+    covers: Vec<(str, ui.ImageId, f32)> = []
     // Small screenshots for the cards on Discover. They arrive after the window opens.
     thumbs: Vec<ui.ImageId> = []
+    hung: Vec<str> = []
     records: ui.ImageId = ui.ImageId.none()
     preview: ui.ImageId = ui.ImageId.none()
     preview_ratio: f32 = 0.0
@@ -185,16 +156,34 @@ pub fn Store.lively(s: Store) -> bool { !s.still && !s.away }
 priv const SECOND: u64 = 1_000_000_000
 
 pub fn phrases() -> Vec<str> { ["desktop apps", "developer tools", "a faster grep", "pixel art", "JSON tools", "a Discord client"] }
-// Projects that Discover shows with a screenshot, best first.
-priv fn desktop_picks() -> Vec<str> { if on_windows() { return ["blood-office", "transfuse", "hemoglobird", "bloodsnap"] }; ["bludcord", "blodo", "blood-office", "transfuse", "bloodlust", "fullbleed"] }
-priv fn maker_picks() -> Vec<str> { ["serumui", "duniya", "heme", "batatui", "baku", "oxy"] }
-priv fn pictured() -> Vec<str> {
-    let all = desktop_picks()
-    for name in maker_picks() { all.push(name.clone()) }
-    all
-}
+// Pictures that arrive from a worker are numbered by what they are for, plus the project they show.
 priv const THUMB: u64 = 1_000_000
-priv fn highlights() -> Vec<str> { if on_windows() { return ["switchblade", "hemoglobin", "bludcord"] }; ["bloodshot", "switchblade", "hemoglobin"] }
+priv const COVER: u64 = 2_000_000
+
+priv fn place(s: Store, name: str) -> Option<u64> {
+    for i in 0..s.apps.len() { if s.apps[i].name == name { return .Some(i) } }
+    .None
+}
+
+// Featured projects that are listed here. On Windows, a program without a Windows version is passed over.
+priv fn usable(s: Store, names: Vec<str>, most: u64) -> Vec<u64> {
+    let found: Vec<u64> = []
+    for name in names {
+        if found.len() == most { break }
+        if place(s, name) is .Some(i) {
+            let app = s.apps[i]
+            if !(on_windows() && app.guide != "" && (app.kind == "Desktop" || app.kind == "CLI")) { found.push(i) }
+        }
+    }
+    found
+}
+
+priv fn banner(s: Store) -> Vec<u64> { usable(s, s.hero, 3) }
+
+priv fn cover(s: Store, name: str) -> Option<(ui.ImageId, f32)> {
+    for (key, image, ratio) in s.covers { if key == name { return .Some((image, ratio)) } }
+    .None
+}
 
 pub fn Store.busy(s: Store, i: u64) -> bool {
     for job in s.queue { if job.0 == i { return true } }
@@ -257,30 +246,15 @@ priv fn sorted_items(s: Store, source: [u64]) -> Vec<u64> {
     found
 }
 
-priv fn is_lib(a: App) -> bool { a.kind == "Library" || a.name == "blood-web" || a.name == "blood-native" || a.name == "oxy" }
+priv fn is_lib(a: App) -> bool { a.kind == "Library" || lib_cats().contains(a.topic) }
 
 priv fn is_builder_tool(a: App) -> bool { a.kind == "Toolkit" && !is_lib(a) }
 
 // Categories hold finished programs. What you build with has its own two sections.
 priv fn in_category(a: App, n: u64) -> bool { !is_lib(a) && !is_builder_tool(a) && (n == 0 || a.group == groups()[n]) }
 
-priv fn lib_cat(a: App) -> str {
-    match a.name {
-        "rune-kit-blood-port" | "serumui" | "ichor" | "batatui" | "blood-native" | "oxy" => "UI & interface"
-        "blood-web" | "discord.blood" | "wikibot.blood" | "bite" | "redd" | "hemorva" | "blood-oath" | "bloody-auth" | "bloodchat-core" => "Web & bots"
-        "heme" | "korotkoff" | "angiogram" | "ferritin" => "Media"
-        "hematite" | "blood-lapack" | "bloodspark" | "mapblood" => "Data"
-        _ => "More libraries"
-    }
-}
-
-priv fn tool_cat(a: App) -> str {
-    match a.name {
-        "bpack" | "blood-napi" => "Packaging"
-        "baku" | "bloodblender" | "bloodyframes" | "duniya" => "3D & scripting"
-        _ => "Code & learning"
-    }
-}
+priv fn lib_cat(a: App) -> str { if lib_cats().contains(a.topic) { a.topic.clone() } else { "More libraries" } }
+priv fn tool_cat(a: App) -> str { if tool_cats().contains(a.topic) { a.topic.clone() } else { "Code & learning" } }
 
 // Section, category and search filters; explicit sort order applies once chosen.
 priv fn lib_cats() -> Vec<str> { ["All", "UI & interface", "Web & bots", "Media", "Data", "More libraries"] }
@@ -579,13 +553,13 @@ priv fn icon_art(exe: [u8], home: str, name: str, icon: str, size: u64) -> Pictu
 }
 
 // Everything drawn before the first frame. None of it needs the window, so it is made while the window opens.
-priv enum Piece { Icon { name: str, icon: str }, Line { key: str, color: str }, Cover { name: str }, Sheet { key: str, art: str, w: u64, h: u64 } }
+priv enum Piece { Icon { name: str, icon: str }, Line { key: str, color: str }, Cover { app: App }, Sheet { key: str, art: str, w: u64, h: u64 } }
 
-priv fn pieces(apps: [App]) -> Vec<Piece> {
+priv fn pieces(apps: [App], hero: Vec<App>) -> Vec<Piece> {
     let list: Vec<Piece> = []
     for app in apps { list.push(.Icon { name: app.name.clone(), icon: app.icon.clone() }) }
     for (key, color) in glyph_list() { list.push(.Line { key: key.clone(), color: color.clone() }) }
-    for name in highlights() { list.push(.Cover { name: name.clone() }) }
+    for app in hero { list.push(.Cover { app: app.clone() }) }
     list.push(.Sheet { key: "records", art: records(), w: 544, h: 336 })
     list.push(.Sheet { key: "mark", art: mark(), w: 68, h: 76 })
     for key in ["star", "submit"] { list.push(.Sheet { key: "logo/$key", art: logo(key), w: 57, h: 57 }) }
@@ -602,7 +576,7 @@ priv fn paint(exe: [u8], home: str, piece: Piece) -> (Picture, u32) needs { std.
             (move art, tint)
         }
         .Line { key, color } => (draw_svg(glyph(key, ink(color), 40), 40, 40), 0)
-        .Cover { name } => (decode(screenshot(exe, name)), 0)
+        .Cover { app } => (decode(screenshot(exe, home, app)), 0)
         .Sheet { key: _, art, w, h } => (draw_svg(art, w, h), 0)
     }
 }
@@ -692,7 +666,7 @@ priv fn carry_out(mut s: Store, mut sh: ui.Window, exe: [u8], home: str, painter
             let app = s.apps[i].clone()
             if app.name == "octopus" && (std.os.env("OCTOPUS_BROWSER_BIN") ?? "") == "" && !std.sys.which("octopus-browser", .BinaryOnly).is_some() {
                 say(mut s, "Octopus needs a browser runtime. Set OCTOPUS_BROWSER_BIN to your Firefox executable.")
-            } else if !managed(app, home) || !spawn(if on_windows() { target(app, home) } else { app.path(home) }, launch_args(app)) { say(mut s, "Could not launch ${project_name(app)}.") }
+            } else if !managed(app, home) || !spawn(if on_windows() { program(app, home) } else { app.path(home) }, launch_args(app)) { say(mut s, "Could not launch ${project_name(app)}.") }
         }
         .Settings => { if (try save_preferences(home, s.prefs)).is_err() { say(mut s, "Could not save settings.") } }
         .Bookmarks => { if (try save_bookmarks(home, s.saved)).is_err() { say(mut s, "Could not save the bookmark.") } }
@@ -701,13 +675,13 @@ priv fn carry_out(mut s: Store, mut sh: ui.Window, exe: [u8], home: str, painter
             if s.shown == .Some(i) { return }
             s.shown = .Some(i)
             s.loading = false
-            if (try highlights().index_of(s.apps[i].name)) is .Ok(n) {
-                s.preview_ratio = s.covers[n].1
+            if cover(s, s.apps[i].name) is .Some((_, ratio)) {
+                s.preview_ratio = ratio
                 return
             }
             s.preview_ratio = 0.0
             let app = s.apps[i].clone()
-            let bytes = if app.screenshot == "" { screenshot(exe, app.name) } else { std.sys.Fs.read(shot_file(home, app)) ?? [] }
+            let bytes = screenshot(exe, home, app)
             if bytes.is_empty() && app.screenshot != "" {
                 // Its real height is known once it is here.
                 if gallery.try_send((i, move app)) is .Ok(_) {
@@ -726,10 +700,50 @@ priv fn carry_out(mut s: Store, mut sh: ui.Window, exe: [u8], home: str, painter
     }
 }
 
-priv fn screenshot(exe: [u8], name: str) -> Vec<u8> needs { std.sys.Fs } {
-    let shot = resource(exe, "preview.$name", "")
-    for ext in ["png", "jpg"] { if shot.is_empty() { shot = resource([], "", "previews/$name.$ext") } }
+// A project's picture, if it is already on this computer.
+priv fn screenshot(exe: [u8], home: str, app: App) -> Vec<u8> needs { std.sys.Fs } {
+    if app.screenshot != "" { return std.sys.Fs.read(shot_file(home, app)) ?? [] }
+    let shot = resource(exe, "preview.${app.name}", "")
+    for ext in ["png", "jpg"] { if shot.is_empty() { shot = resource([], "", "previews/${app.name}.$ext") } }
     shot
+}
+
+// The top of a picture at the size of a card on Discover. Averages what each pixel covers.
+priv fn shrink(art: Picture) -> Picture {
+    let (w, h): (u64, u64) = (560, 350)
+    let across = std.num.min(art.w, art.h * w / h)
+    let down = across * h / w
+    if down == 0 { return Picture { w: 0, h: 0, pixels: [] } }
+    let left = (art.w - across) / 2
+    let out: Vec<u8> = []
+    for y in 0..h {
+        let top = y * down / h
+        let bottom = std.num.max(top + 1, (y + 1) * down / h)
+        for x in 0..w {
+            let from = left + x * across / w
+            let to = std.num.max(from + 1, left + (x + 1) * across / w)
+            let sum: [u64; 4] = [0, 0, 0, 0]
+            for row in top..bottom { for col in from..to { for c in 0..4 { sum[c] += art.pixels[(row * art.w + col) * 4 + c].to_u64() } } }
+            let area = (bottom - top) * (to - from)
+            for c in 0..4 { out.push((sum[c] / area).to_u8()) }
+        }
+    }
+    Picture { w, h, pixels: move out }
+}
+
+// Asks for the pictures that Discover needs and doesn't have yet.
+priv fn hang(mut s: Store, wall: std.sync.Channel<(u64, App)>) {
+    for i in banner(s) {
+        if cover(s, s.apps[i].name) is .None && !s.hung.contains("cover/${s.apps[i].name}") && wall.try_send((COVER + i, s.apps[i].clone())) is .Ok(_) {
+            s.hung.push("cover/${s.apps[i].name}")
+        }
+    }
+    for shelf in s.shelves.clone() {
+        if shelf.look != "pictures" { continue }
+        for i in usable(s, shelf.apps, 8) {
+            if !s.hung.contains(s.apps[i].name) && wall.try_send((THUMB + i, s.apps[i].clone())) is .Ok(_) { s.hung.push(s.apps[i].name.clone()) }
+        }
+    }
 }
 
 // Whether the desktop asks for less motion.
@@ -743,8 +757,12 @@ priv fn system_still() -> bool needs { Win, std.sys.Process } {
     if (try std.sys.run_bytes(setting, 64)) is .Ok(answer) { answer.stdout.view_of().starts_with(std.bytes.of_str("false")) } else { false }
 }
 
-pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, Win, ui.WindowHost, std.os.Libc, std.sys.Clock, std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio, std.tasks.Tasks } {
-    let list = pieces(apps)
+priv fn desktop(index: Index, home: str, exe: [u8]) -> u8 needs { Native, Win, ui.WindowHost, std.os.Libc, std.sys.Clock, std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio, std.tasks.Tasks } {
+    let apps = index.apps.clone()
+    let start_with = Store { apps: apps.clone(), hero: index.hero.clone() }
+    let hero: Vec<App> = []
+    for i in banner(start_with) { hero.push(apps[i].clone()) }
+    let list = pieces(apps, hero)
     let (sh, pictures, still) = scope {
         let studio = fork { std.tasks.par_map_dynamic(list, 4, |piece: Piece| -> (Picture, u32) { paint(exe, home, piece) }) }
         let motionless = fork { system_still() }
@@ -763,16 +781,16 @@ pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, Win, 
     load_font(mut sh, exe, home, SEMIBOLD, "semibold", "Inter-SemiBold.ttf")
     load_font(mut sh, exe, home, DISPLAY, "display", "Inter-Display.ttf")
     load_font(mut sh, exe, home, MONO, "mono", "OpenMono.ttf")
-    let s = Store { apps: apps.clone(), home: home.clone(), version: own_version(exe), saved: load_bookmarks(home, apps), detected: scan(apps) }
+    let s = Store { apps: apps.clone(), home: home.clone(), hero: index.hero.clone(), shelves: index.shelves.clone(), version: own_version(exe), saved: load_bookmarks(home, apps), detected: scan(apps) }
     s.system_still = still
     s.prefs = preferences(home)
     s.still = s.system_still || !s.prefs.motion
     s.compact = s.prefs.lists
-    apply_stats(mut s, load_stats(home, exe))
-    apply_info(mut s, load_info(exe))
+    apply_stats(mut s, load_stats(home, index.stats))
     for app in apps {
         s.thumbs.push(ui.ImageId.none())
         s.installed.push(managed(app, home))
+        s.behind.push(behind(app, home))
     }
     for i in 0..list.len() {
         let (picture, tint) = pictures[i]
@@ -780,7 +798,7 @@ pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, Win, 
         match list[i] {
             .Icon { name: _, icon: _ } => { s.tints.push(tint); s.icons.push(image) }
             .Line { key, color } => { s.glyphs.push(Glyph { key: "$key/$color", image }) }
-            .Cover { name: _ } => { s.covers.push((image, if picture.w == 0 { 0.6 } else { picture.h.to_f32() / picture.w.to_f32() })) }
+            .Cover { app } => { if picture.w > 0 { s.covers.push((app.name.clone(), image, picture.h.to_f32() / picture.w.to_f32())) } }
             .Sheet { key, art: _, w: _, h: _ } => { if key == "records" { s.records = image } else { s.glyphs.push(Glyph { key: key.clone(), image }) } }
         }
     }
@@ -792,7 +810,9 @@ pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, Win, 
     let done = std.sync.Channel.new<(u64, bool, str)>(64)
     let painter = std.sync.Channel.new<(u64, Vec<u8>)>(4)
     let gallery = std.sync.Channel.new<(u64, App)>(4)
+    let wall = std.sync.Channel.new<(u64, App)>(64)
     let art = std.sync.Channel.new<(u64, Picture)>(64)
+    hang(mut s, wall)
     let requests = std.sync.Channel.new<bool>(1)
     let catalogs = std.sync.Channel.new<(Option<Index>, str, Vec<Repo>)>(2)
     let lookups = std.sync.Channel.new<Upgrade>(1)
@@ -809,7 +829,6 @@ pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, Win, 
                 let (fresh, trouble) = refreshed(home)
                 let names: Vec<str> = []
                 if fresh is .Some(index) {
-                    for app in apps { let repo = repository(app); if !names.contains(repo) { names.push(repo) } }
                     for app in index.apps { let repo = repository(app); if !names.contains(repo) { names.push(repo) } }
                     fetch_icons(exe, home, index.apps)
                 }
@@ -834,11 +853,6 @@ pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, Win, 
         }
         // Decoding a page's pictures takes longer than a frame, so it happens beside the window.
         let studio = fork {
-            for i in 0..apps.len() {
-                if !pictured().contains(apps[i].name) { continue }
-                let shot = resource(exe, "thumb.${apps[i].name}", "thumbs/${apps[i].name}.jpg")
-                if !shot.is_empty() { let _ = art.try_send((THUMB + i, decode(shot))) }
-            }
             loop {
                 let .Ok(job) = try painter.recv() else { break }
                 while painter.try_recv() is .Ok(newer) { job = newer }
@@ -853,6 +867,17 @@ pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, Win, 
                 while gallery.try_recv() is .Ok(newer) { job = newer }
                 let (i, app) = job
                 let _ = art.try_send((i, decode(fetch_shot(home, app))))
+            }
+        }
+        let hanger = fork {
+            loop {
+                let .Ok((slot, app)) = try wall.recv() else { break }
+                let small = if slot < COVER && app.screenshot == "" { resource(exe, "thumb.${app.name}", "thumbs/${app.name}.jpg") } else { [] }
+                if !small.is_empty() { let _ = art.try_send((slot, decode(small))); continue }
+                let bytes = screenshot(exe, home, app)
+                if bytes.is_empty() && app.screenshot != "" { bytes = fetch_shot(home, app) }
+                let picture = decode(bytes)
+                let _ = art.try_send((slot, if slot < COVER { shrink(picture) } else { move picture }))
             }
         }
         let wait: u64 = 0
@@ -904,21 +929,33 @@ pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, Win, 
                 s.refreshing = false
                 if result is .Some(index) {
                     let before = s.apps.len()
-                    let names = std.Set.new<str>()
-                    for app in s.apps { let _ = names.insert(app.name.clone()) }
-                    for app in if on_windows() { for_windows(index.apps, builds(exe)) } else { index.apps.clone() } {
-                        if names.contains(app.name) { continue }
+                    for app in if on_windows() { for_windows(index.apps, index.windows) } else { index.apps.clone() } {
+                        if place(s, app.name) is .Some(i) {
+                            if app.icon != s.apps[i].icon {
+                                let icon = icon_art(exe, home, app.name, app.icon, 96)
+                                s.tints[i] = tint_of(icon.pixels)
+                                s.icons[i] = upload(mut sh, .none(), icon)
+                            }
+                            if app.alternative != s.apps[i].alternative { s.detected[i] = app.detect() }
+                            s.behind[i] = behind(app, home)
+                            s.apps[i] = app.clone()
+                            continue
+                        }
                         let icon = icon_art(exe, home, app.name, app.icon, 96)
                         s.tints.push(tint_of(icon.pixels))
                         s.icons.push(upload(mut sh, .none(), icon))
                         s.installed.push(managed(app, home))
+                        s.behind.push(behind(app, home))
                         s.detected.push(app.detect())
                         s.thumbs.push(ui.ImageId.none())
                         s.apps.push(app.clone())
                     }
+                    s.hero = index.hero.clone()
+                    s.shelves = index.shelves.clone()
+                    s.search_text = []
+                    hang(mut s, wall)
                     s.status = "Up to date"
-                    apply_stats(mut s, [])
-                    apply_info(mut s, [])
+                    apply_stats(mut s, index.stats)
                     if s.apps.len() != before || s.section == 8 { s.layout += 1 }
                     if s.apps.len() == before + 1 { say(mut s, "${project_name(s.apps[before])} added to the catalog") }
                     else if s.apps.len() > before { say(mut s, "${s.apps.len() - before} new projects in the catalog") }
@@ -935,12 +972,16 @@ pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, Win, 
                 s.sent = false
                 if s.section == 3 { s.layout += 1 }
                 s.installed[i] = managed(s.apps[i], home)
+                s.behind[i] = behind(s.apps[i], home)
                 let name = project_name(s.apps[i])
                 say(mut s, move if error != "" { error } else if remove { "$name removed" } else if s.apps[i].kind == "Desktop" { "$name is ready to open" } else { "$name is ready. Run ${s.apps[i].command()} in a terminal." })
                 dirty = true
             }
             while art.try_recv() is .Ok((i, picture)) {
-                if i >= THUMB {
+                if i >= COVER {
+                    if picture.w > 0 { s.covers.push((s.apps[i - COVER].name.clone(), upload(mut sh, .none(), picture), picture.h.to_f32() / picture.w.to_f32())) }
+                    dirty = true
+                } else if i >= THUMB {
                     s.thumbs[i - THUMB] = upload(mut sh, s.thumbs[i - THUMB], picture)
                     dirty = true
                 } else if s.shown == .Some(i) {
@@ -983,9 +1024,11 @@ pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, Win, 
         std.sync.Channel.close(jobs)
         std.sync.Channel.close(painter)
         std.sync.Channel.close(gallery)
+        std.sync.Channel.close(wall)
         std.tasks.Task.join_ok(move worker)
         std.tasks.Task.join_ok(move studio)
         std.tasks.Task.join_ok(move collector)
+        std.tasks.Task.join_ok(move hanger)
     }
     std.sync.Channel.release(move requests)
     std.sync.Channel.release(move catalogs)
@@ -995,6 +1038,7 @@ pub fn desktop(apps: Vec<App>, home: str, exe: [u8]) -> u8 needs { Native, Win, 
     std.sync.Channel.release(move done)
     std.sync.Channel.release(move painter)
     std.sync.Channel.release(move gallery)
+    std.sync.Channel.release(move wall)
     std.sync.Channel.release(move art)
     0
 }

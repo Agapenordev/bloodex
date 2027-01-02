@@ -1,0 +1,21 @@
+{
+  "name": "bsqlite",
+  "title": "bsqlite",
+  "repo": "",
+  "kind": "Source",
+  "group": "Data",
+  "alternative": "sqlite3",
+  "instead": "sqlite3",
+  "summary": "Run SQL scripts on SQLite database files.",
+  "about": "bsqlite runs SQL scripts on SQLite database files from the command line, including databases that use a write-ahead log.",
+  "features": [
+    "Opens existing .db files",
+    "In-memory databases",
+    "Column headers",
+    "Query plans with --plan"
+  ],
+  "note": "Build with blood build bsqlitecli.main -o bsqlite. Works on SQLite .db files including WAL mode; use a copy for important data.",
+  "version": "",
+  "guide": "https://github.com/anomalyco/blood/tree/dev/apps/bsqlite#readme",
+  "example": ""
+}

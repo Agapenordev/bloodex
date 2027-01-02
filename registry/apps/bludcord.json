@@ -1,0 +1,24 @@
+{
+  "name": "bludcord",
+  "title": "Bludcord",
+  "repo": "binoverfl0w/bludcord",
+  "kind": "Desktop",
+  "group": "Desktop",
+  "topic": "Messaging",
+  "alternative": "discord",
+  "instead": "discord",
+  "summary": "Read and send Discord messages from your desktop.",
+  "about": "Bludcord is an unofficial Discord client drawn without a browser inside. On Linux you can read and send messages, join calls, share your screen and send voice messages. A built-in demo account lets you look around before signing in.",
+  "features": [
+    "Messages, servers, pictures and stickers",
+    "Calls and screen sharing on Linux",
+    "Keeps your token in the system keyring",
+    "Offline demo with a sample account"
+  ],
+  "note": "Discord may restrict or close personal accounts used with unofficial clients. You can try the demo below without signing in. Requires AVX2.",
+  "version": "0.3.2",
+  "asset": "bludcord-0.3.2-linux-x86_64.tar.gz",
+  "folder": "bludcord/",
+  "sha": "6635c6c468de807c440096293b35ee536766f4822d3638ee45b9ff54603601c1",
+  "example": "bludcord --demo"
+}

@@ -5,20 +5,19 @@
 | File | What's in it |
 | --- | --- |
 | `main.blood` | Command line entry point |
-| `catalog.blood` | The bundled catalog and search |
-| `registry.blood` | Downloading and caching new listings |
+| `catalog.blood` | What a listing holds, and search |
+| `registry.blood` | Downloading, checking and caching the list |
 | `upgrade.blood` | Finding and installing new versions of Bloodex |
 | `install.blood` | Downloads, checksums, installing and removing |
-| `social.blood` | GitHub figures, project descriptions and saved preferences |
+| `social.blood` | GitHub figures and saved preferences |
 | `ui.blood`, `view.blood`, `art.blood` | App state, screens, and images |
-| `assets/details.json` | The description and features on each project page |
-| `assets/github.json` | Offline copy of stars, licenses and release dates |
-| `registry/` | Community submissions and the script that checks them |
+| `assets/github.json` | Stars, licenses and release dates for when GitHub can't be asked |
+| `registry/` | Every project, the featured picks, and the script that checks and publishes them |
 | `website/` | The website generator |
 
 ## Build
 
-`./build.sh` checks, lints and tests the code, builds `target/release/bloodex`, then puts the fonts, icons, screenshots and catalog inside it with `objcopy`. The first build downloads the locked Blood packages and any icon that isn't in the repository. Each icon is checked against the SHA-256 in `assets/icons/sources.txt`.
+`./build.sh` writes the list of projects to `assets/catalog.json`, which the tests and development builds read. Then it checks, lints and tests the code, builds `target/release/bloodex`, then puts the fonts, icons, screenshots and catalog inside it with `objcopy`. The first build downloads the locked Blood packages and any icon that isn't in the repository. Each icon is checked against the SHA-256 in `assets/icons/sources.txt`.
 
 On Ubuntu 24.04 the program links to `libwayland-client0`, `libxkbcommon0`, `libxcb-randr0`, `libfreetype6`, `libharfbuzz0b` and `libfontconfig1`, which a desktop install already has.
 
@@ -39,7 +38,7 @@ The workflow lists every library the build needs, including `wgpu-native`, so it
 
 Everything is under `~/.local/share/bloodex`, with links to installed commands in `~/.local/bin`. Early builds used `~/.local/share/bloodbank`. The first start moves that folder and leaves a link in its place, so older installs keep working.
 
-- `catalog.json`: listings fetched since the last build
+- `apps.json`: the list from the last refresh
 - `github.json`: GitHub figures
 - `settings.json`: preferences
 - `saved`: bookmarks
@@ -68,11 +67,17 @@ Installs go to `AppData\Local\Bloodex`, one folder per version. `bin` holds a sm
 
 ## Catalog updates
 
-The app downloads `catalog.json` from this repository's `registry` release when it starts, or when you choose **Settings → Refresh now**. New listings appear right away. Changes to existing ones show up after a restart. An update never installs or upgrades anything. Icons of submitted projects come from `registry/icons` on `main`; the catalog lists each one's SHA-256, and a file that doesn't match is thrown away. Their screenshots work the same way from `registry/screenshots`, but each is downloaded the first time its page is opened.
+Every project is a file in `registry/apps`, and `registry/featured.json` holds the picks on Discover and the website. [The registry guide](../registry/README.md#change-what-is-listed) explains how to edit them. None of it needs a new version of Bloodex.
 
-The release is published by [`catalog.yml`](../.github/workflows/catalog.yml) after the owner merges a submission. [The registry guide](../registry/README.md) walks through reviewing one.
+The app downloads `apps.json` from this repository's `registry` release when it starts, or when you choose **Settings → Refresh now**, and shows the changes right away. A project that was taken off the list goes away the next time it starts, unless it is installed. It also carries the Windows downloads and GitHub figures. The program has a copy from the day it was built for when there is no connection. An update never installs or upgrades anything: if the list moves to a newer version of something you have, its page offers an update.
 
-Star counts are refreshed through the GitHub CLI if you're signed in to it. Without it you see the bundled figures. Tools that live in the main Blood repository show that repository's stars on their page, labeled "Blood repo stars", and no count on their cards.
+Icons in `registry/icons` and screenshots in `registry/screenshots` are downloaded from `main` when the program doesn't have them. The list has each one's SHA-256, and a file that doesn't match is thrown away. They go before the pictures in `assets/`, which only change with a release.
+
+Bloodex 0.1.5 and older had most projects built in. They read `catalog.json` or `index.json` from the same release, which leave out the names in `registry/reserved.txt`.
+
+The release is published by [`catalog.yml`](../.github/workflows/catalog.yml) when something in `registry/` changes on `main`. [The registry guide](../registry/README.md#review-and-publish) walks through reviewing a submission.
+
+Star counts are refreshed through the GitHub CLI if you're signed in to it. Without it you see the ones from the last time the list was published. Tools that live in the main Blood repository show that repository's stars on their page, labeled "Blood repo stars", and no count on their cards.
 
 ## Website
 
@@ -84,6 +89,6 @@ Needs Python 3.12+ and a finished `./build.sh`. Links leave out `.html`, so prev
 
 `python3 website/platforms.py` refreshes `website/platforms.json`, which records the systems each project publishes downloads for. Put a `bloodex-setup.exe` or `bloodex-macos` beside `target/release/bloodex` and the download page offers it. Until then that system says "Coming soon".
 
-[`website.yml`](../.github/workflows/website.yml) publishes the site to [bloodex.org](https://bloodex.org) after every release, when a submitted project is merged, and when something in `website/` changes on `main`. It builds from the released app, so the checksum on the download page is the released file's. While the version in `package.blood` has no release, it uses the newest build from `main` and the site says the download is coming.
+[`website.yml`](../.github/workflows/website.yml) publishes the site to [bloodex.org](https://bloodex.org) after every release, when the list of projects changes, and when something in `website/` changes on `main`. It builds from the released app, so the checksum on the download page is the released file's. While the version in `package.blood` has no release, it uses the newest build from `main` and the site says the download is coming.
 
 The blood cells are drawn with WebGL in `website/cells.js`. They pause offscreen, hold still with reduced motion, lower their resolution and then hold still on slow graphics, and fall back to `still.jpg` without WebGL. Their icons are in `cells.jpg`, in the order listed in `build.py`.

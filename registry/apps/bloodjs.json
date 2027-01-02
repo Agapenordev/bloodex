@@ -1,0 +1,23 @@
+{
+  "name": "bloodjs",
+  "title": "BloodJS",
+  "repo": "bona-sh/bloodjs",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "node • bun",
+  "instead": "node",
+  "summary": "Run JavaScript in a sandboxed pure-Blood engine.",
+  "about": "BloodJS is a JavaScript engine you can embed. Scripts run in a sandbox with no file or network access until your program grants it, and a paused script can be saved and resumed later.",
+  "features": [
+    "Limits for steps, memory and time",
+    "Save and resume a waiting script",
+    "Compiler for ARM64 and x86-64",
+    "Runs natively or from npm"
+  ],
+  "note": "Experimental JavaScript runtime with step, memory and deadline limits. Supports a subset of modern JavaScript; test existing Node packages before relying on them.",
+  "version": "0.7.1",
+  "asset": "bloodjs-linux-x86_64",
+  "sha": "866074de19900332c326394a654d696de0375d698cd4bd770d8cd0a69c65a037",
+  "example": "bloodjs -e '6 * 7'",
+  "output": "42"
+}

@@ -33,28 +33,29 @@ priv fn renamed(name: str) -> Vec<u8> {
 }
 
 test "every project gets its Windows build or a page to read" {
-    let pins: Vec<Build> = [Build { name: "bgrep", version: "9.9.9", asset: "bgrep-9.9.9-windows-x64.zip", sha: "ab", path: "bin/bgrep.exe" }]
-    let before = catalog()
-    let after = for_windows(before, pins)
-    assert after.len() == before.len()
-    for i in 0..after.len() {
-        if after[i].name == "bgrep" {
-            assert after[i].guide == "" && after[i].version == "9.9.9" && after[i].folder == "bin/bgrep.exe"
-            assert after[i].url() == "https://anoma.ly/release/bgrep/files/ab/bgrep-9.9.9-windows-x64.zip"
-        } else {
-            assert after[i].guide.starts_with("https://") && after[i].asset == "" && after[i].sha == ""
-            if before[i].guide != "" { assert after[i].guide == before[i].guide }
+    provide { std.sys.SystemFs } {
+        let pins: Vec<Build> = [Build { name: "bgrep", version: "9.9.9", asset: "bgrep-9.9.9-windows-x64.zip", sha: "ab", path: "bin/bgrep.exe" }]
+        let before = catalog()
+        let after = for_windows(before, pins)
+        assert after.len() == before.len()
+        for i in 0..after.len() {
+            if after[i].name == "bgrep" {
+                assert after[i].guide == "" && after[i].version == "9.9.9" && after[i].folder == "bin/bgrep.exe"
+                assert after[i].url() == "https://anoma.ly/release/bgrep/files/ab/bgrep-9.9.9-windows-x64.zip"
+            } else {
+                assert after[i].guide.starts_with("https://") && after[i].asset == "" && after[i].sha == ""
+                if before[i].guide != "" { assert after[i].guide == before[i].guide }
+            }
         }
     }
 }
 
 test "pinned Windows builds belong to projects that can be installed" {
     provide { std.sys.SystemFs } {
-        let pins = builds([])
+        let pins = listed().windows.clone()
         assert pins.len() >= 40
         for pin in pins {
             let app = for a in catalog() { if a.name == pin.name { break Option<App>.Some(a.clone()) } } else { Option<App>.None }
-            // Projects from the registry are not in the built-in catalog.
             if app is .Some(a) { assert a.guide == "" }
             assert pin.sha.len() == 64 && std.enc.is_lower_hex(pin.sha) && component(pin.asset) && component(pin.version)
             assert pin.asset.ends_with(".exe") && pin.path == "" || pin.asset.ends_with(".zip") && std.text.ascii_lower_str(pin.path).ends_with(".exe")

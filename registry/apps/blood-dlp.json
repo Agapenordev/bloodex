@@ -1,0 +1,23 @@
+{
+  "name": "blood-dlp",
+  "title": "blood-dlp",
+  "repo": "icmedev/blood-dlp",
+  "kind": "CLI",
+  "group": "Media",
+  "alternative": "yt-dlp",
+  "instead": "yt-dlp",
+  "summary": "Download YouTube videos from the terminal.",
+  "about": "blood-dlp downloads YouTube videos with yt-dlp's command line. Options, output and config files work the way yt-dlp users expect.",
+  "features": [
+    "Same options as yt-dlp",
+    "Subtitles and cookies",
+    "Merges video and audio with FFmpeg",
+    "Reads your config files"
+  ],
+  "note": "Uses a yt-dlp style command line. Merging video and audio needs ffmpeg on PATH. Check supported sites and formats and download only material you have permission to save.",
+  "version": "2027.01.02",
+  "asset": "blood-dlp-linux-x86_64",
+  "sha": "f2149cab1b8d4aa6e15f8d5f0409e1b23e70ce083008adcf89f026d9c457c0d5",
+  "example": "blood-dlp --help",
+  "output": "Usage: yt-dlp [OPTIONS] URL [URL...]\n\nOptions:\n\n  General Options:\n    -h, --help                      Print this help text and exit\n    --version                       Print program version and exit\n    -U, --update                    Update this program to the latest stable\n                                    version\n    --no-update                     Do not check for updates (default)"
+}

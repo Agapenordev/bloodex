@@ -1,0 +1,22 @@
+{
+  "name": "redd",
+  "title": "redd",
+  "repo": "its-ernest/redd",
+  "kind": "Library",
+  "group": "Dev",
+  "topic": "Web & bots",
+  "alternative": "Express",
+  "instead": "Express",
+  "summary": "Route HTTP requests in a Blood web service.",
+  "about": "redd is a small HTTP framework for Blood. Define routes, add middleware and fill in the response with text, HTML or JSON.",
+  "features": [
+    "Route parameters and wildcards",
+    "Middleware in layers",
+    "Logger, request ID and timeout included",
+    "Loads HTML files at startup"
+  ],
+  "note": "Experimental framework. Its public API may change between releases.",
+  "version": "",
+  "guide": "https://github.com/its-ernest/redd#readme",
+  "example": ""
+}

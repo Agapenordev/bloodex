@@ -1,0 +1,22 @@
+{
+  "name": "bpm",
+  "title": "bpm",
+  "repo": "",
+  "kind": "CLI",
+  "group": "System",
+  "alternative": "ps • top",
+  "instead": "top",
+  "summary": "Inspect running processes.",
+  "about": "bpm puts every running process in one list you can sort, filter and act on. It has its own small set of keys rather than copying ps or top.",
+  "features": [
+    "Sort by CPU, memory, name or start time",
+    "Tree view of parents and children",
+    "Filter as you type on name, user or pid",
+    "See open files and listening sockets"
+  ],
+  "note": "Opens an interactive process list in a terminal. Use --once for scripts and --json for structured output. Its flags differ from ps.",
+  "version": "0.1.3",
+  "sha": "0934eaac3165b9eac36d7f78bfae26adb59c5ad3b613f762bdd8db3ce1aaecee",
+  "example": "bpm --once",
+  "output": "PID USER         CPU%  MEM%   RSS  THR S     ELAPSED COMMAND\n  1 root          0.0   0.2   12M    1 S  5-08:14:54 /usr/lib/systemd/systemd\n738 messagebus    0.0   0.1  5.1M    1 S  5-08:10:40 @dbus-daemon --system"
+}

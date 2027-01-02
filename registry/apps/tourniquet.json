@@ -1,0 +1,24 @@
+{
+  "name": "tourniquet",
+  "title": "tourniquet",
+  "repo": "Andrea-Cavallo/tourniquet",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "ctags • code index",
+  "instead": "ctags",
+  "summary": "Index JavaScript and TypeScript symbols, callers and impact.",
+  "about": "tourniquet builds a local index of JavaScript, TypeScript and Go code. Coding agents can ask it for definitions, callers and the impact of a change instead of searching text.",
+  "features": [
+    "Definitions, callers and impact",
+    "MCP server for agents",
+    "Everything stays on your computer",
+    "No telemetry"
+  ],
+  "note": "Builds a local code index for JS/TS projects with MCP support. Dynamic dispatch and framework conventions can make static call results incomplete.",
+  "version": "0.2.0",
+  "asset": "tourniquet-0.2.0-linux-x86_64.tar.gz",
+  "folder": "tourniquet-0.2.0-linux-x86_64/",
+  "sha": "9ee3146faf1e3790e253c313897880a10ba0e4b7320887b99f68f17c660db93b",
+  "example": "tourniquet map",
+  "output": "src/app.js\n  function greet:1\n  function helper:2\n1 of 1, index revision 1"
+}

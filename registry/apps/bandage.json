@@ -1,0 +1,23 @@
+{
+  "name": "bandage",
+  "title": "bandage",
+  "repo": "anveld-dev/bandage",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "eslint • clippy",
+  "instead": "eslint",
+  "summary": "Find dead code, cycles and duplication in Blood workspaces.",
+  "about": "Bandage is a linter for Blood projects. It finds unused code, duplicated functions and dependency cycles, and it still works when the project does not compile.",
+  "features": [
+    "Finds dead code and duplicates",
+    "Trace who calls a function",
+    "Applies fixes only after a check passes",
+    "Reads your existing blood-lint.json"
+  ],
+  "note": "Checks Blood package structure and source files. Use bandage audit to compare against a base commit before adopting findings.",
+  "version": "0.3.2",
+  "asset": "bandage-linux-x86_64.tar.gz",
+  "sha": "4da31f48cc2dc969cf232aa2c87f689bb8029cabb8216953aed4f25d2b51c78a",
+  "example": "bandage dead-code .",
+  "output": "no findings in 2 files"
+}

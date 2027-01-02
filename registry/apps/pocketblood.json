@@ -1,0 +1,21 @@
+{
+  "name": "pocketblood",
+  "title": "PocketBlood",
+  "repo": "tinkerbaj/pocketblood",
+  "kind": "Source",
+  "group": "Dev",
+  "alternative": "PocketBase",
+  "instead": "PocketBase",
+  "summary": "Serve a small website and its back end together.",
+  "about": "PocketBlood is a website and its back end in one program. You get an admin area, a database, accounts and an API, plus themes and plugins you can change while it runs.",
+  "features": [
+    "Admin area and accounts",
+    "REST API with live updates",
+    "Shop and blog plugins",
+    "Eight themes"
+  ],
+  "note": "Customize a project with Lua plugins and themes. Build from the repository before starting the server.",
+  "version": "",
+  "guide": "https://github.com/tinkerbaj/pocketblood#readme",
+  "example": ""
+}

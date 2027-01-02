@@ -1,0 +1,22 @@
+{
+  "name": "bloodspark",
+  "title": "BloodSpark",
+  "repo": "gl00mt1t4n/bloodspark",
+  "kind": "Library",
+  "group": "Data",
+  "topic": "Data",
+  "alternative": "PyTorch",
+  "instead": "PyTorch",
+  "summary": "Train neural networks with tensors and automatic gradients.",
+  "about": "BloodSpark trains neural networks without Python or C. It reuses memory between steps and includes tensors, gradients and saved checkpoints.",
+  "features": [
+    "Tensors with broadcasting",
+    "Automatic gradients",
+    "Checkpoint files",
+    "Repeatable random starts"
+  ],
+  "note": "The project includes examples and CPU-specific optimizations. Check the build options for your processor.",
+  "version": "",
+  "guide": "https://github.com/gl00mt1t4n/bloodspark#readme",
+  "example": ""
+}

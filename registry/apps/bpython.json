@@ -1,0 +1,24 @@
+{
+  "name": "bpython",
+  "title": "bpython",
+  "repo": "jgarzik/bpython",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "python3 • python",
+  "instead": "python3",
+  "summary": "Run Python programs on a pure-Blood interpreter.",
+  "about": "bpython runs Python 3.12 programs on an interpreter written in Blood. It has no global lock, so threads can use several processor cores at once.",
+  "features": [
+    "Interactive prompt",
+    "Runs .py files and .pyc bytecode",
+    "Uses CPython's standard library",
+    "Threads in parallel without the GIL"
+  ],
+  "note": "Free-threaded Python 3.12 interpreter written in safe Blood. Compatibility with C extension modules and the full standard library is still evolving.",
+  "version": "0.8.0",
+  "asset": "bpython-0.8.0-linux-x86_64.tar.gz",
+  "folder": "bpython-0.8.0-linux-x86_64/usr/bin/",
+  "sha": "ae7eebbc0b3070f8a7ce12fa5936671be8402d74b87133d956a28121b3a34406",
+  "example": "bpython -c 'print(6 * 7)'",
+  "output": "42"
+}

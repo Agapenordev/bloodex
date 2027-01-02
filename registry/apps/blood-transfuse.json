@@ -1,0 +1,23 @@
+{
+  "name": "blood-transfuse",
+  "title": "blood-transfuse",
+  "repo": "jramirez-codes/blood-transfuse",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "compiler upgrades • dependabot",
+  "instead": "compiler upgrades",
+  "summary": "Upgrade a Blood project and record a tested migration patch.",
+  "about": "blood-transfuse upgrades a Blood project to a newer compiler. It tests the project before and after the upgrade, then tells you which failures are new.",
+  "features": [
+    "Applies the official migrations",
+    "Before and after comparison",
+    "Works on a copy of your project",
+    "Runs your own commands too"
+  ],
+  "note": "Works on a copy of a project and downloads requested Blood toolchains. Upgrades can still need manual code changes when pre-alpha syntax changes.",
+  "version": "0.4.0",
+  "asset": "blood-transfuse-0.4.0-linux-x86_64",
+  "sha": "808f46c9311b0bf5548e3cdf05fd79f3aa8845ed26cf2f51a05d326d0ba06519",
+  "example": "blood-transfuse --version",
+  "output": "blood-transfuse 0.4.0"
+}

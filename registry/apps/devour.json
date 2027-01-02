@@ -1,0 +1,23 @@
+{
+  "name": "devour",
+  "title": "devour",
+  "repo": "fahmiirsyadk/devour",
+  "kind": "CLI",
+  "group": "System",
+  "alternative": "Prometheus • Grafana",
+  "instead": "Prometheus",
+  "summary": "Collect logs, traces and uptime checks in one service.",
+  "about": "Devour collects logs, traces, metrics and uptime checks in a single program. Everything is stored in local SQLite files, so there is no database server or container to look after.",
+  "features": [
+    "Accepts OpenTelemetry, Prometheus and Loki",
+    "HTTP, TCP, DNS and TLS uptime checks",
+    "Works with Sentry SDKs",
+    "Query from the terminal"
+  ],
+  "note": "Runs an OpenTelemetry receiver and query commands. Start devour serve to create the data folder, then point devour commands at it with --data-dir.",
+  "version": "0.2.1",
+  "asset": "devour-linux-x86_64",
+  "sha": "795885bcec00c2b860a7dce4987ab0ba5bb04f2cad55dd02308a33baf5df4845",
+  "example": "devour services --json",
+  "output": "Give the folder of `devour serve` with --data-dir, or run `devour doctor`."
+}

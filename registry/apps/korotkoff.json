@@ -1,0 +1,22 @@
+{
+  "name": "korotkoff",
+  "title": "Korotkoff",
+  "repo": "sithtoast/korotkoff",
+  "kind": "Library",
+  "group": "Media",
+  "topic": "Media",
+  "alternative": "audio codecs",
+  "instead": "audio codecs",
+  "summary": "Decode audio streams for a player or media pipeline.",
+  "about": "Korotkoff decodes the sound formats found in music and films. It is written entirely in Blood, needs no permissions and can also write AAC and FLAC.",
+  "features": [
+    "MP3, AAC, FLAC, Opus and Vorbis",
+    "Dolby Digital and ALAC",
+    "Encodes AAC and FLAC",
+    "Reads and writes tags"
+  ],
+  "note": "Includes AAC, AC-3 and FLAC decoders. DTS and TrueHD live in a separate package.",
+  "version": "",
+  "guide": "https://github.com/sithtoast/korotkoff#readme",
+  "example": ""
+}

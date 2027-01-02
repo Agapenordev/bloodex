@@ -1,0 +1,24 @@
+{
+  "name": "btree",
+  "title": "btree",
+  "repo": "ishaan-jindal/btree",
+  "kind": "CLI",
+  "group": "Files",
+  "alternative": "tree",
+  "instead": "tree",
+  "familiar": true,
+  "summary": "Print directory trees with a pure-Blood utility.",
+  "about": "btree prints a folder as a tree, like the classic tree command. Limit the depth, show only directories or add sizes and permissions.",
+  "features": [
+    "Depth limit and directories-only mode",
+    "Readable sizes and permissions",
+    "Sorting and directories-first order",
+    "Color output"
+  ],
+  "note": "Tree-style directory listing with level, directory-only, size and sorting options. It is invoked as btree and leaves tree untouched.",
+  "version": "0.1.2",
+  "asset": "btree-v0.1.2-x86_64-linux.tar.gz",
+  "sha": "58888bfb71c25fd8332ea207532ccb63b2637c06ca03a27b5621848f60a4f8df",
+  "example": "btree -L 2 sample",
+  "output": "sample\n├── README.md\n├── src\n│   └── main.blood\n└── tests\n    └── test.blood\n3 directories, 3 files"
+}

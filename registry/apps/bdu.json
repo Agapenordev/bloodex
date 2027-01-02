@@ -1,0 +1,22 @@
+{
+  "name": "bdu",
+  "title": "bdu",
+  "repo": "",
+  "kind": "CLI",
+  "group": "System",
+  "alternative": "du • ncdu",
+  "instead": "du",
+  "summary": "Explore disk usage and spot large folders.",
+  "about": "bdu shows which folders are eating your disk. It opens an interactive list straight away and fills in the sizes while the scan is still running, and it can also print plain reports for scripts.",
+  "features": [
+    "Live totals while the scan runs",
+    "Delete folders after an explicit confirmation",
+    "Read-only mode that turns deletion off",
+    "Reports and exports for scripts"
+  ],
+  "note": "Use it to explore directory sizes. The -a flag selects apparent sizes, unlike du -a which lists individual files.",
+  "version": "0.1.3",
+  "sha": "e1b8500c011cbfaca25ff459d195ca801cfaa009d7b6b797e8b0c8443389e38b",
+  "example": "bdu .",
+  "output": "Largest directories:\n   8.2 MiB   89.8%  [██████████▊ ]  ./photos/ (2)\n 884.0 KiB    9.4%  [█▏          ]  ./docs/ (1)\n  16.0 KiB    0.2%  [            ]  ./src/ (3)"
+}

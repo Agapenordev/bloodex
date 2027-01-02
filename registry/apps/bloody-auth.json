@@ -1,0 +1,22 @@
+{
+  "name": "bloody-auth",
+  "title": "Bloody Auth",
+  "repo": "aerox0/bloody-auth",
+  "kind": "Library",
+  "group": "Dev",
+  "topic": "Web & bots",
+  "alternative": "Better Auth",
+  "instead": "Better Auth",
+  "summary": "Connect a Better Auth front end to a Blood back end.",
+  "about": "Bloody Auth is a port of Better Auth that speaks the same protocol. Keep the official client in your front end and run the back end in Blood.",
+  "features": [
+    "Works with the Better Auth client",
+    "Library or standalone server",
+    "Same database layout",
+    "Plugin support"
+  ],
+  "note": "Check supported plugins and the compatibility matrix before switching an existing application.",
+  "version": "",
+  "guide": "https://github.com/aerox0/bloody-auth#readme",
+  "example": ""
+}

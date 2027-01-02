@@ -1,0 +1,23 @@
+{
+  "name": "blood-triage",
+  "title": "BloodTriage",
+  "repo": "0xkernveil/BloodTriage",
+  "kind": "CLI",
+  "group": "System",
+  "alternative": "model scanners • YARA",
+  "instead": "YARA",
+  "summary": "Inspect model packages and release binaries before running them.",
+  "about": "BloodTriage inspects an AI model or a release before you download or upgrade it. It tells you which files it read, which ones deserve a look and which it never opened.",
+  "features": [
+    "Check a model without downloading it",
+    "Compare two versions",
+    "Works with Hugging Face and Ollama links",
+    "GitHub Action and MCP server"
+  ],
+  "note": "Static preflight checks for model formats, archives and executables. Treat flags as evidence to review rather than proof that a file is safe.",
+  "version": "0.5.0",
+  "asset": "blood-triage-v0.5.0-linux-x86_64.tar.gz",
+  "sha": "44b3afa53bc5f15c0a87ec24dfc751dd29eb7fb9e47a66ce609477a8d387f5fa",
+  "example": "blood-triage scan /bin/true",
+  "output": "[ok] \"/bin/true\"  ELF64  26936 B  (full)\n  SHA-256  8a63c98320173f79e263115e10cefc170155e47d1fd4b5a70e4429d2699cae28\n  x86_64  29 sections  1 libraries  45 imports\n    DYN NX_STACK GNU_RELRO"
+}

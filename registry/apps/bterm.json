@@ -1,0 +1,22 @@
+{
+  "name": "bterm",
+  "title": "bterm",
+  "repo": "",
+  "kind": "Desktop",
+  "group": "Desktop",
+  "topic": "Terminal",
+  "alternative": "Alacritty • GNOME Terminal",
+  "instead": "Alacritty",
+  "summary": "Native terminal built on Blood’s own UI toolkit.",
+  "about": "bterm is the terminal from the Blood project itself. It supports several windows, tabs and split panes, and applies changes to its settings file as soon as you save.",
+  "features": [
+    "Windows, tabs and split panes",
+    "42 built-in themes",
+    "Imports Ghostty settings",
+    "Drop-down quick terminal"
+  ],
+  "note": "Build with blood build bterm.main -o bterm. Needs the native UI Linux build dependencies and a Vulkan driver.",
+  "version": "",
+  "guide": "https://github.com/anomalyco/blood/tree/dev/apps/bterm#readme",
+  "example": ""
+}

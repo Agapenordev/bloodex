@@ -1,0 +1,24 @@
+{
+  "name": "biopsy",
+  "title": "biopsy",
+  "repo": "AhmetSIRIM/biopsy",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "apkanalyzer • aapt",
+  "instead": "aapt",
+  "summary": "Inspect APK metadata, files and resources.",
+  "about": "biopsy looks inside Android APK files. It covers most of apkanalyzer's commands without needing Java, and it can show exactly what made an app grow between two builds.",
+  "features": [
+    "Manifest, files and resources",
+    "Compare two APKs",
+    "Markdown report for pull requests",
+    "No Java required"
+  ],
+  "note": "Android APK analyzer modeled on apkanalyzer commands. Runs on APK files you provide; it does not install or run Android applications.",
+  "version": "0.1.0",
+  "asset": "biopsy-linux-x64.tar.gz",
+  "folder": "biopsy-linux-x64/",
+  "sha": "2f3e6672f41489e719df082efa0fa5241865c0d44acd9251258d35bc4c76f09c",
+  "example": "biopsy --help",
+  "output": "Usage: biopsy [--human-readable] <subject> <verb> [options] <apk>\nCommands:\n  apk file-size                 Prints the file size of the APK.\n  apk download-size             Prints an estimate of the download size of the APK.\n  apk diff                      Prints what changed from an old APK to a new one, as Markdown.\n    --old-mapping <value>       Mapping file of R8 for the first APK.\n    --new-mapping <value>       Mapping file of R8 for the second APK."
+}

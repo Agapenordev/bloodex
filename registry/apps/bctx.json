@@ -1,0 +1,24 @@
+{
+  "name": "bctx",
+  "title": "bctx",
+  "repo": "saadel/bctx",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "ctags • code search",
+  "instead": "ctags",
+  "summary": "Index a codebase and extract context for coding agents.",
+  "about": "bctx indexes a codebase so that coding agents can look things up instead of reading whole files. It answers with definitions, call graphs and impact, cut to a token budget.",
+  "features": [
+    "Repository map within a token budget",
+    "Shows what a change affects",
+    "Updates only the files that changed",
+    "TypeScript, JavaScript, Python and Blood"
+  ],
+  "note": "Builds a local index with map, slice and impact queries plus an MCP server. Re-run bctx index after large changes.",
+  "version": "0.1.0",
+  "asset": "bctx-0.1.0-linux-x86_64.tar.gz",
+  "folder": "bctx-0.1.0-linux-x86_64/",
+  "sha": "6af2d157b4eefe82117a66d99e78d0e39ce6d8fb4e5af6bd55e7d773aabdd597",
+  "example": "bctx map",
+  "output": "src/a.ts:\n  export function greet() { return 1; } [L1]"
+}

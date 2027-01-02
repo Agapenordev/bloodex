@@ -1,0 +1,24 @@
+{
+  "name": "hemostat",
+  "title": "hemostat",
+  "repo": "MO22BARY/hemostat",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "mountebank • proxies",
+  "instead": "proxies",
+  "summary": "Record API traffic, replay it and shrink failing sequences.",
+  "about": "Hemostat records the traffic of a web service and replays it against another build. When something fails, it narrows a long recording down to the few requests that cause it.",
+  "features": [
+    "Replay traffic on a new build",
+    "Shrinks failures to a few requests",
+    "Records database queries as well",
+    "Masks passwords and tokens"
+  ],
+  "note": "Captures requests to a trace and replays them against another build with optional timing faults. Use it only on services and accounts you are allowed to test.",
+  "version": "0.1.1",
+  "asset": "hemostat-linux-x86_64.tar.gz",
+  "folder": "hemostat-linux-x86_64/",
+  "sha": "0bc07b897a78d5799cadcb9de8b755c6d25df137865f9e479afc85ace2f6c5a9",
+  "example": "hemostat --help",
+  "output": "Record API traffic, replay it against another build, and shrink failures to a few requests.\nUsage: hemostat <COMMAND>\nCommands:\n  record  Proxy live traffic and write it to a trace\n  replay  Send a trace to another build and report what changed\n  chaos   Replay with seeded delays, lost, repeated and reordered requests\n  shrink  Find the fewest requests that still cause a failure"
+}

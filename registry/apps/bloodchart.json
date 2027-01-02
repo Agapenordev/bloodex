@@ -1,0 +1,21 @@
+{
+  "name": "bloodchart",
+  "title": "BloodChart",
+  "repo": "IslamBaraka90/bloodchart",
+  "kind": "Web app",
+  "group": "Data",
+  "alternative": "TradingView",
+  "instead": "TradingView",
+  "summary": "Explore candlestick charts and compare market data.",
+  "about": "BloodChart is a charting workspace for market data that runs in your browser. Draw on candlesticks, compare indicators and replay a session one bar at a time.",
+  "features": [
+    "56 built-in indicators",
+    "Drawing tools and bar replay",
+    "Import your own CSV",
+    "Offline version in one file"
+  ],
+  "note": "The live demo starts with simulated prices. Import a CSV for your own data or open the release and save BloodChart.html for offline use.",
+  "version": "",
+  "guide": "https://islambaraka90.github.io/bloodchart/",
+  "example": ""
+}

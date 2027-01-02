@@ -1,0 +1,23 @@
+{
+  "name": "bgrep",
+  "title": "bgrep",
+  "repo": "",
+  "kind": "CLI",
+  "group": "Files",
+  "alternative": "ripgrep • rg • grep",
+  "instead": "grep",
+  "familiar": true,
+  "summary": "Search code and text across entire directories.",
+  "about": "bgrep walks a folder, skips whatever your .gitignore excludes and prints every line that matches a pattern. It takes ripgrep's flags and prints ripgrep's output, including --json, so editors and scripts that call rg can call bgrep instead.",
+  "features": [
+    "Groups matches under each file name in a terminal",
+    "Prints plain path and line pairs when piped",
+    "Understands .gitignore in nested folders",
+    "Structured --json output for other tools"
+  ],
+  "note": "The flags follow ripgrep conventions. Check recursive searches before reusing a grep script.",
+  "version": "0.1.9",
+  "sha": "5978cab207bc2549862cc77b6cad35e3d65152338894b054bedbbc08f52f4802",
+  "example": "bgrep -n TODO src",
+  "output": "src/main.blood:4:    // TODO: read the config file\nsrc/cache.blood:2:    // TODO: expire old entries\nsrc/parse.blood:5:    // TODO: skip blank lines\nsrc/parse.blood:6:    // TODO: report line numbers"
+}

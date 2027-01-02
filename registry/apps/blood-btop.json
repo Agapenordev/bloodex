@@ -1,0 +1,21 @@
+{
+  "name": "blood-btop",
+  "title": "blood-btop",
+  "repo": "SerJaimeLannister/blood-btop",
+  "kind": "Web app",
+  "group": "System",
+  "alternative": "btop • system monitors",
+  "instead": "btop",
+  "summary": "Try a Blood system monitor in the browser.",
+  "about": "blood-btop is a Blood version of the btop system monitor. The browser demo lets you try the same dashboard before you build the native one.",
+  "features": [
+    "Processor, memory, network and processes",
+    "Process tree and filter",
+    "Graphs for disk activity",
+    "Themes and presets"
+  ],
+  "note": "Live WebAssembly demo of a btop-inspired monitor with a browser interface. The native and browser builds share Blood source.",
+  "version": "",
+  "guide": "https://serjaimelannister.github.io/blood-btop/",
+  "example": ""
+}

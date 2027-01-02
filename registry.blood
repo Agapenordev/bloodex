@@ -10,7 +10,15 @@ priv struct Index {
     schema: u64
     revision: u64
     apps: Vec<App>
+    windows: Vec<Build> = []
+    stats: Vec<Repo> = []
+    hero: Vec<str> = []
+    shelves: Vec<Shelf> = []
 }
+
+// A row on Discover, from registry/featured.json. `auto` fills it from the catalog instead of `apps`.
+@derive(std.Json)
+priv struct Shelf { title: str = "", look: str = "", auto: str = "", apps: Vec<str> = [] }
 
 // These values become URL components, archive members and local file names.
 priv fn component(value: str) -> bool {
@@ -30,11 +38,11 @@ priv fn plain(value: str, max: u64) -> bool {
 priv fn valid_entry(a: App) -> bool {
     if !component(a.name) || a.name.len() > 32 || a.name != std.text.ascii_lower_str(a.name) { return false }
     let repo = a.repo.split("/")
-    if repo.len() != 2 || !component(repo[0]) || !component(repo[1]) { return false }
+    if a.repo != "" && (repo.len() != 2 || !component(repo[0]) || !component(repo[1])) { return false }
     let kinds: Vec<str> = ["CLI", "Desktop", "Source", "Library", "Toolkit", "Web app"]
     if !groups().contains(a.group) || a.group == "All" || !kinds.contains(a.kind) { return false }
     if !plain(a.summary, 120) || !plain(a.note, 800) || !plain(a.instead, 32) || !plain(a.alternative, 160) { return false }
-    if !a.alternative.split(" • ").contains(a.instead) || a.alternative.contains("/") { return false }
+    if a.alternative.contains("/") || a.about != "" && !plain(a.about, 600) || a.topic != "" && !plain(a.topic, 32) { return false }
     if a.title != "" && !plain(a.title, 32) || a.features.len() > 6 { return false }
     for line in a.features { if !plain(line, 140) { return false } }
     if a.example != "" && !plain(a.example, 160) || a.output.len() > 1500 { return false }
@@ -44,11 +52,10 @@ priv fn valid_entry(a: App) -> bool {
         if !a.screenshot.ends_with(".png") && !a.screenshot.ends_with(".jpg") { return false }
     }
     if a.guide != "" {
-        let root = "https://github.com/${a.repo}"
-        return (a.guide == root || a.guide == "$root#install" || a.guide == "$root#readme" || a.kind == "Web app" && a.guide == "https://${repo[0]}.github.io/${repo[1]}/") &&
-            !a.bundle && a.version == "" && a.sha == "" && a.asset == "" && a.folder == ""
+        return a.guide.starts_with("https://") && plain(a.guide, 200) && !a.guide.contains(" ") && !a.bundle && a.version == "" && a.sha == "" && a.asset == "" && a.folder == ""
     }
-    if a.kind != "Desktop" && a.kind != "CLI" || !component(a.version) || a.version.len() > 48 || !component(a.asset) { return false }
+    if a.kind != "Desktop" && a.kind != "CLI" || !component(a.version) || a.version.len() > 48 { return false }
+    if !component(a.asset) && (a.repo != "" || a.asset != "") { return false }
     if a.bundle && !a.asset.ends_with(".tar.gz") { return false }
     if a.sha.len() != 64 || !std.enc.is_lower_hex(a.sha) { return false }
     if a.folder != "" {
@@ -59,59 +66,72 @@ priv fn valid_entry(a: App) -> bool {
     true
 }
 
+priv fn valid_build(b: Build) -> bool {
+    for part in if b.path == "" { [] } else { b.path.split("/") } { if !component(part) { return false } }
+    component(b.name) && component(b.version) && component(b.asset) && b.sha.len() == 64 && std.enc.is_lower_hex(b.sha)
+}
+
+// An entry this version can't read is left out, so the rest of the list still arrives.
 priv fn parse_index(data: str) -> Index fails { Problem } {
     let bad = Problem { message: "Invalid registry. Keeping the last catalog." }
     if data.len() > LIMIT { fail bad }
     let .Ok(index) = try std.json.decode<Index>(data) else { fail bad }
-    if index.schema != 1 || index.revision == 0 || index.apps.len() > 2000 { fail bad }
+    if index.schema != 2 || index.revision == 0 || index.apps.len() > 2000 { fail bad }
     let seen = std.Set.new<str>()
-    for app in catalog() {
-        let _ = seen.insert(app.name.clone())
+    let apps: Vec<App> = []
+    for app in std.mem.take(mut index.apps) {
+        if !valid_entry(app) || seen.contains(app.command()) || !seen.insert(app.name.clone()) { continue }
         let _ = seen.insert(app.command())
+        apps.push(app.clone())
     }
-    for app in index.apps {
-        if !valid_entry(app) || !seen.insert(app.name.clone()) { fail bad }
+    index.apps = move apps
+    let windows: Vec<Build> = []
+    for build in std.mem.take(mut index.windows) { if valid_build(build) { windows.push(build.clone()) } }
+    index.windows = move windows
+    let titles = std.Set.new<str>()
+    let shelves: Vec<Shelf> = []
+    for shelf in std.mem.take(mut index.shelves) {
+        if plain(shelf.title, 40) && shelves.len() < 12 && titles.insert(shelf.title.clone()) { shelves.push(shelf.clone()) }
     }
+    index.shelves = move shelves
     index
 }
 
 priv fn cached(home: str) -> Index needs { std.sys.Fs } {
-    let file = "${data_dir(home)}/catalog.json"
+    let file = "${data_dir(home)}/apps.json"
     if (try std.sys.Fs.stat(file)) is .Ok(info) && info.len <= LIMIT {
         if (try parse_index(std.sys.Fs.read_text(file) ?? "")) is .Ok(index) { return index }
     }
-    Index { schema: 1, revision: 0, apps: [] }
+    Index { schema: 2, revision: 0, apps: [] }
+}
+
+// The list from the last refresh, or the one that came with this program.
+priv fn current(home: str, exe: [u8]) -> Index needs { std.sys.Fs } {
+    let index = cached(home)
+    if index.revision > 0 { return index }
+    let data = resource(exe, "registry", "catalog.json")
+    if (try parse_index(data.view_of().to_str() ?? "")) is .Ok(packed) { packed } else { index }
 }
 
 priv fn save_index(home: str, data: str) -> Index needs { std.sys.Fs } fails { Problem, std.sys.IoError } {
     let fresh = parse_index(data)?
     let prior = cached(home)
     if fresh.revision < prior.revision { fail Problem { message: "The online list is older than yours, so yours was kept." } }
-    // A changed or delisted release must remain removable until the user uninstalls it.
-    for old in prior.apps {
-        if !managed(old, home) { continue }
-        let found = for i in 0..fresh.apps.len() {
-            if fresh.apps[i].name == old.name {
-                let kept = old.clone()
-                kept.icon = fresh.apps[i].icon.clone()
-                kept.screenshot = fresh.apps[i].screenshot.clone()
-                fresh.apps[i] = move kept
-                break true
-            }
-        } else { false }
-        if !found { fresh.apps.push(old.clone()) }
-    }
+    // A project that was taken off the list must remain removable until the user uninstalls it.
+    let listed = std.Set.new<str>()
+    for app in fresh.apps { let _ = listed.insert(app.name.clone()) }
+    for old in prior.apps { if !listed.contains(old.name) && managed(old, home) { fresh.apps.push(old.clone()) } }
     let dir = data_dir(home)
     std.sys.Fs.make_dir_all(dir)?
     let json = std.json.encode(fresh)
     if json.len() > LIMIT { fail Problem { message: "Catalog exceeds the cache size limit." } }
-    std.sys.Fs.write_atomic("$dir/catalog.json", std.bytes.of_str(json))?
+    std.sys.Fs.write_atomic("$dir/apps.json", std.bytes.of_str(json))?
     fresh
 }
 
 priv fn icon_file(home: str, icon: str) -> str { "${data_dir(home)}/icons/$icon.png" }
 
-// Downloads the icons of submitted projects that this program doesn't have yet. Each is saved under
+// Downloads the icons that this program doesn't have yet. Each is saved under
 // its SHA-256, so a changed icon is a new file and a damaged one is never used.
 priv fn fetch_icons(exe: [u8], home: str, apps: Vec<App>) needs { std.sys.Fs, std.sys.Process } {
     let cmd = std.sys.command("curl")
@@ -137,7 +157,7 @@ priv fn keep_picture(file: str, sha: str) needs { std.sys.Fs } {
 
 priv fn shot_file(home: str, app: App) -> str { "${data_dir(home)}/screenshots/${app.screenshot}" }
 
-// Downloads a submitted screenshot the first time its page is opened. Empty if that fails.
+// Downloads a screenshot the first time it is needed. Empty if that fails.
 priv fn fetch_shot(home: str, app: App) -> Vec<u8> needs { std.sys.Fs, std.sys.Process } {
     let file = shot_file(home, app)
     if (try std.sys.Fs.make_dir_all("${data_dir(home)}/screenshots")).is_err() { return [] }
@@ -161,7 +181,7 @@ priv fn refreshed(home: str) -> (Option<Index>, str) needs { std.sys.Fs, std.sys
 priv fn sync_catalog(home: str) -> Index needs { std.sys.Fs, std.sys.Process } fails { Problem, std.sys.IoError } {
     let cmd = std.sys.command("curl")
     cmd.args = ["-q", "--fail", "--silent", "--show-error", "--location", "--proto", "=https", "--max-time", "15",
-                "--max-filesize", "$LIMIT", "$REGISTRY/releases/download/registry/catalog.json"]
+                "--max-filesize", "$LIMIT", "$REGISTRY/releases/download/registry/apps.json"]
     let result = std.sys.run_bytes(cmd, LIMIT)?
     if result.truncated || (result.status != .Code { code: 0 }) {
         fail Problem { message: "Could not update the catalog. Check your connection." }

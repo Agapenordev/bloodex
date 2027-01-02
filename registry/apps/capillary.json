@@ -1,0 +1,23 @@
+{
+  "name": "capillary",
+  "title": "capillary",
+  "repo": "Mahdikalantari555/capillary",
+  "kind": "CLI",
+  "group": "Data",
+  "alternative": "gdalinfo • rasterio",
+  "instead": "gdalinfo",
+  "summary": "Inspect geospatial rasters and compute NDVI.",
+  "about": "Capillary is a foundation for programs that work with maps and satellite images. The command included here reads raster files and computes a vegetation index.",
+  "features": [
+    "Raster file information",
+    "NDVI vegetation index",
+    "Coordinate systems built in",
+    "A library for your own tools"
+  ],
+  "note": "Small Earth-observation tool for GeoTIFF-style gridded data. Its interface is limited to info and ndvi commands; check coordinate metadata on real datasets.",
+  "version": "0.1.0",
+  "asset": "capillary-linux-x86_64",
+  "sha": "aa75537acbca43f5c3dd85183770096b3bc70844576c06c52529f40314952cda",
+  "example": "capillary --help",
+  "output": "capillary 0.1.0\nusage: capillary info <file.tif> | capillary ndvi <nir.tif> <red.tif>"
+}

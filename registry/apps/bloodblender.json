@@ -1,0 +1,22 @@
+{
+  "name": "bloodblender",
+  "title": "BloodBlender",
+  "repo": "exodus941/BloodBlender",
+  "kind": "Toolkit",
+  "group": "Media",
+  "topic": "3D & scripting",
+  "alternative": "Blender bridges",
+  "instead": "Blender bridges",
+  "summary": "Keep a Blender scene and a live Blood viewer in sync.",
+  "about": "BloodBlender links a Blender scene with a live window drawn by Blood. Move something in one and it moves in the other, so a person and an agent can work on the same scene.",
+  "features": [
+    "Two-way sync with Blender",
+    "Live ray-traced window",
+    "Objects stay editable",
+    "Works over MCP"
+  ],
+  "note": "Run the bridge alongside Blender. The project documents which scene changes transfer between windows.",
+  "version": "",
+  "guide": "https://github.com/exodus941/BloodBlender#readme",
+  "example": ""
+}

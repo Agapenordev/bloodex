@@ -1,0 +1,23 @@
+{
+  "name": "undermind",
+  "title": "Undermind",
+  "repo": "eznix86/undermind",
+  "kind": "CLI",
+  "group": "System",
+  "alternative": "overmind • foreman",
+  "instead": "overmind",
+  "summary": "Run Procfiles and scheduled jobs from one binary.",
+  "about": "Undermind runs the processes in your Procfile and your scheduled jobs from one small program. It suits containers as well as a local development setup.",
+  "features": [
+    "Procfile processes and cron jobs together",
+    "Stops everything if one process exits",
+    "Forwards signals inside containers",
+    "Check a Procfile before you start it"
+  ],
+  "note": "Validates and runs Procfiles with built-in cron support. Check undermind check before starting a Procfile on a production machine.",
+  "version": "0.2.0",
+  "asset": "undermind-linux-amd64",
+  "sha": "b96f0ec38b029eb459e27acd81cc3dd722eb40785baf79d92d64b47cc97b822c",
+  "example": "undermind check",
+  "output": "OK"
+}

@@ -1,0 +1,24 @@
+{
+  "name": "blooddisk",
+  "title": "BloodDisk",
+  "repo": "TibixDev/blooddisk",
+  "kind": "Desktop",
+  "group": "Desktop",
+  "topic": "Disk usage",
+  "alternative": "Baobab • Filelight",
+  "instead": "Baobab",
+  "summary": "Explore disk usage with an interactive graphical view.",
+  "about": "BloodDisk draws your disk as a map of tiles, where a larger tile means more space used. Open folders, search by name and list the biggest files without scanning again.",
+  "features": [
+    "Treemap of any drive or folder",
+    "Search by name",
+    "List of the largest files",
+    "Explore without rescanning"
+  ],
+  "note": "Scans directories you choose and lets you drill into large files. Choose Scan here or a directory argument to begin.",
+  "version": "0.4.0",
+  "asset": "blooddisk-linux-x86_64.tar.gz",
+  "folder": "blooddisk-linux-x86_64/",
+  "sha": "7de896e44f4c89ad0137e2de082554a600e92e76a11fc09b78b5756ff86c3227",
+  "example": ""
+}

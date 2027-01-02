@@ -1,0 +1,24 @@
+{
+  "name": "transfuse",
+  "title": "Transfuse",
+  "repo": "s-kris/transfuse",
+  "kind": "Desktop",
+  "group": "Desktop",
+  "topic": "API client",
+  "alternative": "postman • bruno",
+  "instead": "postman",
+  "summary": "Send API requests and organize collections.",
+  "about": "Transfuse is a small API client that works without an account. Bring your collections over from Postman or Bruno, or start from an OpenAPI file.",
+  "features": [
+    "Imports Postman, Bruno and OpenAPI",
+    "gRPC, GraphQL and WebSocket",
+    "Checks on responses",
+    "Mock servers"
+  ],
+  "note": "The Linux beta requires glibc 2.38 or later.",
+  "version": "0.23.0",
+  "asset": "transfuse-linux-x86_64.tar.gz",
+  "folder": "transfuse/",
+  "sha": "43016cf0625b24b05f458062185affb794c3fce3d1da3a988d6b659ee4e7433c",
+  "example": "transfuse"
+}

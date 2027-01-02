@@ -1,0 +1,22 @@
+{
+  "name": "blood-tools",
+  "title": "blood-tools",
+  "repo": "",
+  "kind": "CLI",
+  "group": "System",
+  "alternative": "shell aliases",
+  "instead": "shell aliases",
+  "summary": "Manage command aliases for the Blood tool suite.",
+  "about": "blood-tools decides which of your everyday commands are answered by their Blood versions. It can add shell aliases for you, or small shims on your PATH that editors, scripts and coding agents pick up too.",
+  "features": [
+    "Status table of every tool",
+    "Turn aliases or PATH shims on and off",
+    "Falls back to the original command",
+    "Separates ready tools from preview ones"
+  ],
+  "note": "Manages aliases for rg, fd, du, jq and awk. Installing this tool alone leaves your commands unchanged.",
+  "version": "0.2.1",
+  "sha": "fd009d68242757cd120d7213484f249a23ee31af8e2cc70420726a57bb40f950",
+  "example": "blood-tools status",
+  "output": "TOOL  BLOOD  TIER     INSTALLED  SHIMMED\nrg    bgrep  ready    no         no\nfd    bfd    ready    no         no\ndu    bdu    ready    no         no\njq    bjq    preview  no         no"
+}

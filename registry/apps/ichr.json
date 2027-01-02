@@ -1,0 +1,24 @@
+{
+  "name": "ichr",
+  "title": "Ichr",
+  "repo": "Robby56962354/ichr",
+  "kind": "Desktop",
+  "group": "Desktop",
+  "topic": "Code editor",
+  "alternative": "VS Code • Code-OSS",
+  "instead": "VS Code",
+  "summary": "Small code editor for Blood, Windows and Linux.",
+  "about": "Ichr is a small code editor made for Blood and written in it. It opens quickly, suggests code as you type and has a real terminal in the same window.",
+  "features": [
+    "Suggestions from your project and the standard library",
+    "Built-in terminal with F4",
+    "Search across the project",
+    "Several cursors and four styles"
+  ],
+  "note": "Open a file or folder from the editor. The first launch offers theme choices; the initial setup screen in this build is in German.",
+  "version": "0.4.2",
+  "asset": "ichr-0.4.2-linux-x64.tar.gz",
+  "folder": "ichr-0.4.2-linux-x64/",
+  "sha": "6b44fe7c96120b2630da5fe334e03ffda1e34197924d156f8f9717fdc3015a75",
+  "example": ""
+}

@@ -1,0 +1,22 @@
+{
+  "name": "blood-sd",
+  "title": "blood-sd",
+  "repo": "",
+  "kind": "CLI",
+  "group": "Text",
+  "alternative": "sd",
+  "instead": "sd",
+  "summary": "Find and replace text across stdin or files.",
+  "about": "blood-sd finds and replaces text in files or in a pipe, with simpler syntax than sed. Preview the change as a diff before you write it.",
+  "features": [
+    "Regular expressions or plain text",
+    "Diff preview",
+    "Limit replacements per file",
+    "Replaces files safely"
+  ],
+  "note": "Writes changes into the file unless you add -p for a preview. Try a pattern with -p first.",
+  "version": "0.1.0",
+  "sha": "e9464ba36e2ac839a9f84e2ffbb0c0fd59380ec6968644ef5f4f1fe1547b6c5a",
+  "example": "blood-sd -p pear plum fruit.txt",
+  "output": "--- fruit.txt\n+++ fruit.txt\n@@ -1,3 +1,3 @@\n-pear\n+plum\n apple\n banana"
+}

@@ -1,0 +1,23 @@
+{
+  "name": "bloodtop",
+  "title": "bloodtop",
+  "repo": "sauryagur/bloodtop",
+  "kind": "CLI",
+  "group": "System",
+  "alternative": "htop • btop • top",
+  "instead": "htop",
+  "summary": "Watch CPU, memory and processes in a compact terminal view.",
+  "about": "bloodtop shows what your Linux machine is doing right now: processor, memory, disks, network and a process tree you can sort.",
+  "features": [
+    "Inspect a process with Enter",
+    "Process tree with sorting",
+    "Disk and network activity",
+    "Single snapshot with --once"
+  ],
+  "note": "Linux terminal monitor with a non-interactive snapshot mode via --once. Its flags and keys follow bloodtop rather than top.",
+  "version": "0.5.1",
+  "asset": "bloodtop-v0.5.1-linux-x86_64.tar.gz",
+  "sha": "8bd5598ec2a20beaa5e6de90fa8bb7c9e0f13f28ef113ddce672331df86ca938",
+  "example": "bloodtop --once",
+  "output": "bloodtop   1000 ms    CPU\n    up 6d 2h 31m  load 0.18 0.32 0.17  3600 MHz\n    C0  83%  C1 100%  C2  83%  C3 100%\n    Free 350  cache 5904  buffers 194 MiB\n    Available 6137 MiB  swap 66 / 8703 MiB\n    1 interfaces  19194 MiB down  3412 MiB up\n    vda  R 20897  W 15065 KiB/s  75% busy"
+}

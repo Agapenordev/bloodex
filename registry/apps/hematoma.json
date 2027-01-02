@@ -1,0 +1,24 @@
+{
+  "name": "hematoma",
+  "title": "hematoma",
+  "repo": "AhmetSIRIM/hematoma",
+  "kind": "CLI",
+  "group": "Data",
+  "alternative": "LeakCanary • hprof tools",
+  "instead": "LeakCanary",
+  "summary": "Find retained objects and leaks in Android heap dumps.",
+  "about": "hematoma finds memory leaks in Android heap dumps. It follows LeakCanary's own analysis and prints the chain of references that keeps an object alive.",
+  "features": [
+    "LeakCanary-style leak reports",
+    "Separates your leaks from known ones",
+    "JSON output",
+    "Fail a test run when leaks appear"
+  ],
+  "note": "Reads .hprof files and prints leak chains with optional JSON output. Use --fail-on-leaks when wiring analysis into a test job.",
+  "version": "0.1.0",
+  "asset": "hematoma-linux-x64.tar.gz",
+  "folder": "hematoma-linux-x64/",
+  "sha": "3d6412ff5c54c0ef4ef94bfccaf7e4517d552c3ce0ad84cc14f1809cfa41d027",
+  "example": "hematoma --help",
+  "output": "usage: hematoma analyze [options] FILE    print the leaks and what keeps them in memory\n       hematoma leaking FILE              list the objects that should be gone\n       hematoma summary FILE              count what is in the heap dump\n       hematoma --help | --version\nFILE is an Android heap dump (.hprof).\noptions of analyze:\n  --json                      print the whole result as JSON, always without colour"
+}

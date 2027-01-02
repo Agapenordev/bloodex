@@ -1,0 +1,21 @@
+{
+  "name": "type-a",
+  "title": "Type-A",
+  "repo": "cyronius/type-a",
+  "kind": "Source",
+  "group": "Dev",
+  "alternative": "terminal assistants",
+  "instead": "terminal assistants",
+  "summary": "Ask short questions from the shell you already use.",
+  "about": "Type-A answers short questions inside the terminal you already use. It can see what just happened in the window, so you do not have to explain the error.",
+  "features": [
+    "Knows your recent terminal output",
+    "Keeps your shell and prompt",
+    "Bash, Zsh and PowerShell",
+    "Right-click menu on Windows"
+  ],
+  "note": "The assistant uses recent terminal context. Review what is sent to the configured model provider.",
+  "version": "",
+  "guide": "https://github.com/cyronius/type-a#readme",
+  "example": ""
+}

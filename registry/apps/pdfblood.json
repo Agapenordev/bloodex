@@ -1,0 +1,24 @@
+{
+  "name": "pdfblood",
+  "title": "pdfblood",
+  "repo": "ohernandezdev/pdfblood",
+  "kind": "CLI",
+  "group": "Media",
+  "alternative": "pdftotext • pdfinfo",
+  "instead": "pdftotext",
+  "summary": "Extract text, tables and links from PDFs.",
+  "about": "pdfblood reads, edits and makes PDFs from the command line. It can pull clean Markdown or tables out of a document, and it handles the small jobs that usually need several separate packages.",
+  "features": [
+    "Extract text, Markdown, tables and links",
+    "Merge, split, rotate and compress files",
+    "Fill in forms and set a password",
+    "Make a PDF from HTML"
+  ],
+  "note": "Use text for plain text on stdout, read for Markdown or tables --csv for a spreadsheet. No output filename is needed.",
+  "version": "0.6.2",
+  "asset": "pdfblood-linux-x64.tar.gz",
+  "folder": "pdfblood-linux-x64/",
+  "sha": "a8693a724f5a8b38b901a6f39acae715af9b91e042e4143ef3fdbf596887a2b9",
+  "example": "pdfblood text invoice.pdf",
+  "output": "Invoice\nTotal: $42"
+}

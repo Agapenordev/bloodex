@@ -1,0 +1,21 @@
+{
+  "name": "blood-anything",
+  "title": "blood-anything",
+  "repo": "nazeeh111/blood-anything",
+  "kind": "Toolkit",
+  "group": "Dev",
+  "alternative": "transpilers",
+  "instead": "transpilers",
+  "summary": "Translate code to Blood and compare the results.",
+  "about": "Blood Anything finds the slow part of a program and tries translating it to Blood. It measures the whole program before and after, and keeps the new version only when it is clearly faster.",
+  "features": [
+    "Python, JavaScript, Rust, Go, C and more",
+    "Profiles before translating",
+    "Compares results with the original",
+    "Easy switch back to the original"
+  ],
+  "note": "A Python toolkit for Blood. Use the upstream guide with uv and Python 3.11 or newer. Verification also needs Blood and Clang.",
+  "version": "",
+  "guide": "https://github.com/nazeeh111/blood-anything#install",
+  "example": "blood-anything doctor"
+}

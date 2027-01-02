@@ -1,0 +1,24 @@
+{
+  "name": "hemoglobin",
+  "title": "Hemoglobin",
+  "repo": "G-man3207/Hemoglobin",
+  "kind": "Desktop",
+  "group": "Desktop",
+  "topic": "Web browser",
+  "alternative": "chromium • google-chrome",
+  "instead": "chromium",
+  "summary": "Browse the web with a browser engine built in Blood.",
+  "about": "Hemoglobin is a web browser written from scratch in Blood, including its own layout and JavaScript engines. A coding agent can join the tab you have open, with your permission, while you watch and keep using the page.",
+  "features": [
+    "Share a tab with your coding agent",
+    "Runs Playwright and Puppeteer tests",
+    "Works without a window",
+    "Its own engine, not based on Chromium"
+  ],
+  "note": "Requires AVX2 and glibc 2.34 or later. The project reports incomplete site support and no security audit. Avoid sensitive logins.",
+  "version": "0.7.5",
+  "asset": "hemoglobin-linux-x86_64.tar.gz",
+  "folder": "bin/",
+  "sha": "ab712d00ad494905037fcd557cfcfe2a21ed5dd78fbd51af3e4605a5c396fa73",
+  "example": "hemo https://blood-lang.org"
+}

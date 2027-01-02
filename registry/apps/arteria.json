@@ -1,0 +1,24 @@
+{
+  "name": "arteria",
+  "title": "arteria",
+  "repo": "regueiroangel/arteria",
+  "kind": "CLI",
+  "group": "Media",
+  "alternative": "ffmpeg • remotion",
+  "instead": "ffmpeg",
+  "summary": "Turn a scene JSON into motion graphics and video.",
+  "about": "Arteria turns one JSON file into a motion graphics video. It can check a scene for clipped or hidden text and show a contact sheet before you spend time on the full render.",
+  "features": [
+    "One JSON scene in, one MP4 out",
+    "Layout checks before rendering",
+    "Contact sheet previews",
+    "Fonts included"
+  ],
+  "note": "Renders JSON scenes with embedded fonts. Rendering MP4 video requires ffmpeg on PATH; check and contact-sheet commands help preview scenes first.",
+  "version": "0.2.0",
+  "asset": "arteria-linux-x86_64.tar.gz",
+  "folder": "arteria-linux-x86_64/",
+  "sha": "2fe1132174b163e668fce1e199f04723a9cddd752ca57c04e0a078146838c3ae",
+  "example": "arteria check formulas.json",
+  "output": "ok: 1920x1080 at 60 fps, 8 scenes, 16.00 s, 960 frames, 0 warnings"
+}

@@ -1,0 +1,23 @@
+{
+  "name": "liquidctl-blood",
+  "title": "liquidctl for Blood",
+  "repo": "RenMeow1/liquidctl-blood",
+  "kind": "CLI",
+  "group": "System",
+  "alternative": "liquidctl",
+  "instead": "liquidctl",
+  "summary": "Inspect compatible cooling and lighting hardware.",
+  "about": "liquidctl-blood controls liquid coolers, fans, power supplies and lighting. It follows liquidctl's commands and can live next to the Python version.",
+  "features": [
+    "Read temperatures and fan speeds",
+    "Set cooling and lighting",
+    "JSON output",
+    "Demo data without hardware"
+  ],
+  "note": "Requires libusb, HIDAPI and device access. Start with a read-only device list. The executable is named liquidctl-blood to avoid replacing liquidctl.",
+  "version": "0.1.1",
+  "asset": "liquidctl-linux-x86_64",
+  "sha": "73b4905379c1d59d5453adc2830a4d668300454c2ec76b5d23d6304e79f3d73d",
+  "example": "liquidctl-blood --version",
+  "output": "liquidctl 0.1.1"
+}

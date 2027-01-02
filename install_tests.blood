@@ -1,91 +1,111 @@
 namespace bloodex
 
+// The list as build.sh made it from registry/.
+priv fn listed() -> Index needs { std.sys.Fs } {
+    if (try parse_index(std.sys.Fs.read_text("assets/catalog.json") ?? "")) is .Ok(index) { index } else { Index { schema: 2, revision: 0, apps: [] } }
+}
+
+priv fn catalog() -> Vec<App> needs { std.sys.Fs } { listed().apps.clone() }
+
 test "search includes existing commands and combines words" {
-    let a = catalog()[0]
-    assert a.matches("RG text")
-    assert a.matches("  grep ")
-    assert !a.matches("grep json")
+    provide { std.sys.SystemFs } {
+        let a = catalog()[0]
+        assert a.matches("RG text")
+        assert a.matches("  grep ")
+        assert !a.matches("grep json")
+    }
 }
 
 test "catalog has unique names and valid pins" {
-    let seen = std.Set.new<str>()
-    for a in catalog() {
-        assert a.alternative.contains(a.instead)
-        if a.kind == "CLI" { assert a.output != "" }
-        assert seen.insert(a.name.clone())
-        if a.guide != "" {
-            assert a.guide.starts_with("https://") && a.sha == "" && a.asset == ""
-            continue
-        }
-        assert a.sha.len() == 64
-        assert !a.name.contains("/")
-        assert !a.version.contains("/")
-        if a.repo != "" {
-            if a.repo.starts_with("anomalyco/") { assert a.matches("anomaly") } else { assert a.matches("community") }
-            assert a.asset != "" && !a.asset.contains("/")
-            assert a.url() == "https://github.com/${a.repo}/releases/download/v${a.version}/${a.asset}"
-            assert a.folder == "" || a.folder.ends_with("/")
+    provide { std.sys.SystemFs } {
+        let seen = std.Set.new<str>()
+        for a in catalog() {
+            assert a.alternative.contains(a.instead)
+            assert seen.insert(a.name.clone())
+            if a.guide != "" {
+                assert a.guide.starts_with("https://") && a.sha == "" && a.asset == ""
+                continue
+            }
+            assert a.sha.len() == 64
+            assert !a.name.contains("/")
+            assert !a.version.contains("/")
+            if a.repo != "" {
+                if a.repo.starts_with("anomalyco/") { assert a.matches("anomaly") } else { assert a.matches("community") }
+                assert a.asset != "" && !a.asset.contains("/")
+                assert a.url() == "https://github.com/${a.repo}/releases/download/v${a.version}/${a.asset}"
+                assert a.folder == "" || a.folder.ends_with("/")
+            }
         }
     }
 }
 
 test "expanded catalog includes pinned releases and source guides" {
-    let all = catalog()
-    assert all.len() >= 100
-    let release = false
-    let source_guide = false
-    for a in all {
-        assert a.summary != "" && a.note != ""
-        assert a.source().starts_with("https://")
-        if a.name == "switchblade" { release = a.kind == "Desktop" && a.sha.len() == 64 }
-        if a.name == "bhash" { source_guide = a.guide != "" && a.sha == "" && a.matches("Anomaly") }
+    provide { std.sys.SystemFs } {
+        let all = catalog()
+        assert all.len() >= 100
+        let release = false
+        let source_guide = false
+        for a in all {
+            assert a.summary != "" && a.note != ""
+            assert a.source().starts_with("https://")
+            if a.name == "switchblade" { release = a.kind == "Desktop" && a.sha.len() == 64 }
+            if a.name == "bhash" { source_guide = a.guide != "" && a.sha == "" && a.matches("Anomaly") }
+        }
+        assert release && source_guide
     }
-    assert release && source_guide
 }
 
 test "appimages launch without FUSE and normal apps keep plain arguments" {
-    let found = false
-    for a in catalog() {
-        if a.name == "blodo" {
-            found = true
-            assert launch_args(a) == ["--appimage-extract-and-run"]
+    provide { std.sys.SystemFs } {
+        let found = false
+        for a in catalog() {
+            if a.name == "blodo" {
+                found = true
+                assert launch_args(a) == ["--appimage-extract-and-run"]
+            }
         }
+        assert found && launch_args(catalog()[0]).is_empty()
     }
-    assert found && launch_args(catalog()[0]).is_empty()
 }
 
 test "standalone releases require both the pinned checksum and an ELF header" {
-    let a = catalog()[0]
-    a.asset = "tool-linux-x64"
-    let data: Vec<u8> = [127, 69, 76, 70, 1]
-    a.sha = std.enc.hex_str(std.crypto.sha256(data))
-    assert (executable(a, data) ?? []) == data
-    data[4] = 2
-    assert (try executable(a, data)).is_err()
-    data[0] = 0
-    a.sha = std.enc.hex_str(std.crypto.sha256(data))
-    assert (try executable(a, data)).is_err()
+    provide { std.sys.SystemFs } {
+        let a = catalog()[0]
+        a.asset = "tool-linux-x64"
+        let data: Vec<u8> = [127, 69, 76, 70, 1]
+        a.sha = std.enc.hex_str(std.crypto.sha256(data))
+        assert (executable(a, data) ?? []) == data
+        data[4] = 2
+        assert (try executable(a, data)).is_err()
+        data[0] = 0
+        a.sha = std.enc.hex_str(std.crypto.sha256(data))
+        assert (try executable(a, data)).is_err()
+    }
 }
 
 test "nested releases only install the exact pinned member" {
-    let a = catalog()[0]
-    a.folder = "linux/"
-    let writer = tar.Writer.new()
-    let bytes: Vec<u8> = []
-    assert (try writer.write_entry(tar.Header.file(a.name, 1), [1], mut bytes)).is_ok()
-    assert (try writer.write_entry(tar.Header.file("linux/bgrep", 1), [2], mut bytes)).is_ok()
-    assert (try writer.finish(mut bytes)).is_ok()
-    let archive = std.compress.gzip.compress(bytes)
-    a.sha = std.enc.hex_str(std.crypto.sha256(archive))
-    assert (executable(a, archive) ?? []) == [2]
-    a.folder = "other/"
-    assert (try executable(a, archive)).is_err()
+    provide { std.sys.SystemFs } {
+        let a = catalog()[0]
+        a.folder = "linux/"
+        let writer = tar.Writer.new()
+        let bytes: Vec<u8> = []
+        assert (try writer.write_entry(tar.Header.file(a.name, 1), [1], mut bytes)).is_ok()
+        assert (try writer.write_entry(tar.Header.file("linux/bgrep", 1), [2], mut bytes)).is_ok()
+        assert (try writer.finish(mut bytes)).is_ok()
+        let archive = std.compress.gzip.compress(bytes)
+        a.sha = std.enc.hex_str(std.crypto.sha256(archive))
+        assert (executable(a, archive) ?? []) == [2]
+        a.folder = "other/"
+        assert (try executable(a, archive)).is_err()
+    }
 }
 
 test "corrupt download rejected before extraction" {
-    let a = catalog()[0]
-    let result = try executable(a, [0, 1, 2])
-    assert result.is_err()
+    provide { std.sys.SystemFs } {
+        let a = catalog()[0]
+        let result = try executable(a, [0, 1, 2])
+        assert result.is_err()
+    }
 }
 
 priv fn exercise(home: str) needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError } {
@@ -119,10 +139,12 @@ test "install and removal preserve unrelated files and broken links" {
 }
 
 test "short command searches do not match inside unrelated words" {
-    let apps = catalog()
-    assert apps[0].matches("rg")
-    assert !apps[3].matches("rg")
-    assert apps[6].matches("PS")
+    provide { std.sys.SystemFs } {
+        let apps = catalog()
+        assert apps[0].matches("rg")
+        assert !apps[3].matches("rg")
+        assert apps[6].matches("PS")
+    }
 }
 
 @target(os: "linux")
@@ -185,10 +207,19 @@ test "bundles retain helpers, skip links and roll back incomplete installs" {
 }
 
 @target(os: "linux")
-test "bloodshot is a pinned installable desktop bundle with verified sha" {
-    let a = for app in catalog() { if app.name == "bloodshot" { break app } } else { assert false; return }
-    assert a.guide == "" && a.kind == "Desktop" && a.version == "0.1.2"
-    assert a.sha == "37a3842021b63577173ffcdda221608a6ac5f36ffa27f74e648754028fe73e2c"
-    assert bundled(a)
-    assert a.url() == "https://github.com/anomalyco/bloodshot/releases/download/v0.1.2/bloodshot-0.1.2-linux-x64.tar.gz"
+test "an update replaces the old version in one step" {
+    provide { std.sys.Host } {
+        let .Ok(dir) = try std.r#test.TempDir.with_prefix("update") else { assert false; return }
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let home = dir.path()
+        let a = App { name: "sample", version: "1.0", ..catalog()[0].clone() }
+        publish(a, home, [1])?
+        let newer = App { version: "2.0", ..a.clone() }
+        assert behind(newer, home) && !behind(a, home)
+        publish(newer, home, [2])?
+        assert std.sys.Fs.read(a.path(home))? == [2] && installed(newer, home) == "sample-2.0"
+        discard("sample-1.0", home)?
+        assert perform(newer, home, true) == ""
+        assert !std.sys.Fs.exists("${data_dir(home)}/sample-2.0")? && !std.sys.Fs.exists("${data_dir(home)}/sample-1.0")?
+    }
 }

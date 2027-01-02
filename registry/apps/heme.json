@@ -1,0 +1,22 @@
+{
+  "name": "heme",
+  "title": "Heme",
+  "repo": "DuoSRX/heme",
+  "kind": "Library",
+  "group": "Media",
+  "topic": "Media",
+  "alternative": "libvips",
+  "instead": "libvips",
+  "summary": "Process images in a streaming pipeline.",
+  "about": "Heme resizes, converts and filters images in a stream, so large pictures do not have to fit in memory. It comes as a library, a command and an image server.",
+  "features": [
+    "15 image formats",
+    "Resize, convert and color grade",
+    "Image server over HTTP",
+    "Bindings for Node, Python and Go"
+  ],
+  "note": "The library ships with image codecs. The repository also documents a standalone command and server.",
+  "version": "",
+  "guide": "https://github.com/DuoSRX/heme#readme",
+  "example": ""
+}

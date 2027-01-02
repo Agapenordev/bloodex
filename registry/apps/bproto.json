@@ -1,0 +1,21 @@
+{
+  "name": "bproto",
+  "title": "bproto",
+  "repo": "",
+  "kind": "Source",
+  "group": "Dev",
+  "alternative": "protoc",
+  "instead": "protoc",
+  "summary": "Generate Blood bindings from Protobuf schemas.",
+  "about": "bproto reads Protobuf schemas and writes the matching Blood code, including optional gRPC services. It can also check that generated code is up to date.",
+  "features": [
+    "Message codecs in Blood",
+    "Optional gRPC services",
+    "Detects breaking schema changes",
+    "Check mode for CI"
+  ],
+  "note": "Build with blood build bproto.main -o bproto. Generates Blood source bindings rather than replacing every protoc plugin.",
+  "version": "",
+  "guide": "https://github.com/anomalyco/blood/tree/dev/apps/bproto#readme",
+  "example": ""
+}

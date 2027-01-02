@@ -1,0 +1,23 @@
+{
+  "name": "tahlil",
+  "title": "tahlil",
+  "repo": "AhmetSIRIM/tahlil",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "osv-scanner • cargo audit",
+  "instead": "osv-scanner",
+  "summary": "Check Blood dependencies for vulnerabilities and permissions.",
+  "about": "tahlil is a blood test for your Blood project. It compares your compiler and packages with published security advisories and shows what each package is allowed to do.",
+  "features": [
+    "Known vulnerabilities and their fixes",
+    "Permissions of every package",
+    "Says what it could not find out",
+    "Release files with build attestations"
+  ],
+  "note": "Inspects package.lock, Blood versions and declared capabilities. A clean permission list does not prove a dependency is safe.",
+  "version": "0.1.0",
+  "asset": "tahlil-linux-x86_64",
+  "sha": "7e3ba083c779359d88894318c722432672df489a145240915b385b89784cf15a",
+  "example": "tahlil permissions .",
+  "output": "ui 0.0.28\n    C code\nThis comes from package.lock, so the packages of the project itself are not in it.\nWhether your project approves this is not checked here. Blood does that when it builds.\nThese packages of the project have no `caps`, so they may do everything:\n    bloodbank"
+}

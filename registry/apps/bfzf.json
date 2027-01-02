@@ -1,0 +1,22 @@
+{
+  "name": "bfzf",
+  "title": "bfzf",
+  "repo": "",
+  "kind": "CLI",
+  "group": "Files",
+  "alternative": "fzf",
+  "instead": "fzf",
+  "summary": "Filter lines from stdin with fuzzy scoring.",
+  "about": "bfzf filters lines from standard input with fuzzy matching and prints the best ones first. It is made for scripts and pipes rather than as an interactive picker.",
+  "features": [
+    "Fuzzy or exact matching",
+    "Limit and sort results",
+    "Show match scores",
+    "Safe with unusual file names"
+  ],
+  "note": "Filters lines and exits. It has no interactive picker, so it does not replace fzf in key bindings.",
+  "version": "0.1.0",
+  "sha": "2379bfde88e86cf4870a21a3fc20ddc8019cb24b17d67cc044bcbbb58f513e71",
+  "example": "bfzf an < fruit.txt",
+  "output": "banana"
+}

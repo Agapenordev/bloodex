@@ -1,0 +1,22 @@
+{
+  "name": "blood-napi",
+  "title": "blood-napi",
+  "repo": "iarley0/blood-napi",
+  "kind": "Toolkit",
+  "group": "Dev",
+  "topic": "Packaging",
+  "alternative": "napi-rs",
+  "instead": "napi-rs",
+  "summary": "Expose Blood packages to Node.js and Bun.",
+  "about": "blood-napi makes Blood functions callable from JavaScript. Mark a function, build it and import it in Node.js, Bun or Deno with TypeScript types included.",
+  "features": [
+    "Node.js, Bun and Deno",
+    "TypeScript declarations",
+    "Packages for several platforms",
+    "No C++ needed"
+  ],
+  "note": "Generates bindings and native modules. Follow the build instructions for your JavaScript runtime.",
+  "version": "",
+  "guide": "https://github.com/iarley0/blood-napi#readme",
+  "example": ""
+}

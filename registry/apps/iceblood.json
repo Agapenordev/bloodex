@@ -1,0 +1,23 @@
+{
+  "name": "iceblood",
+  "title": "iceblood",
+  "repo": "nicosuave/iceblood",
+  "kind": "CLI",
+  "group": "Data",
+  "alternative": "duckdb • sqlite3",
+  "instead": "duckdb",
+  "summary": "Query SQL datasets and Iceberg tables from a terminal.",
+  "about": "iceblood runs analytical SQL over Apache Iceberg tables and Parquet files where they already are, including cloud storage. It uses DuckDB's SQL dialect, so existing queries feel familiar.",
+  "features": [
+    "Reads Parquet, ORC and Avro",
+    "Connects to S3, R2, GCS and Azure",
+    "Iceberg REST catalogs",
+    "Python and Node.js packages"
+  ],
+  "note": "OLAP engine with a DuckDB-compatible SQL focus and a notebook window. Check dialect coverage and table-format compatibility before migrating queries.",
+  "version": "0.4.2",
+  "asset": "iceblood-0.4.2-linux-x86_64.tar.gz",
+  "sha": "1022879144cf7767bd29f9e5fb8b193952d5d4943546766024dbd8c4dc50d470",
+  "example": "iceblood 'SELECT 1 + 1 AS answer'",
+  "output": "answer\n2"
+}

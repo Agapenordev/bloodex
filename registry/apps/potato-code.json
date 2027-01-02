@@ -1,0 +1,23 @@
+{
+  "name": "potato-code",
+  "title": "Potato Code",
+  "repo": "arinborgamer/potato-code",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "Claude Code",
+  "instead": "Claude Code",
+  "summary": "Work with a coding assistant in your terminal.",
+  "about": "Potato Code is a small coding assistant for the terminal. Pick a local or hosted model, review each proposed edit and come back to the conversation later.",
+  "features": [
+    "Works with Ollama and hosted models",
+    "Approve edits and commands",
+    "Resume earlier conversations",
+    "Small single program"
+  ],
+  "note": "Configure a local Ollama model or a hosted provider. Review requested file changes and commands before approving them.",
+  "version": "1.0.3",
+  "asset": "potato-code-v1.0.3-linux-x86_64.tar.gz",
+  "sha": "dfa48c9e47815286298916a6ef316bb9449ad5a6a7ca16b41e3850047c894970",
+  "example": "potato-code --version",
+  "output": "1.0.3"
+}

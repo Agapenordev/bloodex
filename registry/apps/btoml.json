@@ -1,0 +1,22 @@
+{
+  "name": "btoml",
+  "title": "btoml",
+  "repo": "",
+  "kind": "CLI",
+  "group": "Data",
+  "alternative": "tomlq",
+  "instead": "tomlq",
+  "summary": "Query and edit TOML while keeping comments.",
+  "about": "btoml reads, edits and formats TOML files from the command line. Edits touch only the value you change, so comments and spacing in the rest of the file stay as they were.",
+  "features": [
+    "Read a value by its key path",
+    "Set or delete keys in place",
+    "Check files against TOML 1.0 or 1.1",
+    "Format with optional key sorting"
+  ],
+  "note": "Use --get with a TOML key path. It can edit files while keeping comments, but it does not use jq filter syntax.",
+  "version": "0.2.0",
+  "sha": "da26c3b13b66c9d4bff9f9667f11cad18489ee724f52e8708160b70d959b56bf",
+  "example": "btoml --get package.name Cargo.toml",
+  "output": "\"demo\""
+}

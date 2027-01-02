@@ -1,0 +1,23 @@
+{
+  "name": "typ0",
+  "title": "typ0",
+  "repo": "galfrevn/typ0",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "claude • codex",
+  "instead": "claude",
+  "summary": "Run terminal coding tasks with compact agent workflows.",
+  "about": "typ0 is a coding agent that lives in your terminal. Ask about a project, let it try a few fixes side by side and review the changes before you commit them.",
+  "features": [
+    "Works with hosted or local models",
+    "Try several fixes in parallel",
+    "Add files with @ and run commands with !",
+    "Resume your last session"
+  ],
+  "note": "Terminal coding agent written in Blood. Run typ0 login to connect a model provider; prompt and review actions can send repository content to the selected provider.",
+  "version": "0.2.9",
+  "asset": "typ0-linux-x86_64",
+  "sha": "544dbecb70a76db1285ced5404ad7cdcded8b144a8ad63dc077155f2c10393a6",
+  "example": "typ0 --help",
+  "output": "usage: typ0 ...\n  [options] [prompt]      start interactive; send the prompt if given\n  ask [prompt...]         run one request; piped text joins the prompt as data\n  each <prompt>           run one agent for every line of piped text; each --help says more\n  race <prompt>           several tries at once in copies, the first that passes a check wins\n  commit                  commit what is staged with a message in the style of the history\n  pr [context]            push this branch and create its pull request after a yes"
+}

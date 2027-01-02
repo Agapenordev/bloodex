@@ -1,0 +1,25 @@
+{
+  "name": "hemopty",
+  "title": "Hemopty",
+  "repo": "nathbns/hemopty",
+  "kind": "Desktop",
+  "group": "Desktop",
+  "topic": "Terminal",
+  "alternative": "Alacritty • GNOME Terminal",
+  "instead": "Alacritty",
+  "summary": "Terminal emulator with a native Blood interface.",
+  "about": "Hemopty is a terminal with tabs, splits and a quick drop-down window. Everything is configured with text, so there is no settings window to click through.",
+  "features": [
+    "Tabs and splits",
+    "Drop-down quick terminal",
+    "Plain text configuration",
+    "Runs on Wayland and X11"
+  ],
+  "note": "Opens a terminal window running your default shell. Requires a working display server and normal terminal environment variables.",
+  "version": "0.4.0",
+  "asset": "hemopty-linux-x86_64.tar.gz",
+  "folder": "hemopty/",
+  "sha": "fc7978fa8754519a52c674a19a908223617e135978c99dc1789e352215296e49",
+  "example": "hemopty --version",
+  "output": "hemopty 0.4.0"
+}

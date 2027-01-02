@@ -49,16 +49,48 @@ class RegistryTest(unittest.TestCase):
         catalog.github("owner/sample")
         self.assertEqual(urlopen.call_args[0][0].get_header("Authorization"), "Bearer secret")
 
-    def test_old_apps_get_a_link_instead_of_a_bundle(self):
+    def test_old_apps_get_the_list_they_understand(self):
         feed = catalog.build(3)
-        new, old = json.loads(feed), json.loads(catalog.for_old_apps(feed))
-        self.assertEqual([a["name"] for a in new["apps"]], [a["name"] for a in old["apps"]])
-        self.assertTrue(next(a for a in new["apps"] if a["name"] == "bloodmotion")["bundle"])
-        for app in old["apps"]:
+        new, old, oldest = json.loads(feed), json.loads(catalog.for_old_apps(feed)), json.loads(catalog.for_old_apps(feed, bundles=False))
+        self.assertEqual((new["schema"], old["schema"], oldest["schema"]), (2, 1, 1))
+        reserved = set(catalog.names_in("reserved.txt"))
+        names = [a["name"] for a in old["apps"]]
+        self.assertTrue(names and not reserved & set(names))
+        self.assertEqual(names, [a["name"] for a in oldest["apps"]])
+        self.assertTrue(next(a for a in old["apps"] if a["name"] == "bloodmotion")["bundle"])
+        self.assertEqual(next(a for a in oldest["apps"] if a["name"] == "bloodmotion")["guide"], "https://github.com/bikinmotion/bloodmotion")
+        for app in old["apps"] + oldest["apps"]:
             app.pop("icon", None)
             app.pop("screenshot", None)
             catalog.validate(app)
-        self.assertEqual(next(a for a in old["apps"] if a["name"] == "bloodmotion")["guide"], "https://github.com/bikinmotion/bloodmotion")
+
+    def test_only_maintainers_can_link_anywhere(self):
+        guide = {**self.app, "guide": "https://example.org/setup", "version": "", "asset": "", "folder": "", "sha": ""}
+        ours = {**self.app, "repo": "", "asset": "", "folder": ""}
+        for app in (guide, ours):
+            catalog.validate(app, submitted=False)
+            with self.assertRaises(ValueError):
+                catalog.validate(app)
+        with self.assertRaises(ValueError):
+            catalog.validate({**guide, "guide": "file:///etc"}, submitted=False)
+
+    def test_featured(self):
+        featured = json.loads((catalog.ROOT / "featured.json").read_text())
+        apps = json.loads(catalog.build(1))["apps"]
+        catalog.check_featured(featured, apps)
+        shelf = featured["shelves"][0]
+        for change in ({"hero": ["bloodshot", "switchblade", "no-such-app"]}, {"hero": ["bloodshot"]}, {"hero": ["bloodshot", "switchblade", "bgrep"]}, {"shelves": [shelf, shelf]},
+                       {"shelves": [{**shelf, "auto": "new"}]}, {"shelves": [{**shelf, "look": "big"}]}, {"shelves": [{"title": "Surprise", "auto": "random"}]}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                catalog.check_featured({**featured, **change}, apps)
+
+    @patch.dict("os.environ", {"GH_TOKEN": "secret"})
+    @patch("catalog.urllib.request.urlopen")
+    def test_saved_numbers_stay_when_github_is_away(self, urlopen):
+        urlopen.side_effect = HTTPError("", 502, "Bad Gateway", None, None)
+        with patch("sys.stderr", io.StringIO()):
+            rows = catalog.stats([{"repo": "anomalyco/bloodshot"}])
+        self.assertEqual([row["repo"] for row in rows], ["anomalyco/bloodshot"])
 
     def test_icons(self):
         def part(kind, data):

@@ -1,0 +1,22 @@
+{
+  "name": "bpack",
+  "title": "bpack",
+  "repo": "anomalyco/bpack",
+  "kind": "Toolkit",
+  "group": "Dev",
+  "topic": "Packaging",
+  "alternative": "docker build • container tools",
+  "instead": "docker build",
+  "summary": "Build Linux OCI images from Dockerfiles without Docker.",
+  "about": "bpack builds Linux container images from a Dockerfile without Docker or a background service. It supports a subset of Dockerfile features and is still experimental.",
+  "features": [
+    "Reads ordinary Dockerfiles",
+    "Writes OCI images or tar archives",
+    "Publishes to a registry",
+    "Usable as a Blood library"
+  ],
+  "note": "Install with Thorn using thorn install bpack on Linux x86-64. Builds RUN steps in Linux namespaces and supports experimental Dockerfiles.",
+  "version": "",
+  "guide": "https://github.com/anomalyco/bpack",
+  "example": ""
+}

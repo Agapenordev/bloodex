@@ -1,0 +1,25 @@
+{
+  "name": "bloodterm",
+  "title": "Bloodterm",
+  "repo": "aikhe/bloodterm",
+  "kind": "Desktop",
+  "group": "Desktop",
+  "topic": "Terminal",
+  "alternative": "WezTerm • Alacritty",
+  "instead": "WezTerm",
+  "summary": "GPU-rendered terminal emulator with tabs.",
+  "about": "Bloodterm is a terminal drawn by your graphics card. It supports tabs and comes with bmux, a separate tool for keeping terminal sessions.",
+  "features": [
+    "Tabs in a native window",
+    "Drawn with the GPU",
+    "Wayland with X11 fallback",
+    "Text-based settings"
+  ],
+  "note": "Opens a native terminal window and shell with tab support. Check keybindings in the upstream README before changing terminal settings.",
+  "version": "0.1.1",
+  "asset": "bloodterm-0.1.1-linux-x64.tar.gz",
+  "folder": "bloodterm-0.1.1-linux-x64/",
+  "sha": "1e0f4cea4515de827186ba893b0bdde2747c7488c24127127c86edc224c8a568",
+  "example": "bloodterm --version",
+  "output": "bloodterm 0.1.1"
+}

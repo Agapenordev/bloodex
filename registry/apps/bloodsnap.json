@@ -1,0 +1,23 @@
+{
+  "name": "bloodsnap",
+  "title": "Bloodsnap",
+  "repo": "navinor/bloodsnap",
+  "kind": "Desktop",
+  "group": "Desktop",
+  "alternative": "Flameshot",
+  "instead": "Flameshot",
+  "summary": "Capture, annotate and record your screen.",
+  "about": "Bloodsnap takes screenshots and records your screen. Mark up a capture before you share it, or trim and crop a clip once it is recorded.",
+  "features": [
+    "Capture a region to the clipboard",
+    "Arrows, text and other markup",
+    "Screen recording",
+    "Trim and crop clips"
+  ],
+  "note": "Experimental Linux build for X11 and GNOME Wayland. Requires X11 libraries and FFmpeg for recording. Window capture is limited on Wayland.",
+  "version": "1.2.0",
+  "asset": "bloodsnap-1.2.0-linux-x86_64.tar.gz",
+  "folder": "bloodsnap-1.2.0-linux-x86_64/",
+  "sha": "6bb76d98ea34e2971e236baf691aa941cf27de46d063ce887dcbb474e2be104d",
+  "example": ""
+}

@@ -1,0 +1,23 @@
+{
+  "name": "bmd",
+  "title": "bmd",
+  "repo": "Steven-N/bmd",
+  "kind": "CLI",
+  "group": "Text",
+  "alternative": "glow",
+  "instead": "glow",
+  "summary": "Read Markdown in the terminal or export HTML.",
+  "about": "bmd turns Markdown into something pleasant to read. On Linux it prints styled text in the terminal or writes a standalone HTML page, with diagrams and math included.",
+  "features": [
+    "Mermaid flowcharts and sequence diagrams",
+    "LaTeX math, inline and in blocks",
+    "Syntax highlighting for code",
+    "Standalone HTML export"
+  ],
+  "note": "The Linux build is command-line only. Use -t for terminal output or --html to render a standalone page.",
+  "version": "0.3.3",
+  "asset": "bmd-v0.3.3-linux-x86_64.tar.gz",
+  "sha": "f7ec383311545ba364f52ec1638da0abc10cd54034db854bc6498573eb0a9400",
+  "example": "bmd -t README.md",
+  "output": "Demo\n\nHello Blood."
+}

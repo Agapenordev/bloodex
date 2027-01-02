@@ -1,0 +1,22 @@
+{
+  "name": "batatui",
+  "title": "batatui",
+  "repo": "orhun/batatui",
+  "kind": "Library",
+  "group": "Dev",
+  "topic": "UI & interface",
+  "alternative": "Ratatui • terminal UI",
+  "instead": "Ratatui",
+  "summary": "Build terminal interfaces with a Blood rewrite of Ratatui.",
+  "about": "batatui is a library for building terminal interfaces. It is an experimental port of Ratatui and stays close to the original, so the two can be compared.",
+  "features": [
+    "Tables, charts and gauges",
+    "Layouts and event handling",
+    "Example gallery",
+    "Close to Ratatui's API"
+  ],
+  "note": "Add batatui as a Blood package dependency using its package guide. Built around terminal widgets, layouts and event handling.",
+  "version": "",
+  "guide": "https://github.com/orhun/batatui",
+  "example": ""
+}

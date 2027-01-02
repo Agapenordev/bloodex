@@ -1,0 +1,23 @@
+{
+  "name": "bloodwall",
+  "title": "bloodwall",
+  "repo": "yanstd888/bloodwall",
+  "kind": "CLI",
+  "group": "System",
+  "alternative": "firewalls • agent hooks",
+  "instead": "firewalls",
+  "summary": "Redact secrets and screen commands before agents run them.",
+  "about": "bloodwall sits between a coding agent and your computer. It hides secrets before the model reads them, blocks access to credential files and puts a brake on loops that waste tokens.",
+  "features": [
+    "Redacts secrets in tool output",
+    "Blocks credential files",
+    "Scans MCP servers before you install them",
+    "No account and no network calls"
+  ],
+  "note": "Sits between a coding agent and its tools or model. Hook mode is designed around Claude Code payloads; use fail-closed settings with care because it can block work.",
+  "version": "0.3.4",
+  "asset": "bloodwall-v0.3.4-linux-x86_64",
+  "sha": "75137cc616ecdfdd352f7bdf54c1541c8eca7af192f0305660fd7cfa8a36eb27",
+  "example": "bloodwall scan .",
+  "output": "bloodwall scan: 1 file(s) scanned\n  scanned ./AGENTS.md\nnote: coverage: directory scans read .json/.md/.toml/.txt files (case-insensitive) to depth 3, skipping .git and node_modules; pass other files explicitly to scan them\nsummary: 0 high, 0 medium, 0 low"
+}

@@ -1,0 +1,21 @@
+{
+  "name": "bxxd",
+  "title": "bxxd",
+  "repo": "eleqz/bxxd",
+  "kind": "Source",
+  "group": "Files",
+  "alternative": "xxd",
+  "instead": "xxd",
+  "summary": "Inspect the bytes of a file as a hex dump.",
+  "about": "bxxd shows the bytes of a file as a hex dump and can turn a dump back into a file. It follows xxd from Vim.",
+  "features": [
+    "Hex dumps and plain hex",
+    "Turn a dump back into bytes",
+    "C include output",
+    "Skip runs of zeros"
+  ],
+  "note": "A command-line tool inspired by Vim’s xxd. Build the executable from source before use.",
+  "version": "",
+  "guide": "https://github.com/eleqz/bxxd#readme",
+  "example": ""
+}

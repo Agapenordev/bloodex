@@ -1,0 +1,21 @@
+{
+  "name": "bleditor",
+  "title": "Bleditor",
+  "repo": "v4rm4n/bleditor",
+  "kind": "Source",
+  "group": "Text",
+  "alternative": "nano",
+  "instead": "nano",
+  "summary": "Edit code in terminal tiles with built-in Git and search.",
+  "about": "Bleditor is a terminal editor with its tools already inside. There are no modes to learn and no plugins to set up, and files sit next to each other in tiles you can drag.",
+  "features": [
+    "Familiar shortcuts such as Ctrl+S",
+    "Language servers and Git built in",
+    "Tiles with tabs",
+    "210 themes"
+  ],
+  "note": "Uses familiar editing shortcuts and includes a file explorer. Language server features depend on the language being edited.",
+  "version": "",
+  "guide": "https://github.com/v4rm4n/bleditor#readme",
+  "example": ""
+}

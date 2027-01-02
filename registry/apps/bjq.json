@@ -1,0 +1,23 @@
+{
+  "name": "bjq",
+  "title": "bjq",
+  "repo": "",
+  "kind": "CLI",
+  "group": "Data",
+  "alternative": "jq",
+  "instead": "jq",
+  "familiar": true,
+  "summary": "Filter and reshape JSON from the terminal.",
+  "about": "bjq runs jq filters over JSON files or standard input and prints each result as JSON. It targets jq 1.8.2 and ships the same set of built-in functions, so most filters you already have will work unchanged.",
+  "features": [
+    "Compact, raw, colored and tab-indented output",
+    "Slurp many inputs into one array",
+    "Stream large documents piece by piece",
+    "Load filters and modules from files"
+  ],
+  "note": "Accepts jq filters. Filter text and variable names must be valid UTF-8. Check scripts that pass raw bytes.",
+  "version": "0.1.2",
+  "sha": "20d6d71c8ceeabf250dbb4a508ef7efd6f6315ac42099fea71f4c82c1f0e35e8",
+  "example": "bjq '.name' package.json",
+  "output": "\"demo-app\""
+}

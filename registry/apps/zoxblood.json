@@ -1,0 +1,23 @@
+{
+  "name": "zoxblood",
+  "title": "zoxblood",
+  "repo": "isturiz/zoxblood",
+  "kind": "CLI",
+  "group": "System",
+  "alternative": "zoxide • cd",
+  "instead": "zoxide",
+  "summary": "Jump to frequently visited directories with a zoxide-style CLI.",
+  "about": "zoxblood remembers the folders you visit and takes you back with a few letters. It uses zoxide's database, so your history is there from the first run.",
+  "features": [
+    "Shares zoxide's history",
+    "Works with the common shells",
+    "Interactive picker through fzf",
+    "Use both side by side"
+  ],
+  "note": "Written in Blood. Shares zoxide-compatible data and environment settings by default; set _ZO_DATA_DIR to keep a separate database.",
+  "version": "0.1.0",
+  "asset": "zoxblood-x86_64-unknown-linux-musl.tar.gz",
+  "sha": "1b19ab48413650e8506bdebffbf83527ddab295a880a3c99e0e2e6b5ee3fc638",
+  "example": "zoxblood query blood-demo",
+  "output": "/tmp/blood-demo"
+}

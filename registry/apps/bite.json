@@ -1,0 +1,22 @@
+{
+  "name": "bite",
+  "title": "Bite",
+  "repo": "anttikissa/bite",
+  "kind": "Library",
+  "group": "Dev",
+  "topic": "Web & bots",
+  "alternative": "Flask",
+  "instead": "Flask",
+  "summary": "Build a small web server with a minimal framework.",
+  "about": "Bite is an experiment in building reactive web pages with Blood and WebAssembly. Pages are built once, then only the parts that depend on a changed value are updated.",
+  "features": [
+    "Signals and stores",
+    "Updates only what changed",
+    "Small WebAssembly output",
+    "Live showcase"
+  ],
+  "note": "The author is experimenting with a compact API. Check the examples before choosing a version.",
+  "version": "",
+  "guide": "https://github.com/anttikissa/bite#readme",
+  "example": ""
+}

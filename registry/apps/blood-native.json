@@ -1,0 +1,22 @@
+{
+  "name": "blood-native",
+  "title": "Blood Native",
+  "repo": "erkamyaman/blood-native",
+  "kind": "Toolkit",
+  "group": "Dev",
+  "topic": "UI & interface",
+  "alternative": "Expo • React Native",
+  "instead": "Expo",
+  "summary": "Write iOS and Android apps with native views in Blood.",
+  "about": "Blood Native lets you write iOS and Android apps in Blood. Build on Expo for hot reload and existing packages, or try the experimental version without React Native.",
+  "features": [
+    "Native views on iOS and Android",
+    "Hot reload through Expo",
+    "Gestures and tests in Blood",
+    "Editor in the browser"
+  ],
+  "note": "Mobile framework using Fabric views through Expo. Building mobile apps requires the Apple or Android toolchain described upstream.",
+  "version": "",
+  "guide": "https://github.com/erkamyaman/blood-native",
+  "example": ""
+}

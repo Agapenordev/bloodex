@@ -1,0 +1,24 @@
+{
+  "name": "bloody",
+  "title": "BloodyDocs",
+  "repo": "madster456/bloody",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "mkdocs",
+  "instead": "mkdocs",
+  "summary": "Build a documentation site from Markdown or AsciiDoc.",
+  "about": "BloodyDocs turns a folder of Markdown or AsciiDoc into a documentation site. A small settings file says what the site is, and the result is plain static files you can host anywhere.",
+  "features": [
+    "Built-in search index",
+    "Start a site with one command",
+    "Eject to a Blood project for custom pages",
+    "Static output with no server needed"
+  ],
+  "note": "Start with bloody new docs and run bloody build inside that folder. It reads bloody.json and writes static pages to out/.",
+  "version": "0.3.3",
+  "asset": "bloody-0.3.3-linux-x64.tar.gz",
+  "folder": "bloody-0.3.3-linux-x64/",
+  "sha": "5fa04597412bc3924fab70b52ccae61a401847c66992b930d58ca3d586bce6ba",
+  "example": "bloody build",
+  "output": "bloody: wrote 3 pages and 7 search records to out/ in 13 ms"
+}

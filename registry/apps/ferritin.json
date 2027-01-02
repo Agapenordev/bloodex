@@ -1,0 +1,22 @@
+{
+  "name": "ferritin",
+  "title": "Ferritin",
+  "repo": "sithtoast/ferritin",
+  "kind": "Library",
+  "group": "Media",
+  "topic": "Media",
+  "alternative": "Metal bindings",
+  "instead": "Metal bindings",
+  "summary": "Draw textured geometry in a native macOS window.",
+  "about": "Ferritin draws 3D graphics with Apple's Metal directly from Blood. It opens a window, handles the keyboard and mouse, and comes with a set of small demos.",
+  "features": [
+    "Textures, buffers and depth",
+    "Keyboard and mouse input",
+    "Render to an image",
+    "Example scenes"
+  ],
+  "note": "Requires macOS 15 or later and Apple command line tools. Handles keyboard and mouse input.",
+  "version": "",
+  "guide": "https://github.com/sithtoast/ferritin#readme",
+  "example": ""
+}

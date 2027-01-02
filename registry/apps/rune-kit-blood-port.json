@@ -1,0 +1,22 @@
+{
+  "name": "rune-kit-blood-port",
+  "title": "Rune-Kit for Blood",
+  "repo": "supercurio/rune-kit-blood-port",
+  "kind": "Library",
+  "group": "Dev",
+  "topic": "UI & interface",
+  "alternative": "Rune-Kit",
+  "instead": "Rune-Kit",
+  "summary": "Try a collection of native interface components.",
+  "about": "This project brings a selection of Rune-Kit's interface components to Blood. A gallery shows each control on macOS and in the browser. It is a partial, unofficial port.",
+  "features": [
+    "Gallery of components",
+    "Light and dark themes",
+    "macOS and browser builds",
+    "Documented API"
+  ],
+  "note": "Unofficial partial port of selected Rune-Kit components. See the examples for supported controls.",
+  "version": "",
+  "guide": "https://github.com/supercurio/rune-kit-blood-port#readme",
+  "example": ""
+}

@@ -1,0 +1,21 @@
+{
+  "name": "bloath",
+  "title": "Bloath",
+  "repo": "komplexkonjugat/bloath",
+  "kind": "Toolkit",
+  "group": "Dev",
+  "alternative": "contract checkers",
+  "instead": "contract checkers",
+  "summary": "Check formal contracts on compiled Blood functions.",
+  "about": "Bloath proves that a fast version of a function gives the same answers as a simple one. Keep the readable version as the reference and let a person or an agent optimize the other.",
+  "features": [
+    "Proofs for rewritten functions",
+    "Checks the compiled output",
+    "Removes checks proven unnecessary",
+    "Worked examples"
+  ],
+  "note": "Previously called Blood Oath. Follow the proof backend setup for the matching compiler version.",
+  "version": "",
+  "guide": "https://github.com/komplexkonjugat/bloath#readme",
+  "example": ""
+}

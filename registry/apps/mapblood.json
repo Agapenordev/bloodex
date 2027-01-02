@@ -1,0 +1,22 @@
+{
+  "name": "mapblood",
+  "title": "MapBlood",
+  "repo": "Mahdikalantari555/MapBlood",
+  "kind": "Library",
+  "group": "Data",
+  "topic": "Data",
+  "alternative": "MapLibre",
+  "instead": "MapLibre",
+  "summary": "Display satellite imagery on an interactive WebGL map.",
+  "about": "MapBlood shows satellite images and other map data in the browser. Compare dates with a swipe, inspect single pixels or switch to a globe.",
+  "features": [
+    "Satellite and raster layers",
+    "Swipe comparison",
+    "Pixel inspection",
+    "3D globe and terrain"
+  ],
+  "note": "A Blood core works with the browser renderer to read raster layers and combine image bands.",
+  "version": "",
+  "guide": "https://github.com/Mahdikalantari555/MapBlood#readme",
+  "example": ""
+}

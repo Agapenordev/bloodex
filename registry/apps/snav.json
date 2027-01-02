@@ -1,0 +1,23 @@
+{
+  "name": "snav",
+  "title": "snav",
+  "repo": "m7b-io/snav",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "ctags • telescope",
+  "instead": "ctags",
+  "summary": "Find symbols interactively and open them in your editor.",
+  "about": "snav jumps to any symbol in a codebase. Type part of a name, check the preview and open the exact line in your editor.",
+  "features": [
+    "Fuzzy results while you type",
+    "Highlighted preview before opening",
+    "More than fifteen languages",
+    "Works with any editor command"
+  ],
+  "note": "Symbol search TUI with preview and regex modes. Set --editor-cmd with {file}, {line} and {col} placeholders to match your editor.",
+  "version": "0.8.3",
+  "asset": "snav_0.8.3_linux_amd64.tar.gz",
+  "sha": "c7f5396391b8f6f68834e0ca7eed90ff722f6093e98007f1ad16ca94eafa6892",
+  "example": "snav --help",
+  "output": "Usage of snav:\n  snav [flags] [root]\n  snav update\nCommands:\n  update  reinstall the latest release into the current executable directory\nFlags:\n  --cache-size int"
+}

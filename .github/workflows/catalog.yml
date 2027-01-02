@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths: ['registry/apps/**', 'registry/icons/**', 'registry/screenshots/**']
   push:
-    paths: ['registry/**', '.github/workflows/catalog.yml']
+    paths: ['registry/**', 'assets/github.json', 'assets/windows.json', '.github/workflows/catalog.yml']
     branches: [main]
   workflow_dispatch:
 
@@ -41,12 +41,13 @@ jobs:
         env:
           BEFORE: ${{ github.event.before }}
           GH_TOKEN: ${{ github.token }}
+      # apps.json is for 0.1.6 and newer, catalog.json for 0.1.4 and 0.1.5, index.json for what came before.
       - name: Publish reviewed catalog
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view registry >/dev/null 2>&1; then
-            gh release upload registry catalog.json index.json --clobber
+            gh release upload registry apps.json catalog.json index.json --clobber
           else
-            gh release create registry catalog.json index.json --target main --title "Bloodex catalog" --notes "Reviewed projects for Bloodex." --prerelease
+            gh release create registry apps.json catalog.json index.json --target main --title "Bloodex catalog" --notes "Reviewed projects for Bloodex." --prerelease
           fi

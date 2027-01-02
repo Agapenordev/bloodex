@@ -29,7 +29,7 @@ priv fn cli(args: Vec<str>, apps: Vec<App>, home: str) -> u8 needs { std.sys.Env
         for app in apps {
             let commands = app.detect()
             if commands.is_empty() { continue }
-            let status = if managed(app, home) { " [installed]" } else { "" }
+            let status = if behind(app, home) { " [update available]" } else if managed(app, home) { " [installed]" } else { "" }
             std.sys.Stdio.write_out("$commands → ${app.name}$status  ${app.summary}\n")?
             found = true
         }
@@ -42,7 +42,7 @@ priv fn cli(args: Vec<str>, apps: Vec<App>, home: str) -> u8 needs { std.sys.Env
         for app in apps {
             let installed = managed(app, home)
             if (op == "search" || installed) && app.matches(q) {
-                let badge = if app.guide != "" { " [${app.kind}]" } else if installed { " [installed]" } else { "" }
+                let badge = if behind(app, home) { " [update available]" } else if installed { " [installed]" } else if app.guide != "" { " [${app.kind}]" } else { "" }
                 std.sys.Stdio.write_out("${app.name} ${app.version}$badge  ${app.summary}\n")?
                 found = true
             }
@@ -90,7 +90,6 @@ pub fn main() -> u8 {
             return 1
         }
         adopt_data(home)
-        let apps = catalog()
         let args = std.os.args()
         let program = std.os.self_path() ?? ""
         if args == ["sync"] {
@@ -99,7 +98,7 @@ pub fn main() -> u8 {
                 std.sys.IoError { path, kind } => { std.sys.Stdio.eprintln("Catalog error ($kind) at $path"); return 1 }
             }
             fetch_icons(std.sys.Fs.read(program) ?? [], home, fresh.apps)
-            std.sys.Stdio.write_out("Catalog updated. ${apps.len() + fresh.apps.len()} projects.\n") ?? ()
+            std.sys.Stdio.write_out("Catalog updated. ${fresh.apps.len()} projects.\n") ?? ()
             return 0
         }
         if args == ["--version"] || args == ["update"] {
@@ -115,19 +114,14 @@ pub fn main() -> u8 {
             }
             return 0
         }
-        let index = cached(home)
         let exe: Vec<u8> = []
-        if args.is_empty() || index.revision == 0 || on_windows() { exe = std.sys.Fs.read(program) ?? [] }
-        if index.revision == 0 {
-            let bytes = resource(exe, "registry", "")
-            if (try parse_index(bytes.view_of().to_str() ?? "")) is .Ok(snapshot) { index = snapshot }
-        }
-        for app in index.apps { apps.push(app.clone()) }
+        if args.is_empty() || cached(home).revision == 0 { exe = std.sys.Fs.read(program) ?? [] }
+        let index = current(home, exe)
         if on_windows() {
             std.sys.Fs.remove("$program.old") ?? ()
-            apps = for_windows(apps, builds(exe))
+            index.apps = for_windows(index.apps, index.windows)
         }
-        if args.is_empty() { return desktop(apps, home, exe) }
-        cli(args, apps, home) ?? 1
+        if args.is_empty() { return desktop(index, home, exe) }
+        cli(args, index.apps, home) ?? 1
     }
 }

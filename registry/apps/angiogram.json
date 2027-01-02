@@ -1,0 +1,22 @@
+{
+  "name": "angiogram",
+  "title": "Angiogram",
+  "repo": "sithtoast/angiogram",
+  "kind": "Library",
+  "group": "Media",
+  "topic": "Media",
+  "alternative": "video codecs",
+  "instead": "video codecs",
+  "summary": "Decode, deinterlace and encode video in Blood.",
+  "about": "Angiogram turns video packets into pictures and pictures into video. It uses the video chip when there is one and falls back to its own decoders when there is not.",
+  "features": [
+    "H.264, HEVC, AV1, VP8 and VP9",
+    "Hardware decoding when available",
+    "Encodes H.264, HEVC and AV1",
+    "Continues if the chip fails"
+  ],
+  "note": "The project documents codec support separately for decoding, encoding and hardware acceleration.",
+  "version": "",
+  "guide": "https://github.com/sithtoast/angiogram#readme",
+  "example": ""
+}

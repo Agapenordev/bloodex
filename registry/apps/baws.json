@@ -1,0 +1,23 @@
+{
+  "name": "baws",
+  "title": "Blood AWS",
+  "repo": "guizmaii-opensource/blood-aws",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "aws • smithy",
+  "instead": "aws",
+  "summary": "Generate Blood clients for AWS services.",
+  "about": "baws generates typed Blood clients for AWS services from Amazon's own service descriptions. It comes with a runtime for writing Lambda functions in Blood. It is an unofficial project.",
+  "features": [
+    "One client per AWS service",
+    "Generates only the services you need",
+    "Runtime for Lambda functions",
+    "Built on the AWS Common Runtime"
+  ],
+  "note": "Generates typed service packages from AWS Smithy models; baws itself is a generator, not the AWS CLI. Review generated packages and their network permissions.",
+  "version": "2.0.0",
+  "asset": "baws-v2.0.0-linux-x86_64",
+  "sha": "a8d8ddf97fe45152cb3a565b3d9c65c66d4ab6674fad735d27b7347e8f4251cf",
+  "example": "baws --help",
+  "output": "usage: baws add SERVICE [--project DIR] [--out DIR] [--namespace NAME]\n                    [--models-commit COMMIT] [--models-url URL] [--models DIR] [--model FILE]\n                    [--test] [--skip-runtime-check] [--no-check] [--build-generator]\n           Generates the client of SERVICE into the project at DIR (default: the current directory).\n           With --test, its test layer too.\n       baws add otel|metrics|otlp|xray_sampler [--project DIR] [--dry-run] [--no-check]\n                    [--repository ADDRESS] [--tag TAG | --rev COMMIT]"
+}

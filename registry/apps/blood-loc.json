@@ -1,0 +1,22 @@
+{
+  "name": "blood-loc",
+  "title": "blood-loc",
+  "repo": "",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "tokei • scc",
+  "instead": "tokei",
+  "summary": "Count code lines and languages in a source tree.",
+  "about": "blood-loc counts lines of code, comments and blanks in a project and groups them by language.",
+  "features": [
+    "Breakdown by language or file",
+    "Respects .gitignore",
+    "Sort by any column",
+    "JSON output"
+  ],
+  "note": "Skips files listed in .gitignore. Counts can differ a little from tokei, because every counter reads comments in its own way.",
+  "version": "0.1.0",
+  "sha": "81deef3fecc5b0fc7b1be2b17671e3f8b966546c2571bec058fab9747e9fbe2f",
+  "example": "blood-loc .",
+  "output": "=====================================================\nLanguage  Files  Lines  Code  Comments  Blanks  Bytes\n-----------------------------------------------------\nBlood         1      6     4         1       1     88\n=====================================================\nTotal         1      6     4         1       1     88\n====================================================="
+}

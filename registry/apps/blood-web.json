@@ -1,0 +1,22 @@
+{
+  "name": "blood-web",
+  "title": "blood-web",
+  "repo": "anomalyco/blood-web",
+  "kind": "Toolkit",
+  "group": "Dev",
+  "topic": "Web & bots",
+  "alternative": "web frameworks",
+  "instead": "web frameworks",
+  "summary": "Build servers, static sites and interactive islands in Blood.",
+  "about": "blood-web is a framework for websites written entirely in Blood. Pages, servers and interactive parts share one language, and each page ships only the code it uses.",
+  "features": [
+    "Static pages or full servers",
+    "Interactive islands in WebAssembly",
+    "Hot reload that keeps state",
+    "No npm in the build"
+  ],
+  "note": "Experimental framework for Blood 0.0.28. Pages and servers share Blood code, with optional small WebAssembly islands.",
+  "version": "",
+  "guide": "https://github.com/anomalyco/blood-web",
+  "example": ""
+}

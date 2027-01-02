@@ -1,0 +1,23 @@
+{
+  "hero": ["bloodshot", "switchblade", "hemoglobin", "bludcord"],
+  "shelves": [
+    { "title": "Desktop apps", "look": "pictures", "apps": ["bludcord", "blodo", "blood-office", "transfuse", "bloodlust", "fullbleed", "hemoglobird", "bloodsnap"] },
+    { "title": "Replace what you already use", "look": "list", "auto": "replace" },
+    { "title": "New in the catalog", "look": "cards", "auto": "new" },
+    { "title": "For building with Blood", "look": "pictures", "apps": ["serumui", "duniya", "heme", "batatui", "baku", "oxy"] },
+    { "title": "Command-line picks", "look": "cards", "auto": "tools" }
+  ],
+  "website": {
+    "swaps": ["bludcord", "blood-office", "blodo", "hemoglobin", "switchblade", "transfuse", "bloodetcher"],
+    "desktop": ["bloodshot", "fullbleed", "bloodlust", "blood-form", "bloodsnap", "blooddisk"],
+    "commands": ["bgrep", "bdu", "bfd", "bjq", "bdiff"],
+    "building": ["oxy", "serumui", "batatui", "blood-web", "duniya", "heme"],
+    "developers": [
+      { "title": "Interfaces", "text": "Windows, components and terminal screens", "apps": ["oxy", "serumui", "ichor", "blood-native", "batatui", "blood-btop"] },
+      { "title": "Web and servers", "text": "Frameworks, sign-in and server pieces", "apps": ["blood-web", "hemorva", "redd", "bite", "blood-oath", "bloody-auth"] },
+      { "title": "Graphics, sound and games", "text": "Images, codecs, maps and engines", "apps": ["duniya", "heme", "angiogram", "korotkoff", "ferritin", "mapblood", "baku", "bloodblender", "bloodyframes"] },
+      { "title": "Math and data", "text": "Arrays, linear algebra and models", "apps": ["hematite", "blood-lapack", "bloodspark", "bchess"] },
+      { "title": "Agents and messaging", "text": "Clients, protocols and loops", "apps": ["blood-acp", "discord.blood", "bloodchat-core", "wikibot.blood", "sweat", "tears"] }
+    ]
+  }
+}

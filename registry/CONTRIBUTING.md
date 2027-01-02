@@ -34,9 +34,9 @@ For a direct install, use this format and replace the example values with a real
 }
 ```
 
-Use a lowercase name starting with a letter or digit, up to 32 characters. Dots, underscores and hyphens are allowed after the first character. Check [reserved names](reserved.txt). The installed command is the name.
+Use a lowercase name starting with a letter or digit, up to 32 characters. Dots, underscores and hyphens are allowed after the first character. Check [reserved names](reserved.txt) and the files in [`apps`](apps). The installed command is the name.
 
-Choose a kind from `Desktop`, `CLI`, `Source`, `Library`, `Toolkit` or `Web app`. Choose a group from `Desktop`, `Files`, `Text`, `Data`, `Dev`, `Media` or `System`. Separate alternatives with ` • `. Set `instead` to one of them. Include up to six short features. Use `"example": ""` when no command is relevant. Optional `output` should be real sample output without private data.
+Choose a kind from `Desktop`, `CLI`, `Source`, `Library`, `Toolkit` or `Web app`. Choose a group from `Desktop`, `Files`, `Text`, `Data`, `Dev`, `Media` or `System`. Separate alternatives with ` • `. Set `instead` to one of them. Include up to six short features. Optional `about` is a longer description for the project's page, up to 600 bytes; without it the page shows `summary`. Use `"example": ""` when no command is relevant. Optional `output` should be real sample output without private data.
 
 Direct installs support standalone Linux executables, AppImages and tar.gz archives. Set `folder` to the archive path before the executable, including the trailing slash. Omit it for a root executable. Desktop bundles must mark the main program executable. The download limit is 64 MiB for desktop tarballs and 32 MiB otherwise. CLI installs keep only the named binary. If yours needs the files around it, add `"bundle": true` to keep the whole folder; the limit is then 64 MiB.
 

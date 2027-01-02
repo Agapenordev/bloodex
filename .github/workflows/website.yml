@@ -1,6 +1,6 @@
 name: Website
 
-# Runs after a release and after a submitted project is merged and published.
+# Runs after a release and whenever the list of projects is published.
 # Builds the site from the released app, so the checksum on the download page is the released file's.
 # While the version in package.blood has no release, the newest trial build fills in and the site offers no download.
 on:
@@ -48,6 +48,8 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -qy libwayland-client0 libxkbcommon0 libxcb-randr0 libfreetype6 libharfbuzz0b libfontconfig1
       - run: python3 website/build.py
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: website/dist

@@ -1,0 +1,22 @@
+{
+  "name": "discord.blood",
+  "title": "discord.blood",
+  "repo": "infinitytmbots/discord.blood",
+  "kind": "Library",
+  "group": "Dev",
+  "topic": "Web & bots",
+  "alternative": "discord.js • discord.py",
+  "instead": "discord.js",
+  "summary": "Build Discord bots with typed commands in Blood.",
+  "about": "discord.blood is a library for writing Discord bots in Blood. A command is a struct whose fields are its options, and the compiler catches mistakes that Discord would reject.",
+  "features": [
+    "Slash commands, buttons, menus and forms",
+    "Test commands without a token",
+    "Voice support",
+    "Guides for discord.js and discord.py users"
+  ],
+  "note": "Add the discord package to your Blood project using the setup guide. The maintainers recommend a test bot while the library is in pre-alpha.",
+  "version": "",
+  "guide": "https://github.com/infinitytmbots/discord.blood/tree/v0.7.0#run-it",
+  "example": "blood new mybot"
+}

@@ -1,0 +1,25 @@
+{
+  "name": "bloodlust",
+  "title": "BloodLust",
+  "repo": "yappologistic/BloodLust",
+  "kind": "Desktop",
+  "group": "Desktop",
+  "topic": "Downloads",
+  "alternative": "aria2 • Motrix",
+  "instead": "Motrix",
+  "summary": "Download files and links with a dedicated download manager.",
+  "about": "BloodLust is a download manager that splits a file across several connections and continues where it stopped. Queues can follow a weekly schedule, and a page full of links can be added in one go.",
+  "features": [
+    "Up to 32 connections per file",
+    "Resumes after a pause or crash",
+    "Queues with schedules and speed limits",
+    "Look inside a zip before downloading"
+  ],
+  "note": "Native download manager with themes, queues and clipboard/drop integration. Paste a URL or drop a link into the window; review download sources before opening files.",
+  "version": "1.1.0",
+  "asset": "BloodLust_1.1.0_linux-x86_64.tar.gz",
+  "folder": "BloodLust/",
+  "sha": "68e371be48d9d4f6274e4f55c8fef469123a17598794a973ffc4a2ccb96bbb56",
+  "example": "bloodlust --version",
+  "output": "BloodLust 1.1.0"
+}

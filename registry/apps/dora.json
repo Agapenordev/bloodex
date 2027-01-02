@@ -1,0 +1,23 @@
+{
+  "name": "dora",
+  "title": "dora",
+  "repo": "butttons/dora",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "ctags • cscope",
+  "instead": "ctags",
+  "summary": "Trace symbols and dependencies across a codebase.",
+  "about": "dora reads a repository and answers questions about its structure. It can show where a symbol is defined, who uses it and which files a change would touch, without a setup step or a database in your project.",
+  "features": [
+    "Find definitions, callers and references",
+    "See the files a change would affect",
+    "Spot dependency cycles",
+    "Covers ten languages, including Rust, Go and Python"
+  ],
+  "note": "Use dora refs to find callers and dora impact to trace affected files. It builds its own index and does not write a tags file.",
+  "version": "3.2.1",
+  "asset": "dora-linux-x64",
+  "sha": "7d66935a6d7d3ca03594f683a7e646e98efd6eb7d42bcfaf33f67a1123614da9",
+  "example": "dora ls",
+  "output": "ls . (2):\n  README.md defs=1 deps=0 rdeps=0\n  hello.js defs=1 deps=0 rdeps=0"
+}

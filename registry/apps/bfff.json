@@ -1,0 +1,24 @@
+{
+  "name": "bfff",
+  "title": "bfff",
+  "repo": "ManzoliW/bfff",
+  "kind": "CLI",
+  "group": "Files",
+  "alternative": "fd • ripgrep",
+  "instead": "fd",
+  "summary": "Find files and text with typo-tolerant fuzzy search.",
+  "about": "bfff finds files and text even when you mistype. It is the search core of fff rewritten in Blood, with the same ranking and query language.",
+  "features": [
+    "Typo-tolerant path search",
+    "Plain text search across files",
+    "Optional content index",
+    "Reuses an index in memory"
+  ],
+  "note": "Pure-Blood fuzzy file and content search inspired by fff. Can build an optional content index in the user cache folder.",
+  "version": "0.8.0",
+  "asset": "bfff-linux-x86_64.tar.gz",
+  "folder": "bfff-linux-x86_64/",
+  "sha": "f621372e5077d24f84de757184b9c6eb04e1e69576999edcb75c836e39e822aa",
+  "example": "bfff find . blood",
+  "output": "84\tfuzzy_filename\tblood-note.txt\n84\tfuzzy_filename\tblood_test.blood"
+}

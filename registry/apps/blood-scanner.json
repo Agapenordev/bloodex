@@ -1,0 +1,23 @@
+{
+  "name": "blood-scanner",
+  "title": "Blood Scanner",
+  "repo": "hashgraph-online/blood-scanner",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "grype • osv-scanner",
+  "instead": "grype",
+  "summary": "Scan Blood projects for supply-chain and permission risks.",
+  "about": "Blood Scanner checks a Blood project for the things a reviewer would want to know first. It reports leaked secrets, risky workflows, native code and missing tests, then gives a score out of 100.",
+  "features": [
+    "Reads files and never runs the project",
+    "Score plus every single finding",
+    "GitHub Action for pull requests",
+    "Optional automatic fixes for lint findings"
+  ],
+  "note": "Static checks and a trust score from the Awesome Blood maintainers. It reads files without running project code; findings are review aids, not a guarantee of safety.",
+  "version": "0.19.0",
+  "asset": "blood-scanner-linux-x86_64",
+  "sha": "d9bc2eb4d8fe52df0425fff0ac9dee65c7c9a5022612ac961c61a0935d8ef31e",
+  "example": "blood-scanner scan demo",
+  "output": "Blood scan: 84/100 (B)\nRead the project instructions before letting an agent use them. AGENTS.md:1\nGate: Clear. Confidence: high. Checked 5 of 5 files.\n  Security behaviour: 33 of 33 points, weight 30\n  Package conformance: 17 of 21 points, weight 20\n  Source and dependency provenance: 5 of 5 points, weight 15\n  Authority and native boundary: 14 of 14 points, weight 15"
+}

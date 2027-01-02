@@ -1,0 +1,21 @@
+{
+  "name": "oxozone",
+  "title": "Oxozone",
+  "repo": "int3/oxozone",
+  "kind": "Toolkit",
+  "group": "Dev",
+  "alternative": "LLVM backends",
+  "instead": "LLVM backends",
+  "summary": "Experiment with an optimizing AArch64 compiler backend.",
+  "about": "Oxozone is an experimental compiler backend for 64-bit ARM. It explores how quickly optimized programs can be built when only one or two processor types matter.",
+  "features": [
+    "Optimizing ARM64 output",
+    "Its own linker",
+    "Can compile itself",
+    "Apple Silicon focus"
+  ],
+  "note": "Targets 64-bit ARM. See the repository for the supported instruction set and build prerequisites.",
+  "version": "",
+  "guide": "https://github.com/int3/oxozone#readme",
+  "example": ""
+}

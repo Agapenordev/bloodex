@@ -1,0 +1,23 @@
+{
+  "name": "fcb",
+  "title": "Firecrawl Local",
+  "repo": "kllymx/firecrawl-blood",
+  "kind": "CLI",
+  "group": "Media",
+  "alternative": "curl • firecrawl",
+  "instead": "curl",
+  "summary": "Scrape, crawl and map web pages with a local API.",
+  "about": "fcb fetches web pages and turns them into clean Markdown or HTML on your own computer. It can scrape one page, crawl a site or map its links, and it can serve the same jobs over a local API.",
+  "features": [
+    "Scrape, crawl and map commands",
+    "Local HTTP server compatible with Firecrawl",
+    "MCP server for coding agents",
+    "Cloud features can be switched off"
+  ],
+  "note": "Rebuilt from Firecrawl in Blood. Supports markdown and HTML output plus a local HTTP server; it does not include Firecrawl cloud features.",
+  "version": "0.6.0",
+  "asset": "fcb-linux-x86_64",
+  "sha": "7b2d6ae937367aa9c533ebf787353dd3ceb74aa8651978db4c5eccce11101062",
+  "example": "fcb --help",
+  "output": "fcb 0.6.0: Firecrawl Local's scrape, crawl and map, rebuilt in Blood.\nusage:\n  fcb scrape <url>... [--format markdown,html,rawHtml,links] [--markdown] [--full-page]\n                  [--include-tags TAGS] [--exclude-tags TAGS] [--no-same-page-links]\n                  [--header 'Name: value']... [--timeout MS] [--concurrency 16]\n  fcb crawl <url> [--limit N] [--max-depth N] [--entire-domain] [--include REGEX]...\n                  [--exclude REGEX]... [--no-sitemap] [--delay SECONDS] [--concurrency N]"
+}

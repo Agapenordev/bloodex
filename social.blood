@@ -15,30 +15,6 @@ priv struct Repo {
     site: str = ""
 }
 
-// What a project page says beyond the catalog entry. Written from each project's own README.
-@derive(std.Json)
-priv struct Info {
-    name: str = ""
-    about: str = ""
-    features: Vec<str> = []
-}
-
-priv fn load_info(exe: [u8]) -> Vec<Info> needs { std.sys.Fs } {
-    let source = resource(exe, "details", "details.json")
-    std.json.decode<Vec<Info>>(source.view_of().to_str() ?? "") ?? []
-}
-
-// Keeps one entry per project. Projects that arrive with a refresh describe themselves.
-priv fn apply_info(mut s: Store, rows: Vec<Info>) {
-    let lookup = std.Map.new<str, Info>()
-    for row in rows { lookup.insert(row.name.clone(), row.clone()) }
-    while s.info.len() < s.apps.len() {
-        let app = s.apps[s.info.len()]
-        let own = Info { name: app.name.clone(), about: app.summary.clone(), features: app.features.clone() }
-        s.info.push(lookup.get(app.name) ?? own)
-    }
-}
-
 priv fn repository(a: App) -> str { if a.repo == "" { "anomalyco/blood" } else { a.repo.clone() } }
 
 priv fn comma_u64(n: u64) -> str {
@@ -62,9 +38,9 @@ priv fn star_compact(n: u64) -> str {
     "${n / 1_000_000}m"
 }
 
-priv fn load_stats(home: str, exe: [u8]) -> Vec<Repo> needs { std.sys.Fs } {
-    let source = resource(exe, "github", "github.json")
-    let rows = std.json.decode<Vec<Repo>>(source.view_of().to_str() ?? "") ?? []
+// The numbers that came with the catalog, with the ones this computer asked for over them.
+priv fn load_stats(home: str, listed: Vec<Repo>) -> Vec<Repo> needs { std.sys.Fs } {
+    let rows = listed.clone()
     let file = "${data_dir(home)}/github.json"
     if (try std.sys.Fs.stat(file)) is .Ok(info) && info.len < LIMIT {
         let saved = std.json.decode<Vec<Repo>>(std.sys.Fs.read_text(file) ?? "") ?? []
@@ -74,7 +50,7 @@ priv fn load_stats(home: str, exe: [u8]) -> Vec<Repo> needs { std.sys.Fs } {
 }
 
 priv fn apply_stats(mut s: Store, rows: Vec<Repo>) {
-    // Live updates only append projects. Index each one once, outside the draw loop.
+    // Index each project once, outside the draw loop. A refresh empties this.
     while s.search_text.len() < s.apps.len() {
         let text = s.apps[s.search_text.len()].search_text()
         s.search_text.push(move text)

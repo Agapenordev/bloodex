@@ -1,0 +1,22 @@
+{
+  "name": "wikibot.blood",
+  "title": "wikibot.blood",
+  "repo": "ItsNyoty/wikibot.blood",
+  "kind": "Library",
+  "group": "Dev",
+  "topic": "Web & bots",
+  "alternative": "Pywikibot",
+  "instead": "Pywikibot",
+  "summary": "Read MediaWiki pages and automate wiki edits.",
+  "about": "wikibot.blood reads and edits pages on Wikipedia or any other MediaWiki site. A fake wiki is included, so you can test a bot without an account.",
+  "features": [
+    "Read, create and edit pages",
+    "Fake wiki for tests",
+    "Works with any MediaWiki site",
+    "Edit options such as minor and watch"
+  ],
+  "note": "Use a test wiki while learning the API. Follow the wiki’s bot rules before enabling writes.",
+  "version": "",
+  "guide": "https://github.com/ItsNyoty/wikibot.blood#readme",
+  "example": ""
+}

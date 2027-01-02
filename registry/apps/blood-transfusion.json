@@ -1,0 +1,24 @@
+{
+  "name": "blood-transfusion",
+  "title": "Blood Transfusion",
+  "repo": "robzilla1738/blood-transfusion",
+  "kind": "Desktop",
+  "group": "Desktop",
+  "topic": "File transfer",
+  "alternative": "croc • Magic Wormhole",
+  "instead": "croc",
+  "summary": "Send files and folders to another device with a short code.",
+  "about": "Blood Transfusion sends files straight to another computer with a short code. There are no accounts, nothing is stored online, and it works with other magic-wormhole programs.",
+  "features": [
+    "Send files and folders",
+    "Encrypted between both computers",
+    "Works with magic-wormhole",
+    "Window and command line"
+  ],
+  "note": "End-to-end encrypted peer transfer with a graphical send/receive window. Both devices need network connectivity; share the code only with the intended recipient.",
+  "version": "0.1.0",
+  "asset": "blood-transfusion-linux-x86_64.tar.gz",
+  "folder": "blood-transfusion-linux-x86_64/",
+  "sha": "085f83ad78d38fc6d990679c8644a8937380587123a6d4055d2d8fbecf1a5795",
+  "example": ""
+}

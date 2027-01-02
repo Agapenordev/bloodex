@@ -1,0 +1,23 @@
+{
+  "name": "bsort",
+  "title": "bsort",
+  "repo": "",
+  "kind": "CLI",
+  "group": "Text",
+  "alternative": "sort",
+  "instead": "sort",
+  "familiar": true,
+  "summary": "Sort lines by text or numeric value.",
+  "about": "bsort sorts lines of text by whole line, by field or by byte position. It can merge files that are already sorted and handle files larger than your memory.",
+  "features": [
+    "Numeric, human-size, month and version order",
+    "Sort by several fields",
+    "Check whether a file is already sorted",
+    "Write safely back to the input file"
+  ],
+  "note": "Sorts using C locale rules. Check the order of accented characters if you normally use another locale.",
+  "version": "0.1.1",
+  "sha": "a180e03b5e528ca3e602b06e2888aee75a231f3144dee4a0ba9c67f97fb912ee",
+  "example": "bsort -n scores.txt",
+  "output": "9\n62\n140"
+}

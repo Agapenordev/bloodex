@@ -1,0 +1,22 @@
+{
+  "name": "bloodchat-core",
+  "title": "BloodChat Core",
+  "repo": "bloodchat/core",
+  "kind": "Library",
+  "group": "Dev",
+  "topic": "Web & bots",
+  "alternative": "messaging SDKs",
+  "instead": "messaging SDKs",
+  "summary": "Build peer-to-peer messaging into a Blood app.",
+  "about": "BloodChat Core adds encrypted peer-to-peer messaging to an app without a central server. It covers group rooms, file transfer and audio or video.",
+  "features": [
+    "No central server",
+    "Group rooms that sync later",
+    "Resumable file transfer",
+    "Optional I2P relay"
+  ],
+  "note": "The project provides a communications engine with direct connections and an optional I2P relay. Review its current development status before deploying.",
+  "version": "",
+  "guide": "https://github.com/bloodchat/core#readme",
+  "example": ""
+}

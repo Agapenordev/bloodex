@@ -1,0 +1,21 @@
+{
+  "name": "blood-form",
+  "title": "BloodForm",
+  "repo": "Felsilva15/blood-form",
+  "kind": "Desktop",
+  "group": "Desktop",
+  "alternative": "Onshape",
+  "instead": "Onshape",
+  "summary": "Edit parametric sketches and inspect the resulting 3D part.",
+  "about": "BloodForm is a CAD workbench that runs in your browser and works offline. Change one dimension and the connected features and assemblies update with it.",
+  "features": [
+    "Parametric sketches and features",
+    "Linked parts in assemblies",
+    "Plan and simulate toolpaths",
+    "Six editable sample projects"
+  ],
+  "note": "Runs locally in a WebGL 2 browser. Open the published HTML workbench or follow the source build instructions.",
+  "version": "",
+  "guide": "https://github.com/Felsilva15/blood-form#readme",
+  "example": ""
+}

@@ -1,0 +1,23 @@
+{
+  "name": "bloodmcp",
+  "title": "bloodmcp",
+  "repo": "ahmed-dev25/bloodmcp",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "MCP servers • uvx",
+  "instead": "MCP",
+  "summary": "Bundle reference MCP servers and supervision tools.",
+  "about": "bloodmcp packs the six official MCP reference servers into one program, so an agent can use files, memory, Git, time and web pages without Node or Python.",
+  "features": [
+    "Filesystem, memory, git, time and fetch servers",
+    "Pins tool definitions against changes",
+    "Moves your existing configuration",
+    "Doctor command that checks the setup"
+  ],
+  "note": "Provides filesystem, memory, git, time and other MCP tools in one binary. Enable servers for trusted directories only because filesystem and git tools can read or change data.",
+  "version": "0.1.1",
+  "asset": "bloodmcp-linux-x86_64.tar.gz",
+  "sha": "3ab63b62329a701d9a2e1ab61aeeb81f236cb904cf0be2ee211a8718e18e70c6",
+  "example": "bloodmcp doctor",
+  "output": "filesystem           ok    3.0 ms   18 tools\nmemory               ok    0.2 ms   9 tools\nsequential-thinking  ok    0.1 ms   1 tools\ntime                 ok    0.1 ms   3 tools\ngit                  ok    0.6 ms   15 tools\nfetch                FAIL  could not start process"
+}

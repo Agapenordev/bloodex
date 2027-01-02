@@ -1,0 +1,24 @@
+{
+  "name": "switchblade",
+  "title": "Switchblade",
+  "repo": "anomalyco/switchblade",
+  "kind": "Desktop",
+  "group": "Desktop",
+  "topic": "Launcher",
+  "alternative": "Raycast • launcher",
+  "instead": "Raycast",
+  "summary": "Native keyboard launcher with instant actions and a compact palette.",
+  "about": "Switchblade opens with a keystroke and gets you to an app, a file or a quick answer. It also searches your clipboard history, and you can try it in the browser before installing.",
+  "features": [
+    "Open apps and find files",
+    "Clipboard history",
+    "Quick answers as you type",
+    "Runs on Wayland and X11"
+  ],
+  "note": "The first launch walks you through setup. To use your own shortcut, bind switchblade --toggle in your compositor.",
+  "version": "0.1.28",
+  "asset": "switchblade-0.1.28-linux-x64",
+  "sha": "1f23573945bf25e2d897f931726adbe1e6541871e75465028ac15098911fae7c",
+  "example": "switchblade --version",
+  "output": "switchblade 0.1.28 (stable)"
+}

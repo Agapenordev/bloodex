@@ -1,0 +1,22 @@
+{
+  "name": "bfd",
+  "title": "bfd",
+  "repo": "",
+  "kind": "CLI",
+  "group": "Files",
+  "alternative": "fd • find",
+  "instead": "find",
+  "summary": "Find files by name, extension or pattern.",
+  "about": "bfd looks through a directory tree and lists the paths that match a name, an extension or a file type. It follows fd's command line, so a search stays short where find would need several flags.",
+  "features": [
+    "Smart case, so lowercase patterns match anything",
+    "Filter by extension, type, size, owner or date",
+    "Run a command on every result with -x",
+    "Respects .gitignore and your own ignore files"
+  ],
+  "note": "Similar to fd. It highlights matching text instead of coloring paths by file type. Use a pattern in place of a find expression.",
+  "version": "0.1.5",
+  "sha": "f53ac8f69e20baee2298f77331cf1f13ba5caaffb278b3732c4d122155bfc7bb",
+  "example": "bfd -e blood",
+  "output": "src/main.blood\nsrc/cache.blood\nsrc/parse.blood"
+}

@@ -1,0 +1,22 @@
+{
+  "name": "bcsv",
+  "title": "bcsv",
+  "repo": "",
+  "kind": "CLI",
+  "group": "Data",
+  "alternative": "csvkit • csvcut",
+  "instead": "csvcut",
+  "summary": "Select columns and filter rows in CSV files.",
+  "about": "bcsv puts the everyday CSV and TSV jobs into one program. Count rows, pick columns, filter, take a slice or convert a file without opening a spreadsheet.",
+  "features": [
+    "Select columns by name or position",
+    "Filter rows with simple comparisons",
+    "Count, sum, min, max, mean and deviation",
+    "Convert to TSV or JSON"
+  ],
+  "note": "One program handles several CSV tasks. Use bcsv select where you would use csvcut, and bcsv count to count records.",
+  "version": "0.1.3",
+  "sha": "3476923fdf0811d6b7bddbf4cb36fbbd39c32fa3ed39ede7bf37ed7985dbf722",
+  "example": "bcsv select id,amount data.csv",
+  "output": "id,amount\n1,40\n2,15\n3,62"
+}

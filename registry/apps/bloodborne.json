@@ -1,0 +1,24 @@
+{
+  "name": "bloodborne",
+  "title": "bloodborne",
+  "repo": "sxnzs/bloodborne",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "pi • claude • codex",
+  "instead": "pi",
+  "summary": "Run a coding agent fork with terminal and web interfaces.",
+  "about": "Bloodborne is a terminal coding agent ported from Pi. It uses the same profile and session folder, so you can move between the two without starting over.",
+  "features": [
+    "Shares profiles and sessions with Pi",
+    "Terminal and local web interfaces",
+    "No Node.js needed",
+    "Several model providers"
+  ],
+  "note": "Fork of the Pi agent written in Blood. Requires a provider login or API key; serve opens a local HTTP interface that should not be exposed without a token.",
+  "version": "0.5.3",
+  "asset": "bloodborne-linux-x64.tar.gz",
+  "folder": "bloodborne-v0.5.3-linux-x64/",
+  "sha": "c81fab0a39a632b3fe572bf11f7001dead322f45fcf5d3f16080b5c71d70812a",
+  "example": "bloodborne --help",
+  "output": "bloodborne - a coding agent\nUsage: bloodborne [options] [--] [@files...] [messages...]\n       bloodborne <command> [options]\nCommands:\n  auth <list|login|logout>       Sign in to a provider with a subscription or an API key\n  mcp <list|add|remove>          Inspect or edit configured MCP servers\n  serve                          Serve the agent over HTTP, with a web page, on 127.0.0.1:4096."
+}

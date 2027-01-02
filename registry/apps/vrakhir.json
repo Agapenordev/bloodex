@@ -1,0 +1,23 @@
+{
+  "name": "vrakhir",
+  "title": "vrakhir",
+  "repo": "sergiotapia/vrakhir",
+  "kind": "CLI",
+  "group": "Text",
+  "alternative": "lighthouse • Yoast",
+  "instead": "lighthouse",
+  "summary": "Audit pages for SEO, readability and answer engines.",
+  "about": "vrakhir audits a page for search and readability. Point it at a file, a URL or a whole site and it lists the problems that matter with a concrete fix for each.",
+  "features": [
+    "Title, description and link previews",
+    "Readability and keyword checks",
+    "Scan one page or a whole site",
+    "Keeps a history of past audits"
+  ],
+  "note": "Checks local HTML or public URLs and stores audit history in SQLite. Scores are heuristics rather than search ranking predictions.",
+  "version": "0.2.5",
+  "asset": "vrakhir-v0.2.5-linux-x86_64.tar.gz",
+  "sha": "362212fadb3859be03437056e1f28650d0fe020a7a476971f3d55ea0d5aa8a11",
+  "example": "vrakhir check page.html",
+  "output": "vrakhir | page.html | lang:en | words:7\nSEO 58/100 [ORANGE] | READ 100/100 [GREEN] | AEO 40/100 [RED]\nchecks: 3 errors, 14 warnings, 12 good\n  fix: Add a compelling meta description between 120 and 160 characters.\n[ERROR] seo-word-count (content): Very thin content - Page has only 7 words (recommended: >= 300).\n  fix: Expand the page with substantive, helpful content of at least 300 words.\n  fix: Expand the <title> to 30-60 characters so it fully describes the page in search results."
+}

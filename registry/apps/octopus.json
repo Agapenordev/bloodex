@@ -1,0 +1,24 @@
+{
+  "name": "octopus",
+  "title": "Octopus",
+  "repo": "cinderflaer/octopus",
+  "kind": "Desktop",
+  "group": "Desktop",
+  "topic": "Web browser",
+  "alternative": "firefox • waterfox • fireblood",
+  "instead": "firefox",
+  "summary": "Launch a Gecko browser. Separate runtime required.",
+  "about": "Octopus is a helper for Firefox-based browsers that aims to lower memory use when many tabs are open. It brings its own launcher and memory tools and needs a compatible browser already on your computer.",
+  "features": [
+    "Trims memory used by background tabs",
+    "Preloads pages you are about to open",
+    "MCP server for browser automation",
+    "Uses your own Firefox build"
+  ],
+  "note": "Formerly Fireblood. The Linux launcher needs a compatible Gecko runtime. Install octopus-browser on PATH or set OCTOPUS_BROWSER_BIN to your Firefox executable.",
+  "version": "0.2.4",
+  "asset": "octopus-0.2.4-linux-x86_64.tar.gz",
+  "folder": "octopus-0.2.4/",
+  "sha": "cff86b3ce53f407866cb363c5a7ba00bec17dd8d71a9639ba4893f57a60096a3",
+  "example": "octopus"
+}

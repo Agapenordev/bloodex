@@ -1,0 +1,22 @@
+{
+  "name": "bottlebeats_8blood-bits",
+  "title": "Bottle Beats",
+  "repo": "deenbee/BottleBeats_8blood-bits",
+  "kind": "Desktop",
+  "group": "Media",
+  "alternative": "chiptune players",
+  "instead": "chiptune players",
+  "summary": "Play retro music in an NES-inspired interface.",
+  "about": "Bottle Beats is a music maker that looks and sounds like an NES game. Build a song from drum patterns, bass and synths, and it is saved as you go.",
+  "features": [
+    "Demo songs and remixes",
+    "Step sequencer for drums and bass",
+    "Mixer with mute and solo",
+    "No emulator needed"
+  ],
+  "note": "Needs a Vulkan driver. Your song is saved as you go.",
+  "version": "0.9.1",
+  "asset": "BottleBeats-8-Bit-Chiptune-Studio-x86_64.AppImage",
+  "sha": "25a2ff55d324db922aa72574b7f189a0166ec35d3dcea4b555c37a40b1ce0420",
+  "example": ""
+}

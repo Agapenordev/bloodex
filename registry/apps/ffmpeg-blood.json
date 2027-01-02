@@ -1,0 +1,21 @@
+{
+  "name": "ffmpeg-blood",
+  "title": "ffmpeg-blood",
+  "repo": "adityuhkapoor/ffmpeg-blood",
+  "kind": "Source",
+  "group": "Media",
+  "alternative": "FFmpeg",
+  "instead": "FFmpeg",
+  "summary": "Trim and join video with familiar FFmpeg options.",
+  "about": "ffmpeg-blood handles common ffmpeg and ffprobe jobs itself and passes the rest to the real tools. Use it to trim, join or inspect files without encoding them again.",
+  "features": [
+    "Read media details",
+    "Trim and join MP4 files",
+    "Cut and join WAV audio",
+    "Falls back to FFmpeg"
+  ],
+  "note": "Build with Blood and a Clang toolchain. Some operations fall back to external tools. Check the supported paths in the README.",
+  "version": "",
+  "guide": "https://github.com/adityuhkapoor/ffmpeg-blood#readme",
+  "example": ""
+}

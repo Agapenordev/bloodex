@@ -1,0 +1,24 @@
+{
+  "name": "flex",
+  "title": "flex",
+  "repo": "AZGDO/flex",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "objdump • Ghidra",
+  "instead": "objdump",
+  "summary": "Inspect and decompile binaries across many CPU architectures.",
+  "about": "flex opens compiled programs and shows what is inside. It disassembles and decompiles binaries for several processor families, and keeps your notes and patches in its own database file.",
+  "features": [
+    "Reads ELF, PE and Mach-O files",
+    "Pseudo-C and control-flow views",
+    "Patch binaries on a copy",
+    "Plain command line, no runtime to install"
+  ],
+  "note": "Pure-Blood static analysis workbench supporting ELF, PE, Mach-O and more. Decompiler output needs manual review; test patches on disposable copies.",
+  "version": "1.1.0",
+  "asset": "flex-v1.1.0-linux-x86_64.tar.gz",
+  "folder": "flex-v1.1.0-linux-x86_64/",
+  "sha": "76d85eff35906762dbf885d31f459930deb38724ca66a25eb0331ffd4ad0325b",
+  "example": "flex info /bin/true",
+  "output": "format       Elf, X86_64, ABI SysV\nimage base   0x0\nfile size    26936 bytes\nsections     26\nimports      43\nexports      0\nsymbols      0"
+}

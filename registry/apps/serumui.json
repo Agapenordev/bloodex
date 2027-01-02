@@ -1,0 +1,22 @@
+{
+  "name": "serumui",
+  "title": "SerumUI",
+  "repo": "rishabhx29/serumui",
+  "kind": "Library",
+  "group": "Dev",
+  "topic": "UI & interface",
+  "alternative": "native UI components • UI kits",
+  "instead": "UI kits",
+  "summary": "SerumUI components, motion and styles for native Blood UI.",
+  "about": "SerumUI is a collection of interface components you copy into your own Blood app and own from then on. You can preview every one in the browser before compiling.",
+  "features": [
+    "151 components",
+    "Six color palettes",
+    "Ready-made templates",
+    "Desktop and web"
+  ],
+  "note": "Copy or depend on the package in a Blood project with native UI support. Components assume the toolkit APIs documented in the repository.",
+  "version": "",
+  "guide": "https://github.com/rishabhx29/serumui",
+  "example": ""
+}

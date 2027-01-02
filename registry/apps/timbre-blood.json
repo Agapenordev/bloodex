@@ -4,13 +4,16 @@
   "repo": "webville-dev/timbre-blood",
   "kind": "Desktop",
   "group": "Media",
+  "topic": "Music",
   "alternative": "Spotify",
   "instead": "Spotify",
   "summary": "Play Spotify on Linux with synced lyrics and a draggable queue.",
+  "about": "Timbre Blood is a Spotify player for Linux with its own interface. It plays on this computer or controls your other devices, shows lyrics that follow the song and keeps playing from the tray.",
   "features": [
-    "Browse playlists, albums, podcasts and liked songs.",
-    "Control playback on this computer or another Spotify device.",
-    "Follow the lyrics and switch themes with the album art."
+    "Synced lyrics and song credits",
+    "Queue you can reorder by dragging",
+    "Themes that follow the album art",
+    "Media keys and tray controls"
   ],
   "note": "Spotify Premium is required for playback. Build from source on Linux x86-64 with Vulkan and X11 or Wayland. The author has tested Arch Linux. You can browse Deezer’s public catalog before connecting an account.",
   "guide": "https://github.com/webville-dev/timbre-blood#install",

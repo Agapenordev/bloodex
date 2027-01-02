@@ -1,0 +1,23 @@
+{
+  "name": "blodo",
+  "title": "Blodo",
+  "repo": "sogik/blodo",
+  "kind": "Desktop",
+  "group": "Files",
+  "topic": "File manager",
+  "alternative": "nautilus • dolphin • nemo",
+  "instead": "nautilus",
+  "summary": "Browse files quickly with tabs, two panes and instant previews.",
+  "about": "Blodo is a file manager for Linux that shows names first and fills in the details while you move around. Copying, searching and unpacking run in the background.",
+  "features": [
+    "Tabs and two panes",
+    "Instant previews",
+    "Background copy and search",
+    "Extract and create archives"
+  ],
+  "note": "Single-file Linux AppImage. Requires glibc 2.35 or newer and a Vulkan driver; Bloodex launches it with extract-and-run so FUSE is not needed. Video, PDF and archive previews use optional desktop tools when available.",
+  "version": "0.3.0",
+  "asset": "Blodo-x86_64.AppImage",
+  "sha": "562f034cba1792410887b7cbe9b3895b40094836a716873cde7580ff1619b349",
+  "example": ""
+}

@@ -1,0 +1,22 @@
+{
+  "name": "bbench",
+  "title": "bbench",
+  "repo": "",
+  "kind": "CLI",
+  "group": "System",
+  "alternative": "hyperfine",
+  "instead": "hyperfine",
+  "summary": "Benchmark commands with interleaved runs and statistical summaries.",
+  "about": "bbench measures how long commands take and compares them fairly. It alternates the runs so that heat or background work does not favor one side.",
+  "features": [
+    "Interleaved runs",
+    "Checks that outputs match",
+    "Statistics for each command",
+    "Time budget or fixed run count"
+  ],
+  "note": "Runs the commands directly, without a shell. Add --shell sh when a command needs pipes or redirects.",
+  "version": "0.1.0",
+  "sha": "1b6c6367ff5c2e842ad3930cab80486328fe54b40d0815dc7a86d6547086c95b",
+  "example": "bbench -q -r 20 'sleep 0.01' 'sleep 0.02'",
+  "output": "Command        Median ± MAD               95% CI  …\n──────────  ───────────────  ───────────────────  …\nsleep 0.01  11.47 ± 0.07 ms  [11.41 .. 11.52 ms]  …\nsleep 0.02  21.43 ± 0.08 ms  [21.38 .. 21.50 ms]  …"
+}

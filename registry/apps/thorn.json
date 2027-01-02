@@ -1,0 +1,23 @@
+{
+  "name": "thorn",
+  "title": "thorn",
+  "repo": "anomalyco/thorn",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "npm • cargo • pip",
+  "instead": "npm",
+  "summary": "Install and build packages with Thorn, a Blood package manager.",
+  "about": "Thorn installs command-line tools and keeps each version in its own folder that never changes. You can try a tool without adding it to your PATH, or install it for your user.",
+  "features": [
+    "Try a tool once without installing it",
+    "Several versions side by side",
+    "Recipes written in JavaScript",
+    "Embeddable in your own Blood app"
+  ],
+  "note": "Written in Blood by Anomaly. Downloads packages and toolchains from registries; review scripts and dependency permissions before installing packages.",
+  "version": "0.3.17",
+  "asset": "thorn-linux-x64",
+  "sha": "dab897ee5a2efdece6abce9821dcaa17ee29370daee43bc1d4fe0f56e09d2015",
+  "example": "thorn --help",
+  "output": "thorn  0.3.17\nthorn <command> [arguments]\nEnvironments\nrun          Run one command and exit\nshell        Open a temporary shell\nversions     Find releases and aliases\nPackages"
+}

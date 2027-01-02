@@ -1,0 +1,23 @@
+{
+  "name": "platelet",
+  "title": "Platelet",
+  "repo": "corasan/platelet",
+  "kind": "CLI",
+  "group": "Media",
+  "alternative": "aseprite",
+  "instead": "aseprite",
+  "summary": "Draw pixel art and export game sprites from text.",
+  "about": "platelet draws pixel art from a short text file. You describe a sprite in text, and it renders the sprite from several sides and in different poses, which makes it handy for games built with coding agents.",
+  "features": [
+    "Two built-in styles and one blank one",
+    "Learn a style from your own pictures",
+    "Preview a sprite in motion and at night",
+    "Export sprites to Godot"
+  ],
+  "note": "Platelet reads shapes from .platelet text files. It cannot open Aseprite projects.",
+  "version": "0.3.1",
+  "asset": "platelet-linux-x64.tar.gz",
+  "sha": "bf379b300040d4c5fb00f565efac724bcf5320682abb91baa37511da17961622",
+  "example": "platelet new coin",
+  "output": "coin.platelet is ready. See it with: platelet look coin.platelet"
+}

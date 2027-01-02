@@ -1,0 +1,24 @@
+{
+  "name": "blooddb",
+  "title": "BloodDB",
+  "repo": "0xkernveil/BloodDB",
+  "kind": "CLI",
+  "group": "Data",
+  "alternative": "sqlite3",
+  "instead": "sqlite3",
+  "summary": "Store JSON documents with branches and history.",
+  "about": "BloodDB is an embedded database that keeps everything in one file and versions every edit. You can take a snapshot, work in a branch and merge it back, much as you would with code in Git.",
+  "features": [
+    "Snapshots and writable branches",
+    "Field-level diffs and guarded merges",
+    "Vector search inside the same file",
+    "No server to run"
+  ],
+  "note": "Experimental document database. Use init to create a new .bdb file and put to save a revision. It uses its own format and cannot open SQLite files.",
+  "version": "0.9.0",
+  "asset": "blooddb-v0.9.0-linux-x86_64.tar.gz",
+  "folder": "blooddb-v0.9.0-linux-x86_64/",
+  "sha": "e1809058d08146cbb641a4bb6f7decf4ca64e4b82af50ca05aa4be72b70cba76",
+  "example": "blooddb init notes.bdb",
+  "output": "{\"latest_rev\":0}"
+}

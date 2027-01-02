@@ -1,0 +1,21 @@
+{
+  "name": "tears",
+  "title": "Tears",
+  "repo": "hgenix20/tears",
+  "kind": "Toolkit",
+  "group": "Dev",
+  "alternative": "review scripts",
+  "instead": "review scripts",
+  "summary": "Check changes to Blood projects against a review policy.",
+  "about": "Tears decides whether a change to a Blood project may go in. It runs the checks, collects the evidence and records why the change passed or failed.",
+  "features": [
+    "Check, lint and test in one run",
+    "Written record of each decision",
+    "Policy you define",
+    "Pairs with Sweat"
+  ],
+  "note": "Collects test evidence and records why a change passed or failed. Can be paired with Sweat.",
+  "version": "",
+  "guide": "https://github.com/hgenix20/tears#readme",
+  "example": ""
+}

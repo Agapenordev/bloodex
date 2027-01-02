@@ -1,0 +1,21 @@
+{
+  "name": "sweat",
+  "title": "Sweat",
+  "repo": "hgenix20/sweat",
+  "kind": "Toolkit",
+  "group": "Dev",
+  "alternative": "agent loops",
+  "instead": "agent loops",
+  "summary": "Run a coding agent against a bounded plan of checks.",
+  "about": "Sweat drives a coding agent through a plan until every check passes, within limits you set. Each step has a goal and a command that decides whether it worked.",
+  "features": [
+    "Plans made of goals and checks",
+    "Retries with the failure message",
+    "Fixed limits",
+    "Works with any agent command"
+  ],
+  "note": "Each step defines a goal and a check command. Review the plan before allowing it to run in a working tree.",
+  "version": "",
+  "guide": "https://github.com/hgenix20/sweat#readme",
+  "example": ""
+}

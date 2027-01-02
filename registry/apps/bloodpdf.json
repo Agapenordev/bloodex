@@ -1,0 +1,23 @@
+{
+  "name": "bloodpdf",
+  "title": "bloodpdf",
+  "repo": "ilyasakin/bloodpdf",
+  "kind": "CLI",
+  "group": "Media",
+  "alternative": "wkhtmltopdf",
+  "instead": "wkhtmltopdf",
+  "summary": "Render HTML and CSS to a PDF without a browser.",
+  "about": "bloodpdf turns HTML and CSS into a PDF without starting a browser. It suits invoices, reports and other documents that have to come out the same every time.",
+  "features": [
+    "CSS paged media for headers and page breaks",
+    "PDF/A output for archiving",
+    "Electronic invoice formats such as Factur-X",
+    "The same input gives the same file"
+  ],
+  "note": "Set the output path with -o. This renderer has its own CSS support and does not run JavaScript.",
+  "version": "1.7.0",
+  "asset": "bloodpdf-v1.7.0-linux-x86_64.tar.gz",
+  "sha": "261c72a5d3419931727f8487eb32bea09e0df7e94ed2eee35d5b691a6063e0d9",
+  "example": "bloodpdf invoice.html -o invoice.pdf && ls invoice.pdf",
+  "output": "invoice.pdf"
+}

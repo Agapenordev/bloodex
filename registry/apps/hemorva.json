@@ -1,0 +1,22 @@
+{
+  "name": "hemorva",
+  "title": "Hemorva",
+  "repo": "Hemorva-HQ/hemorva",
+  "kind": "Library",
+  "group": "Dev",
+  "topic": "Web & bots",
+  "alternative": "FastAPI",
+  "instead": "FastAPI",
+  "summary": "Declare typed services and group HTTP endpoints.",
+  "about": "Hemorva is a small HTTP framework where you declare endpoints as typed services and put the behavior in separate layers.",
+  "features": [
+    "Typed endpoint declarations",
+    "Logic kept apart from routes",
+    "CORS support",
+    "Starter project"
+  ],
+  "note": "Define endpoint behavior in a service layer and connect it to the HTTP API.",
+  "version": "",
+  "guide": "https://github.com/Hemorva-HQ/hemorva#readme",
+  "example": ""
+}

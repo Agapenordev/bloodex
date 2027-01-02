@@ -1,0 +1,22 @@
+{
+  "name": "bloodyframes",
+  "title": "bloodyframes",
+  "repo": "tuancookiez-hub/bloodyframes",
+  "kind": "Toolkit",
+  "group": "Media",
+  "topic": "3D & scripting",
+  "alternative": "Remotion",
+  "instead": "Remotion",
+  "summary": "Render a video by writing a function for each frame.",
+  "about": "bloodyframes makes videos from code. Write a function that returns the picture for a frame number, and it draws the frames, adds the sound and saves an MP4.",
+  "features": [
+    "Preview that follows each save",
+    "Editor in the browser",
+    "Shaders and sound",
+    "Commands for coding agents"
+  ],
+  "note": "Compose graphics, shaders and sound, then export the finished timeline as an MP4 file.",
+  "version": "",
+  "guide": "https://github.com/tuancookiez-hub/bloodyframes#readme",
+  "example": ""
+}

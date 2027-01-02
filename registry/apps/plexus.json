@@ -1,0 +1,21 @@
+{
+  "name": "plexus",
+  "title": "Plexus",
+  "repo": "hgenix20/plexus",
+  "kind": "Web app",
+  "group": "Media",
+  "alternative": "interactive simulators",
+  "instead": "interactive simulators",
+  "summary": "Feed and reshape a living network in the browser.",
+  "about": "Plexus is a living network of blood vessels you can play with in the browser. Drop food and it grows, cut a vessel and it withers, then heals.",
+  "features": [
+    "Feed and cut with mouse, touch or keys",
+    "Heartbeat you can speed up",
+    "Share a network by its link",
+    "Respects reduced motion"
+  ],
+  "note": "Watch the network react and share the simulation seed with a friend.",
+  "version": "",
+  "guide": "https://hgenix20.github.io/plexus/",
+  "example": ""
+}

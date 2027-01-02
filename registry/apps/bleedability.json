@@ -1,0 +1,24 @@
+{
+  "name": "bleedability",
+  "title": "bleedability",
+  "repo": "v2nt/bleedability",
+  "kind": "CLI",
+  "group": "Text",
+  "alternative": "readability • pandoc",
+  "instead": "readability",
+  "summary": "Extract clean article text and Markdown from HTML.",
+  "about": "bleedability pulls the article out of a web page and drops the menus and ads around it. The result comes as Markdown, plain text, clean HTML or JSON.",
+  "features": [
+    "Markdown, text, HTML or JSON",
+    "Reads files, folders or standard input",
+    "No browser or Node.js needed",
+    "Also available for JavaScript"
+  ],
+  "note": "Readability-style extraction from HTML files or stdin. Very short pages can miss the default character threshold unless --char-threshold is lowered.",
+  "version": "0.1.0",
+  "asset": "bleedability-v0.1.0-linux-x86_64.tar.gz",
+  "folder": "bleedability-v0.1.0-linux-x86_64/",
+  "sha": "3d0a69662c0b5ef7b0bef0401aee9641b8d3e04305572cc18bbde33635bea0d6",
+  "example": "bleedability article.html",
+  "output": "## Native Blood\nThis is a readable article about the Blood programming language and its tools.\nSecond paragraph with enough detail for extraction."
+}

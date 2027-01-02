@@ -1,0 +1,23 @@
+{
+  "name": "blood-search",
+  "title": "blood-search",
+  "repo": "lkukec22/blood-search",
+  "kind": "CLI",
+  "group": "System",
+  "alternative": "ddgr • googler",
+  "instead": "ddgr",
+  "summary": "Search the web and fetch pages as Markdown without API keys.",
+  "about": "blood-search looks things up on the web from your terminal without an API key. It asks many free sources at once and returns short Markdown results.",
+  "features": [
+    "Searches 28 free sources",
+    "Fetch a page as Markdown",
+    "Run it as an HTTP or MCP server",
+    "Filter by site or exact phrase"
+  ],
+  "note": "Queries public search providers and can run an HTTP or MCP server. Results and availability depend on third-party sites; respect their rate limits.",
+  "version": "0.3.2",
+  "asset": "blood-search-linux-x86_64",
+  "sha": "8b3ff2e77d9030af3665d2ac5fb71bb7bf7ad1e5fd85f567b5af68f26efb8b31",
+  "example": "blood-search fetch https://example.com --max-chars=500",
+  "output": "## fetch_smart\nfinal_url: https://example.com/\nrequested: https://example.com\nExample Domain"
+}

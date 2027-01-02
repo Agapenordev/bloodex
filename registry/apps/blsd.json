@@ -1,0 +1,24 @@
+{
+  "name": "blsd",
+  "title": "blsd",
+  "repo": "stolinski/blsd",
+  "kind": "CLI",
+  "group": "Files",
+  "alternative": "lsd • ls • eza",
+  "instead": "lsd",
+  "familiar": true,
+  "summary": "List files with lsd-style views, colors and sorting.",
+  "about": "blsd lists files with colors, icons and a readable layout. It follows lsd's look and flags, and can also show a folder as a tree.",
+  "features": [
+    "Grid, long and tree views",
+    "Icons and colors by file type",
+    "Sort by name, size or time",
+    "JSON output"
+  ],
+  "note": "Small pure-Blood file lister with familiar listing flags plus tree and JSON views. It is a separate command and does not replace ls.",
+  "version": "0.1.0",
+  "asset": "blsd-linux-x86_64",
+  "sha": "3881ffd053508f3b0e143d6ad6c72fab0878ba0c6198a77535a81b1aa5ad7b72",
+  "example": "blsd --tree .",
+  "output": ".\n├── assets\n│   └── logo.svg\n├── README.md\n└── src\n    └── main.blood"
+}

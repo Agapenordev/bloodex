@@ -1,0 +1,21 @@
+{
+  "name": "kea",
+  "title": "Kea",
+  "repo": "kitfre/kea",
+  "kind": "Source",
+  "group": "Dev",
+  "alternative": "agent workbenches",
+  "instead": "agent workbenches",
+  "summary": "Work with coding agents in shared rooms.",
+  "about": "Kea is a workbench for working with coding agents in shared rooms. Talk to them, watch what they run, approve requests and keep notes next to the conversation.",
+  "features": [
+    "Shared rooms with several agents",
+    "Board and notes",
+    "Terminal and graphical versions",
+    "Separate worktrees for each job"
+  ],
+  "note": "Choose the terminal interface or native GPU interface. Configure the agent tools you plan to use.",
+  "version": "",
+  "guide": "https://github.com/kitfre/kea#readme",
+  "example": ""
+}

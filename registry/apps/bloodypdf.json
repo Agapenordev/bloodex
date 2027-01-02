@@ -1,0 +1,21 @@
+{
+  "name": "bloodypdf",
+  "title": "BloodyPDF",
+  "repo": "warp143-cyber/bloodypdf",
+  "kind": "Desktop",
+  "group": "Files",
+  "alternative": "PDF Arranger",
+  "instead": "PDF Arranger",
+  "summary": "Combine photos and PDF pages under a file size limit.",
+  "about": "BloodyPDF combines photos and PDF pages into one file that stays under a size limit. It works offline and leaves your originals alone.",
+  "features": [
+    "Set a maximum file size",
+    "Mix photos and PDF pages",
+    "Keeps text searchable",
+    "Window and command line"
+  ],
+  "note": "Reorder pages and save a separate copy. The project also documents building a command-line version.",
+  "version": "",
+  "guide": "https://github.com/warp143-cyber/bloodypdf#readme",
+  "example": ""
+}

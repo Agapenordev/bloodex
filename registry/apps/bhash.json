@@ -1,0 +1,21 @@
+{
+  "name": "bhash",
+  "title": "bhash",
+  "repo": "",
+  "kind": "Source",
+  "group": "Data",
+  "alternative": "sha256sum • b3sum",
+  "instead": "sha256sum",
+  "summary": "Hash streams and verify checksums in Blood.",
+  "about": "bhash computes BLAKE3 and SHA-256 checksums and verifies lists of them, in the style of sha256sum.",
+  "features": [
+    "BLAKE3 and SHA-256",
+    "Verify a checksum list",
+    "BSD-style output",
+    "Streams large files"
+  ],
+  "note": "Build with blood build bhash.main -o bhash. Its hash implementation is early and marked unaudited by upstream; avoid security-critical production use.",
+  "version": "",
+  "guide": "https://github.com/anomalyco/blood/tree/dev/apps/bhash#readme",
+  "example": ""
+}

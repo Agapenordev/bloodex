@@ -1,0 +1,24 @@
+{
+  "name": "bpip",
+  "title": "bpip",
+  "repo": "tryalan-ai/bpip",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "pip • pip3",
+  "instead": "pip",
+  "familiar": true,
+  "summary": "Install and inspect Python packages.",
+  "about": "bpip is a pip written in Blood. It covers the whole pip command set and starts quickly because it does not need Python running just to inspect or resolve packages.",
+  "features": [
+    "All 18 pip commands",
+    "Resolves versions, extras and markers",
+    "Reads and writes the pip cache",
+    "Lock files and wheel builds"
+  ],
+  "note": "Experimental pip alternative. Try it in a virtual environment. Network operations need system libcurl. Installing bpip leaves pip in place.",
+  "version": "0.2.0",
+  "asset": "bpip-v0.2.0-linux-x86_64.tar.gz",
+  "sha": "3b73be4350ecec2b0594cae39fb4af60fb3431c5604e56adbfc630433303eab2",
+  "example": "bpip check",
+  "output": "No broken requirements found."
+}

@@ -1,0 +1,23 @@
+{
+  "name": "bdiff",
+  "title": "bdiff",
+  "repo": "",
+  "kind": "CLI",
+  "group": "Text",
+  "alternative": "diff • patch",
+  "instead": "diff",
+  "familiar": true,
+  "summary": "Compare files and create unified patches.",
+  "about": "bdiff compares two files or two folders and can apply the result as a patch. It covers the formats people reach for most, from a plain diff to unified and side-by-side views.",
+  "features": [
+    "Unified, context and side-by-side output",
+    "Recursive folder comparison",
+    "Ignore case, whitespace or blank lines",
+    "Check or apply a unified patch with --apply"
+  ],
+  "note": "Use -u for unified diffs. Apply a patch with bdiff --apply PATCH BASE. Check the output before replacing a file.",
+  "version": "0.2.3",
+  "sha": "6b31becdeb24bfbe01e07db2b17e50bd51c1e8a1a8bbcfad7e912bf2e41e80fe",
+  "example": "bdiff -u old.txt new.txt",
+  "output": "@@ -1,3 +1,3 @@\n apple\n-pear\n+plum\n fig"
+}

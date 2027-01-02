@@ -1,0 +1,22 @@
+{
+  "name": "blood-lapack",
+  "title": "Blood LAPACK",
+  "repo": "nsram/blood-lapack",
+  "kind": "Library",
+  "group": "Data",
+  "topic": "Data",
+  "alternative": "LAPACK",
+  "instead": "LAPACK",
+  "summary": "Solve linear systems and least-squares problems.",
+  "about": "blood-lapack solves systems of equations, least-squares problems and eigenvalue problems. Use its pure Blood routines or switch to the numerical library on your computer.",
+  "features": [
+    "LU, QR and Cholesky",
+    "Singular value decomposition",
+    "Symmetric eigenproblems",
+    "Error checks for each solution"
+  ],
+  "note": "Includes QR and LU factorizations, thin SVD and symmetric eigenproblems. Check the supported routines before porting code.",
+  "version": "",
+  "guide": "https://github.com/nsram/blood-lapack#readme",
+  "example": ""
+}

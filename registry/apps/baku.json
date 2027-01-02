@@ -1,0 +1,22 @@
+{
+  "name": "baku",
+  "title": "baku",
+  "repo": "anomalyco/baku",
+  "kind": "Toolkit",
+  "group": "Dev",
+  "topic": "3D & scripting",
+  "alternative": "Blender scripting • 3D tools",
+  "instead": "Blender scripting",
+  "summary": "Headless Blender with a sandboxed scripting interface for agents.",
+  "about": "Baku keeps Blender running without a window and lets an agent script it through a small, confined language. Snapshots and rollback make it safe to experiment.",
+  "features": [
+    "Confined scripting language",
+    "Exact rollback and snapshots",
+    "Preview images on request",
+    "Several documents at once"
+  ],
+  "note": "Use the upstream installer or build instructions. Keeps Blender warm and exposes confined scripting plus session inspection.",
+  "version": "",
+  "guide": "https://github.com/anomalyco/baku",
+  "example": ""
+}

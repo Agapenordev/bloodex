@@ -1,0 +1,21 @@
+{
+  "name": "blood-by-example",
+  "title": "Blood by Example",
+  "repo": "Auhely/blood-by-example",
+  "kind": "Toolkit",
+  "group": "Dev",
+  "alternative": "learning Blood • tutorials",
+  "instead": "tutorials",
+  "summary": "Learn Blood through runnable examples and exercises.",
+  "about": "Blood by Example teaches the language through 40 short programs. Guess the output, run the code, then change one thing. Lessons are in English and Spanish.",
+  "features": [
+    "40 runnable lessons",
+    "Tests and a challenge in each",
+    "English and Spanish",
+    "Searchable by task"
+  ],
+  "note": "Hands-on examples in English and Spanish with tests. Follow the repository instructions to run lessons locally with Blood.",
+  "version": "",
+  "guide": "https://github.com/Auhely/blood-by-example",
+  "example": ""
+}

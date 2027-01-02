@@ -1,0 +1,23 @@
+{
+  "name": "garrote",
+  "title": "garrote",
+  "repo": "hu553in/garrote",
+  "kind": "CLI",
+  "group": "System",
+  "alternative": "fuser • pkill • kill",
+  "instead": "fuser",
+  "summary": "Find and stop processes by port, name or command line.",
+  "about": "Garrote finds the process that is holding a port and stops it. It asks politely first and only forces a kill if the process is still running.",
+  "features": [
+    "Target a port, pid, name or pattern",
+    "Step-by-step shutdown before a kill",
+    "Protects your own shell",
+    "Refuses a reused process id"
+  ],
+  "note": "Targets can be ports such as :3000 or pids. Default escalation is graceful, but -9 kills immediately; verify garrote list before sending a signal.",
+  "version": "0.2.0",
+  "asset": "garrote-v0.2.0-linux-x64.tar.gz",
+  "sha": "08b5d53829a7a36540246dfa586963c5476978061f5cba6a770bb2e70d3deb07",
+  "example": "garrote --help",
+  "output": "garrote 0.2.0: native process and port killer written in Blood\nUSAGE:\n  garrote [KILL_FLAGS] [--] <TARGET>...\n  garrote list [LIST_FLAGS] [--] [TARGET]...\n  garrote --completions <bash|zsh|fish>\n  garrote -h | --help | -V | --version\nTARGETS:"
+}

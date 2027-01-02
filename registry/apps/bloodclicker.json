@@ -1,0 +1,23 @@
+{
+  "name": "bloodclicker",
+  "title": "BloodClicker",
+  "repo": "Mouhand-Kaddo/bloodclicker",
+  "kind": "Desktop",
+  "group": "Desktop",
+  "alternative": "Auto Clicker",
+  "instead": "Auto Clicker",
+  "summary": "Repeat mouse clicks at a chosen interval.",
+  "about": "Bloodclicker clicks for you at the speed you choose. Press F6 to start and again to stop, and save your settings as profiles.",
+  "features": [
+    "Any mouse button or a key",
+    "Click at the pointer or fixed places",
+    "Stop after a count or a time",
+    "Saved profiles"
+  ],
+  "note": "Press F6 to start or stop. On Linux the desktop may request input permissions. Follow the project’s Linux setup if the hotkey is unavailable.",
+  "version": "0.1.0",
+  "asset": "bloodclicker-0.1.0-linux-x86_64.tar.gz",
+  "folder": "bloodclicker-0.1.0-linux-x86_64/dist/bin/",
+  "sha": "aba72efc6738875c69bd056322381fe1a29a42e8ac4c538c63e2af1f938c5b93",
+  "example": ""
+}

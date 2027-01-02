@@ -1,0 +1,23 @@
+{
+  "name": "kajji",
+  "title": "kajji",
+  "repo": "eliaskc/kajji",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "tig • lazygit",
+  "instead": "tig",
+  "summary": "Inspect and comment on Jujutsu changes in a terminal UI.",
+  "about": "Kajji is a keyboard-driven interface for Jujutsu. Walk through the commit graph, read clean diffs and run common jj commands without typing them out.",
+  "features": [
+    "Commit graph and operation log",
+    "Split or unified diffs",
+    "Bookmark management",
+    "GitHub helpers through gh"
+  ],
+  "note": "Built for Jujutsu repositories rather than plain Git; install jj and run kajji inside a jj repository.",
+  "version": "0.22.0",
+  "asset": "kajji-linux-x64.tar.gz",
+  "sha": "c0ea8c1020ded7dc0faa46de2b98515f744797c9feeb938aac7b808cd9c3e317",
+  "example": "kajji --help",
+  "output": "Kajji CLI (kajji v0.22.0)\nUSAGE kajji changes|comment|uninstall\nCOMMANDS\n    changes    List changes with addressable hunk IDs\n    comment    Manage comments\n  uninstall    Uninstall kajji and remove related files\nUse kajji <command> --help for more information about a command."
+}

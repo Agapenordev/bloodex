@@ -1,0 +1,24 @@
+{
+  "name": "bgit",
+  "title": "bgit",
+  "repo": "wlkr-si/bgit",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "git",
+  "instead": "git",
+  "familiar": true,
+  "summary": "Run everyday Git commands with parallel reads.",
+  "about": "bgit runs the Git commands you use every day on your existing repositories. It takes Git's flags, prints Git's output and stops with a message when it meets something it does not support.",
+  "features": [
+    "Works in existing repositories",
+    "Git's own flags and output",
+    "Large reads split across processor cores",
+    "Never calls git behind your back"
+  ],
+  "note": "Reads and writes standard Git repositories and forwards flags to compatible subcommands. Commands it does not implement can still fall back to installed git.",
+  "version": "0.4.2",
+  "asset": "bgit-linux-x86_64.tar.gz",
+  "sha": "99918adad5fba5bf26eb6e7756a07c1827b653a6e9ab5b650ac5e31d6fcb51cb",
+  "example": "bgit log -2 --oneline",
+  "output": "7f26044 second\n5bcdc25 first"
+}

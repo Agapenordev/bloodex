@@ -1,0 +1,22 @@
+{
+  "name": "duniya",
+  "title": "Duniya",
+  "repo": "Belweave/duniya",
+  "kind": "Toolkit",
+  "group": "Dev",
+  "topic": "3D & scripting",
+  "alternative": "Godot",
+  "instead": "Godot",
+  "summary": "Build games with a scriptable engine and starter projects.",
+  "about": "Duniya is a game engine that coding agents can operate. Time works like a tape you can rewind, and you can swap the rules while the world keeps running.",
+  "features": [
+    "Rewind and replay",
+    "Change code in a running game",
+    "Agents can see what the game shows",
+    "Starter projects"
+  ],
+  "note": "The repository includes sample projects. Follow the instructions for the appropriate platform and renderer.",
+  "version": "",
+  "guide": "https://github.com/Belweave/duniya#readme",
+  "example": ""
+}

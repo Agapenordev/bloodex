@@ -1,0 +1,21 @@
+{
+  "name": "blood-dev-engines",
+  "title": "Blood Dev Engines",
+  "repo": "mehdifanai/blood-dev-engines",
+  "kind": "Toolkit",
+  "group": "Dev",
+  "alternative": "developer toolkits",
+  "instead": "developer toolkits",
+  "summary": "Use six developer tools from one Blood workspace.",
+  "about": "This workspace holds six small developer tools. They lay out graphs, check GitHub workflows, find slow regular expressions, solve dependencies, inspect WebAssembly and check workspaces.",
+  "features": [
+    "Graph layout",
+    "GitHub Actions security checks",
+    "Dependency solver",
+    "WebAssembly inspection"
+  ],
+  "note": "Includes dependency resolution, workflow analysis and WebAssembly inspection. Choose individual packages from the README.",
+  "version": "",
+  "guide": "https://github.com/mehdifanai/blood-dev-engines#readme",
+  "example": ""
+}

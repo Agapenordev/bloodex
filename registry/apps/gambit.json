@@ -1,0 +1,23 @@
+{
+  "name": "gambit",
+  "title": "gambit",
+  "repo": "gambit-agent/Gambit",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "claude • codex",
+  "instead": "claude",
+  "summary": "Use a terminal coding agent with undo for file changes.",
+  "about": "Gambit is a coding agent for the terminal. It reads and edits your code, runs commands and can hand work to other agents. Undo takes back the files it changed as well as your last message.",
+  "features": [
+    "Hosted models or local ones",
+    "Permission rules for commands and files",
+    "Undo that includes file changes",
+    "Cost tracking with a limit"
+  ],
+  "note": "Written in Blood. Connect a model account or API key before running prompts. Permission modes control command execution; review diffs even with file undo.",
+  "version": "0.32.0",
+  "asset": "gambit-linux-x64",
+  "sha": "440d6ea65191ea25cee9c571b0a990771fa79405272cf97a06b60526a59f7577",
+  "example": "gambit --help",
+  "output": "Terminal coding agent.\nUsage:\n  gambit [-c | -r [ID]] [--agent NAME] [-m | --model ID]        Open the terminal UI\n         [--permission-mode MODE]\n  gambit -p TEXT [options]                                      Answer one prompt and exit\n  gambit update [latest|VERSION]                                Install another release\n  gambit --version"
+}

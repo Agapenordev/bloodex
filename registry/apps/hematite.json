@@ -1,0 +1,22 @@
+{
+  "name": "hematite",
+  "title": "Hematite",
+  "repo": "desboisGIT/hematite",
+  "kind": "Library",
+  "group": "Data",
+  "topic": "Data",
+  "alternative": "NumPy",
+  "instead": "NumPy",
+  "summary": "Work with multidimensional arrays in Blood.",
+  "about": "Hematite gives Blood arrays in the style of NumPy, with slicing, broadcasting, statistics and linear algebra. A wrong shape is an error you can handle instead of a crash.",
+  "features": [
+    "32-bit and 64-bit float arrays",
+    "Linear algebra and statistics",
+    "Automatic gradients",
+    "Guide for NumPy users"
+  ],
+  "note": "The documentation includes a NumPy migration guide and a cookbook of array operations.",
+  "version": "",
+  "guide": "https://github.com/desboisGIT/hematite#readme",
+  "example": ""
+}

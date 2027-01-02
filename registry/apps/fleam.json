@@ -1,0 +1,23 @@
+{
+  "name": "fleam",
+  "title": "Fleam",
+  "repo": "anartz/Fleam-Code-Editor",
+  "kind": "Desktop",
+  "group": "Desktop",
+  "alternative": "VS Code",
+  "instead": "VS Code",
+  "summary": "Edit Blood projects and open a local web preview.",
+  "about": "Fleam is a development environment for Blood. Open a folder, edit, check, test, run and debug without leaving the window, in English or Spanish.",
+  "features": [
+    "Check, test, run and debug",
+    "Local web preview",
+    "Assistant that edits in front of you",
+    "English and Spanish"
+  ],
+  "note": "A 117 MB download, because it brings its own Blood compiler. Running programs also needs clang, which Fleam offers to install and asks your password for.",
+  "version": "1.1.8",
+  "asset": "Fleam-linux.tar.gz",
+  "folder": "Fleam/",
+  "sha": "d12715c525788c81d70cf08f54437fb2573e7c66a86e4a69bd7091e2c61f1231",
+  "example": ""
+}

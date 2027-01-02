@@ -1,0 +1,23 @@
+{
+  "name": "slaughter",
+  "title": "slaughter",
+  "repo": "oorestisime/slaughterhouse",
+  "kind": "CLI",
+  "group": "Data",
+  "alternative": "clickhouse-client",
+  "instead": "clickhouse-client",
+  "summary": "Query and inspect ClickHouse servers from the terminal.",
+  "about": "slaughter is a ClickHouse client for the terminal. Besides running queries, it can show what a server is busy with and why a particular query was slow.",
+  "features": [
+    "Live view of server activity",
+    "Explain a slow query after the fact",
+    "Compare two servers",
+    "Read-only connections with limits"
+  ],
+  "note": "Native ClickHouse protocol client written in Blood. Run it against a server you trust with the credentials in the connection string.",
+  "version": "0.9.0",
+  "asset": "slaughter-linux-x86_64",
+  "sha": "7597b39c238eba723ff90d26f2216f0014e417629f0f5e461fb8fc292f8d7c63",
+  "example": "slaughter --help",
+  "output": "A small ClickHouse client: runs SQL, opens a prompt without any, `slaughter schema` shows tables and\ncolumns, `slaughter diff` compares two servers, and `slaughter top` watches the server.\nUsage: slaughter [OPTIONS] [SQL]...\nArguments:\n  [SQL]...  what to run, or top, or drain [24h | DAY [DAY]] for what uses the CPU, memory and disks,\n            or autopsy QUERY_ID for all there is to know about one query that ran, or schema [NAME]\n            for tables and columns, or diff A B [NAME] for how the tables of two saved connections"
+}

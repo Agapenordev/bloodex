@@ -1,0 +1,24 @@
+{
+  "name": "fullbleed",
+  "title": "FullBleed",
+  "repo": "afomera/fullbleed",
+  "kind": "Desktop",
+  "group": "Desktop",
+  "topic": "Writing",
+  "alternative": "typora • ghostwriter",
+  "instead": "typora",
+  "summary": "Write Markdown with a live preview and diagrams.",
+  "about": "FullBleed is a Markdown editor with a live preview. Write in plain source or edit visually, open a whole folder of notes and print or export the finished page.",
+  "features": [
+    "Source and visual editing",
+    "Mermaid diagrams and math",
+    "Tabs, folders and detachable panes",
+    "HTML and PDF export"
+  ],
+  "note": "Requires X11 or Wayland and a Vulkan driver.",
+  "version": "0.6.0",
+  "asset": "FullBleed-0.6.0-linux-x86_64.tar.gz",
+  "folder": "FullBleed-0.6.0-linux-x86_64/bin/",
+  "sha": "a34aeedc9e9d3d9c1c17efab46e04a5cd04e706d87bacf8cc7f8b4fd8dc51c49",
+  "example": "fullbleed README.md"
+}

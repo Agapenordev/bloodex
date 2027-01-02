@@ -9,11 +9,6 @@ pub shareable extern service Win {
     fn setting(action: u32, size: u32, mut value: i32, flags: u32) -> i32 = "SystemParametersInfoW"
 }
 
-pub fn builds(exe: [u8]) -> Vec<Build> needs { std.sys.Fs } {
-    let data = resource(exe, "windows", "windows.json")
-    std.json.decode<Vec<Build>>(data.view_of().to_str() ?? "") ?? []
-}
-
 // Points every project at its Windows download. Without one, the project's own page is the next best thing.
 pub fn for_windows(apps: Vec<App>, builds: Vec<Build>) -> Vec<App> {
     let list = apps.clone()
@@ -102,7 +97,7 @@ priv fn install_windows(a: App, home: str, data: [u8]) needs { std.sys.Fs } fail
     else { files.push(("${a.command()}.exe", data.to_vec())) }
     std.sys.Fs.make_dir_all("${data_dir(home)}/bin")?
     // Nothing points here unless an earlier install was cut short.
-    if !managed(a, home) && std.sys.Fs.exists(root)? { std.sys.Fs.remove_tree(root)? }
+    if installed(a, home) != "${a.name}-${a.version}" && std.sys.Fs.exists(root)? { std.sys.Fs.remove_tree(root)? }
     errdefer std.sys.Fs.remove_tree(root) ?? ()
     let ready = false
     for (name, bytes) in files {

@@ -1,0 +1,24 @@
+{
+  "name": "blood-office",
+  "title": "Blood Office",
+  "repo": "saboorsarem/Blood-Office",
+  "kind": "Desktop",
+  "group": "Desktop",
+  "topic": "Productivity",
+  "alternative": "libreoffice • soffice",
+  "instead": "libreoffice",
+  "summary": "Edit documents, spreadsheets and slide decks.",
+  "about": "Blood Office puts a word processor, a spreadsheet and a presentation editor in one window. It opens Word, Excel and PowerPoint files and can save to PDF.",
+  "features": [
+    "Writer, Calc and Slides in one window",
+    "Opens and saves Office files",
+    "Spreadsheet formulas",
+    "CSV import and export"
+  ],
+  "note": "Requires Vulkan and glibc 2.34 or later. File dialogs use xdg-desktop-portal. Check formatting on a copy before saving over an Office document.",
+  "version": "0.16.0",
+  "asset": "blood-office-linux-x86_64.tar.gz",
+  "folder": "blood-office-linux-x86_64/bin/",
+  "sha": "9b06eee4bf9a6de74c1c6928a1dcb5d949f05ed6f0497b5a6c2642039b768bc0",
+  "example": "blood-office"
+}

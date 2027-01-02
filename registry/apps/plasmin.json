@@ -1,0 +1,24 @@
+{
+  "name": "plasmin",
+  "title": "plasmin",
+  "repo": "ebastos/plasmin",
+  "kind": "CLI",
+  "group": "Files",
+  "alternative": "transmission-cli • aria2c",
+  "instead": "aria2c",
+  "summary": "Download, create and inspect torrents from the terminal.",
+  "about": "Plasmin is a BitTorrent client with a command line, a background service and a page in your browser. It is early, but it already downloads and shares real torrents.",
+  "features": [
+    "Torrent files and magnet links",
+    "Background daemon",
+    "Browser interface",
+    "Web API compatible with qBittorrent"
+  ],
+  "note": "BitTorrent client with local commands, a daemon and a web interface. Only download and share content you have rights to use.",
+  "version": "0.1.0",
+  "asset": "plasmin-v0.1.0-linux-x86_64.tar.gz",
+  "folder": "plasmin-v0.1.0-linux-x86_64/",
+  "sha": "054773509bb4036a474b6c7efd57cdd0327db29b69c00b5441b3d5c4dc219fcf",
+  "example": "plasmin info sample.torrent",
+  "output": "name:        sample.txt\ninfo hash:   3c3dbcdb4362c5f8d0e0b759f2c7c7141c931b64\nsize:        12 B (12 bytes)\npieces:      1 x 16 KiB\nprivate:     false\ncreated by:  Plasmin 0.1.0\nfiles:"
+}

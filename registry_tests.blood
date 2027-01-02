@@ -6,9 +6,30 @@ priv fn submission() -> App {
         summary: "Browse files.", note: "Requires Vulkan.", alternative: "Nautilus • Dolphin", instead: "Nautilus", example: "" }
 }
 
+// The names left of a list with these projects.
+priv fn kept(apps: Vec<App>) -> Vec<str> {
+    let names: Vec<str> = []
+    if (try parse_index(std.json.encode(Index { schema: 2, revision: 1, apps: apps.clone() }))) is .Ok(index) {
+        for app in index.apps { names.push(app.name.clone()) }
+    }
+    names
+}
+
+test "featured rows and Windows downloads are checked on arrival" {
+    let good = Build { name: "sample", version: "1.0", asset: "sample.zip", sha: submission().sha.clone(), path: "bin/sample.exe" }
+    let bad: Vec<Build> = []
+    for path in ["../sample.exe", "bin//sample.exe", "a\" & calc.exe", "C:/sample.exe"] { let b = good.clone(); b.path = path.clone(); bad.push(b) }
+    bad.push(good.clone())
+    let shelves: Vec<Shelf> = [Shelf { title: "New", auto: "new" }, Shelf { title: "New", auto: "tools" }, Shelf { title: "" }]
+    let sent = Index { schema: 2, revision: 1, apps: [submission()], windows: bad, hero: ["sample"], shelves }
+    let .Ok(index) = try parse_index(std.json.encode(sent)) else { assert false; return }
+    assert index.windows.len() == 1 && index.windows[0].path == "bin/sample.exe"
+    assert index.shelves.len() == 1 && index.shelves[0].auto == "new"
+}
+
 test "index accepts a project guide without release fields" {
     let json = """
-{"schema":1,"revision":1,"apps":[{"name":"new-project","title":"New Project","repo":"someone/new-project","kind":"Desktop","group":"Files","alternative":"Nautilus","instead":"Nautilus","summary":"A browser.","note":"Build from source.","guide":"https://github.com/someone/new-project","example":"","version":""}]}
+{"schema":2,"revision":1,"apps":[{"name":"new-project","title":"New Project","repo":"someone/new-project","kind":"Desktop","group":"Files","alternative":"Nautilus","instead":"Nautilus","summary":"A browser.","note":"Build from source.","guide":"https://github.com/someone/new-project","example":"","version":""}]}
 """
     let .Ok(index) = try parse_index(json) else { assert false; return }
     assert project_name(index.apps[0]) == "New Project"
@@ -18,9 +39,11 @@ test "index accepts a project guide without release fields" {
 test "catalog refuses unsafe releases and duplicate command names" {
     let a = submission()
     assert valid_entry(a)
-    for name in ["..", ".hidden", "../sample", "hemo", "bgrep", "x/y", "-option"] {
+    let browser = submission()
+    browser.name = "hemoglobin"
+    for name in ["..", ".hidden", "../sample", "hemo", "hemoglobin", "x/y", "-option"] {
         a.name = name.clone()
-        assert (try parse_index(std.json.encode(Index { schema: 1, revision: 1, apps: [a.clone()] }))).is_err()
+        assert kept([browser.clone(), a.clone()]) == ["hemoglobin"]
     }
     a = submission()
     for path in ["../", "bin/../../", "/etc/", "bin//", "bin"] {
@@ -37,9 +60,15 @@ test "catalog refuses unsafe releases and duplicate command names" {
     a.repo = "bad/repo?x"
     assert !valid_entry(a)
     a = submission()
+    a.version = ""
+    a.asset = ""
+    a.sha = ""
+    a.folder = ""
+    a.guide = "https://example.org/setup"
+    assert valid_entry(a)
     a.guide = "file:///tmp/no"
     assert !valid_entry(a)
-    assert (try parse_index(std.json.encode(Index { schema: 1, revision: 1, apps: [submission(), submission()] }))).is_err()
+    assert kept([submission(), submission()]) == ["sample"]
 }
 
 test "cache ignores invalid updates and rollbacks" {
@@ -48,7 +77,7 @@ test "cache ignores invalid updates and rollbacks" {
         defer std.r#test.TempDir.close_quiet(move dir)
         let home = dir.path()
         assert cached(home).apps.is_empty()
-        let index = Index { schema: 1, revision: 5, apps: [submission()] }
+        let index = Index { schema: 2, revision: 5, apps: [submission()] }
         let saved: Option<Index> = try save_index(home, std.json.encode(index))
         assert saved.is_some()
         let broken: Option<Index> = try save_index(home, "{")
@@ -62,19 +91,21 @@ test "cache ignores invalid updates and rollbacks" {
 }
 
 test "alternative labels keep brand spelling and match secondary products" {
-    let s = Store { apps: catalog() }
-    let checked: u64 = 0
-    for i in 0..s.apps.len() {
-        if s.apps[i].name == "bludcord" { assert comparison(s, i) == "Alternative to Discord"; checked += 1 }
-        if s.apps[i].name == "hemoglobin" {
-            assert comparison(s, i) == "Alternative to Chromium"
-            s.query.set("Google Chrome")
-            assert s.apps[i].matches(s.query.value)
-            assert comparison(s, i) == "Alternative to Google Chrome"
-            checked += 1
+    provide { std.sys.SystemFs } {
+        let s = Store { apps: catalog() }
+        let checked: u64 = 0
+        for i in 0..s.apps.len() {
+            if s.apps[i].name == "bludcord" { assert comparison(s, i) == "Alternative to Discord"; checked += 1 }
+            if s.apps[i].name == "hemoglobin" {
+                assert comparison(s, i) == "Alternative to Chromium"
+                s.query.set("Google Chrome")
+                assert s.apps[i].matches(s.query.value)
+                assert comparison(s, i) == "Alternative to Google Chrome"
+                checked += 1
+            }
         }
+        assert checked == 2
     }
-    assert checked == 2
 }
 
 test "a submitted icon is used only when it matches its checksum" {
@@ -109,22 +140,26 @@ test "a screenshot is named by its checksum and type" {
     }
 }
 
-test "an installed project gets its new pictures but keeps its release" {
+test "a listed update is offered and a delisted install stays removable" {
     provide { std.sys.Host } {
-        let .Ok(dir) = try std.r#test.TempDir.with_prefix("pictures") else { assert false; return }
+        let .Ok(dir) = try std.r#test.TempDir.with_prefix("updates") else { assert false; return }
         defer std.r#test.TempDir.close_quiet(move dir)
-        let home = dir.path()
+        let home = dir.path().replace("\\", "/")
         let a = submission()
         a.kind = "CLI"
-        let _ = save_index(home, std.json.encode(Index { schema: 1, revision: 1, apps: [a.clone()] })) catch { _ => { assert false; return } }
+        let _ = save_index(home, std.json.encode(Index { schema: 2, revision: 1, apps: [a.clone()] })) catch { _ => { assert false; return } }
+        assert !managed(a, home) && !behind(a, home)
         std.sys.Fs.make_dir_all(std.path.parent(a.path(home)) ?? "") ?? ()
         if on_windows() { std.sys.Fs.write(a.path(home), std.bytes.of_str(launcher(a))) ?? () }
         else { std.sys.Fs.symlink(target(a, home), a.path(home)) ?? () }
-        assert managed(a, home)
+        assert managed(a, home) && !behind(a, home) && installed(a, home) == "sample-1.0"
         let newer = a.clone()
         newer.version = "2.0"
-        newer.screenshot = "${a.sha}.jpg"
-        let index = save_index(home, std.json.encode(Index { schema: 1, revision: 2, apps: [newer.clone()] })) catch { _ => { assert false; return } }
-        assert index.apps[0].version == "1.0" && index.apps[0].screenshot == newer.screenshot
+        let index = save_index(home, std.json.encode(Index { schema: 2, revision: 2, apps: [newer.clone()] })) catch { _ => { assert false; return } }
+        assert index.apps[0].version == "2.0" && managed(newer, home) && behind(newer, home)
+        newer.guide = "https://github.com/owner/sample"
+        assert managed(newer, home) && !behind(newer, home)
+        index = save_index(home, std.json.encode(Index { schema: 2, revision: 3, apps: [] })) catch { _ => { assert false; return } }
+        assert index.apps.len() == 1 && perform(index.apps[0], home, true) == "" && !managed(a, home)
     }
 }

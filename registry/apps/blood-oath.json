@@ -1,0 +1,22 @@
+{
+  "name": "blood-oath",
+  "title": "Blood Oath",
+  "repo": "baronunread/blood-oath",
+  "kind": "Library",
+  "group": "Dev",
+  "topic": "Web & bots",
+  "alternative": "Better Auth",
+  "instead": "Better Auth",
+  "summary": "Build sign-in and account pages with a browser client.",
+  "about": "Blood Oath adds accounts and sign-in to a Blood web app. It covers passwords, passkeys and two-factor codes. It has not been audited, so keep it to demos for now.",
+  "features": [
+    "Passwords, passkeys and GitHub",
+    "Two-factor with recovery codes",
+    "Organizations with roles",
+    "Session management"
+  ],
+  "note": "Includes a demo registration and login flow. The project is experimental.",
+  "version": "",
+  "guide": "https://github.com/baronunread/blood-oath#readme",
+  "example": ""
+}

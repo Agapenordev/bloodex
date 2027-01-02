@@ -1,0 +1,22 @@
+{
+  "name": "bbat",
+  "title": "bbat",
+  "repo": "",
+  "kind": "CLI",
+  "group": "Files",
+  "alternative": "bat • cat",
+  "instead": "bat",
+  "summary": "Syntax-highlighting cat with Git change marks.",
+  "about": "bbat prints files like cat, with syntax highlighting, line numbers and marks for changed lines. It follows bat's command line.",
+  "features": [
+    "Highlights 24 languages",
+    "Git changes in the margin",
+    "Line ranges and a pager",
+    "Choose which decorations to show"
+  ],
+  "note": "Follows the command line of bat. Colors and the margin turn off by themselves when the output goes to a pipe.",
+  "version": "0.1.0",
+  "sha": "33d3fedb5711a92d859884d625bc4c3256f2dcb05962679132e0fbe841345145",
+  "example": "bbat -n demo.blood",
+  "output": "   1 namespace demo\n   2\n   3 pub fn greet(name: str) -> str {\n   4     // Say hello.\n   5     \"Hello, $name\"\n   6 }"
+}

@@ -1,0 +1,24 @@
+{
+  "name": "runut",
+  "title": "runut",
+  "repo": "satyakwok/runut",
+  "kind": "CLI",
+  "group": "Text",
+  "alternative": "log analyzers • jq",
+  "instead": "jq",
+  "summary": "Group failed requests in logs by their first error.",
+  "about": "runut reads logs and groups failed requests by the first thing that went wrong. You do not need a request ID or a healthy log to compare with.",
+  "features": [
+    "Groups failures by first problem",
+    "Example timeline for each group",
+    "JSON, logfmt and .gz files",
+    "Follows requests across services"
+  ],
+  "note": "Reads JSON or logfmt files and stdin and clusters failed requests by early problems. Supports compressed .gz logs and JSON output.",
+  "version": "0.4.0",
+  "asset": "runut-0.4.0-linux-x86_64.tar.gz",
+  "folder": "runut-0.4.0-linux-x86_64/",
+  "sha": "b4e3b1e6c7a4f422558f39814954db0c329922716cb49741ea1372305e06dbab",
+  "example": "runut events.log",
+  "output": "1 failed request, first problem seen in events.log:\n  db timeout\n  1 of them with no readable time on that line\n  example a, 2 lines:\n    > no time       events.log  -      db timeout [status 500]  events.log:1\n      no time       events.log  -      request failed [status 500]  events.log:2\nNote: 3 lines with no time field, shown last and marked 'no time'."
+}

@@ -36,22 +36,25 @@ builds = {system: (name, needs, (binary.parent / name).is_file()) for system, (n
 unreleased = bool(os.environ.get("UNRELEASED"))  # no release to link to yet, so nothing on the site offers a download
 digest = hashlib.sha256(binary.read_bytes()).hexdigest()
 
-on_windows = {b["name"] for b in json.loads((assets / "windows.json").read_text())} if builds["Windows"][2] else set()
+# The same list that the app downloads, with today's GitHub numbers when GH_TOKEN is set.
+feed = subprocess.check_output([sys.executable, root / "registry/catalog.py"])
+listed = json.loads(feed)
+on_windows = {b["name"] for b in listed["windows"]} if builds["Windows"][2] else set()
 
 # An empty home keeps personal data on this computer out of the build.
-# The app reads submitted projects from the catalog it last downloaded, so it gets today's here.
+# The app reads the list it last downloaded, so it gets today's here.
 with tempfile.TemporaryDirectory() as home:
-    saved = Path(home, ".local/share/bloodex/catalog.json")
+    saved = Path(home, ".local/share/bloodex/apps.json")
     saved.parent.mkdir(parents=True)
-    saved.write_bytes(subprocess.check_output([sys.executable, root / "registry/catalog.py"]))
+    saved.write_bytes(feed)
     apps, drawn = (json.loads(subprocess.check_output([binary, "catalog", what], env={"HOME": home, "PATH": os.defpath})) for what in ("--json", "--icons"))
-missing = {p.stem for p in (root / "registry/apps").iterdir()} - {a["name"] for a in apps}
+missing = {a["name"] for a in listed["apps"]} ^ {a["name"] for a in apps}
 if missing:
-    sys.exit(f"Bloodex did not accept the submitted projects, so {sorted(missing)} would be left out")
+    sys.exit(f"Bloodex and the list disagree about {sorted(missing)}")
 drawn = {d["name"]: d["svg"].strip() for d in drawn}
-github = {r["repo"].lower(): r for r in json.loads((assets / "github.json").read_text())}
+github = {r["repo"].lower(): r for r in listed["stats"]}
 platforms = json.loads((site / "platforms.json").read_text())
-details = {d["name"]: d for d in json.loads((assets / "details.json").read_text())}
+featured = listed["website"]
 
 REGISTRY = "https://github.com/Agapenordev/bloodex"
 SITE = "https://bloodex.org/"
@@ -88,9 +91,8 @@ replaces = defaultdict(list)
 tasks = defaultdict(list)
 for a in apps:
     key = a["name"]
-    info = details.get(key) or dict(about=a["summary"], features=a["features"])  # submitted since the last release
     repo = github.get((a["repo"] or "anomalyco/blood").lower(), {})
-    a.update(about=info["about"], does=info["features"], gh=repo, shared=not a["repo"], stars=repo.get("stars") if a["repo"] else None)
+    a.update(about=a["about"] or a["summary"], does=a["features"], gh=repo, shared=not a["repo"], stars=repo.get("stars") if a["repo"] else None)
     a["source"] = "https://github.com/" + (a["repo"] or "anomalyco/blood/tree/dev/apps/" + ("bawk2" if key == "bawk" else key))
     a["maker"] = a["repo"].split("/")[0] or "Anomaly"
     a["swap"] = spelled(a["instead"]) if a["instead"] else ""
@@ -232,8 +234,8 @@ def page(path, title, description, body, section="", scripts="", kind=""):
 
 
 # ---- Home
-swaps = [by[n] for n in ("bludcord", "blood-office", "blodo", "hemoglobin", "switchblade", "transfuse", "bloodetcher")]
-commands = [by[n] for n in ("bgrep", "bdu", "bfd", "bjq", "bdiff") if by[n]["output"]]
+swaps = [by[n] for n in featured["swaps"]]
+commands = [by[n] for n in featured["commands"] if by[n]["output"]]
 rows = "".join(f'''<a href="apps/{a["name"]}.html"{' class="on"' if i == 0 else ""}><span>{esc(a["swap"])}</span><small>{icon(a)}{esc(a["title"])}{svg("arrow")}</small></a>''' for i, a in enumerate(swaps))
 stage = "".join(f'<img src="{a["shot"]}" alt="{esc(a["title"])} screenshot"{" class=on" if i == 0 else " loading=lazy"}>' for i, a in enumerate(swaps))
 tabs = "".join(f'<button type="button" role="tab" id="t{i}" aria-controls="s{i}" aria-selected="{str(i == 0).lower()}"{"" if i == 0 else " tabindex=-1"}><b>{esc(a["title"])}</b><span>Alternative to {esc(a["swap"])}</span></button>' for i, a in enumerate(commands))
@@ -243,7 +245,7 @@ aisles = ""
 for key, label in GROUPS.items():
     some = sorted((a for a in programs if a["group"] == key and a["own"]), key=rank)[:4]
     aisles += f'<a href="apps.html?group={key}"><h3>{label}</h3><p>{esc(", ".join(a["title"] for a in some))}</p><div class="stack">{"".join(icon(a) for a in some)}</div><span>{groups[key]}</span></a>'
-blocks = [by[n] for n in ("oxy", "serumui", "batatui", "blood-web", "duniya", "heme")]
+blocks = [by[n] for n in featured["building"]]
 page("index.html", "Bloodex: the index of apps written in Blood", f"Find, compare and install {len(apps)} desktop apps, command-line tools and libraries written in Blood.", f'''
 <section class="hero"><div class="stream"><img src="still.jpg" alt=""><canvas aria-hidden="true"></canvas><div class="tag" aria-hidden="true"><b></b><span></span></div></div>
 <div class="wrap"><h1>The index of apps written in Blood</h1><p class="lead">{len(apps)} apps, tools and libraries. Search for a program you already use and see what can take its place.</p>
@@ -251,7 +253,7 @@ page("index.html", "Bloodex: the index of apps written in Blood", f"Find, compar
 <section class="wrap swap"><h2>What do you use today?</h2><p class="lead">Pick a program to see its counterpart.</p><div class="split"><div class="list">{rows}</div><div class="stage">{stage}</div></div>
 {go(f"All {len(replaces)} programs", "alternatives.html")}</section>
 <section class="wrap"><div class="top"><h2>Made for the desktop</h2>{go("See all desktop apps", "apps.html?kind=Desktop")}</div>
-<div class="mosaic">{picture(by["bloodshot"], big=True)}{picture(by["fullbleed"])}{picture(by["bloodlust"])}{picture(by["blood-form"])}{picture(by["bloodsnap"])}{picture(by["blooddisk"])}</div></section>
+<div class="mosaic">{"".join(picture(by[n], big=i == 0) for i, n in enumerate(featured["desktop"]))}</div></section>
 <section class="wrap shell"><div><h2>Familiar commands, new insides</h2><p class="lead">{kinds["CLI"]} command-line tools, many modelled on ones you know. This is sample output from the catalog.</p><div role="tablist" aria-label="Command-line tools">{tabs}</div></div>
 <div class="term">{screens}</div></section>
 <section class="wrap"><h2>Browse by category</h2><div class="aisles">{aisles}</div></section>
@@ -260,6 +262,7 @@ page("index.html", "Bloodex: the index of apps written in Blood", f"Find, compar
 <section class="wrap"><div class="top"><h2>Building something in Blood?</h2>{go(f"All {len(libraries)} libraries and toolkits", "developers.html")}</div><div class="grid">{"".join(card(a) for a in blocks)}</div>
 <div class="invite"><div><h3>Add your project to the catalog</h3><p>One small file, one pull request, reviewed by a person.</p></div><a class="button quiet" href="submit.html">How to submit</a></div></section>''',
      kind="home", scripts='<script defer src="cells-data.js"></script><script defer src="cells.js"></script>')
+# In the order of the icons in cells.jpg.
 carried = [by[n] for n in "bludcord blodo blood-office hemoglobin switchblade bloodshot transfuse fullbleed bloodlust baku crypt oxy serumui platelet pdfblood bloodborne".split()]
 atlas = base64.b64encode((site / "cells.jpg").read_bytes()).decode()  # inlined so WebGL can read it from file:// too
 (out / "cells-data.js").write_text(f'const CELLS={json.dumps([[a["name"], a["title"], "Alternative to " + a["swap"]] for a in carried])};const ATLAS="data:image/jpeg;base64,{atlas}";')
@@ -373,13 +376,8 @@ for name, found in replaces.items():
 <h1>{esc(name)} {"alternatives" if len(found) > 1 else "alternative"} written in Blood</h1>{body}<section><h2>Other programs</h2><div class="pairs">{"".join(pair(n, replaces[n], slug(n) + ".html").replace('src="icons', 'src="../icons') for n in others)}</div></section></article>''', "alternatives.html")
 
 # ---- Developers
-SHELVES = (("Interfaces", "Windows, components and terminal screens", "oxy serumui ichor blood-native batatui blood-btop"),
-           ("Web and servers", "Frameworks, sign-in and server pieces", "blood-web hemorva redd bite blood-oath bloody-auth"),
-           ("Graphics, sound and games", "Images, codecs, maps and engines", "duniya heme angiogram korotkoff ferritin mapblood baku bloodblender bloodyframes"),
-           ("Math and data", "Arrays, linear algebra and models", "hematite blood-lapack bloodspark bchess"),
-           ("Agents and messaging", "Clients, protocols and loops", "blood-acp discord.blood bloodchat-core wikibot.blood sweat tears"))
-placed = {n for s in SHELVES for n in s[2].split()}
-shelves = [(t, d, [by[n] for n in names.split()]) for t, d, names in SHELVES]
+shelves = [(s["title"], s["text"], [by[n] for n in s["apps"]]) for s in featured["developers"]]
+placed = {a["name"] for s in shelves for a in s[2]}
 shelves.append(("Tools for the trade", "Packaging, bindings and learning", [a for a in libraries if a["name"] not in placed]))
 jump = "".join(f'<a href="#{slug(t)}">{t}<span>{len(l)}</span></a>' for t, _, l in shelves)
 page("developers.html", "For developers · Bloodex", f"{len(libraries)} libraries and toolkits for building with Blood.", f'''<section class="wrap opening"><h1>Parts for your next Blood project</h1><p class="lead">{len(libraries)} libraries and toolkits, each linked to its source and setup guide.</p><nav class="jump" aria-label="Sections">{jump}</nav></section>

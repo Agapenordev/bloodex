@@ -1,0 +1,21 @@
+{
+  "name": "blood-acp",
+  "title": "Blood ACP",
+  "repo": "mehdifanai/blood-acp",
+  "kind": "Library",
+  "group": "Dev",
+  "alternative": "ACP SDKs",
+  "instead": "ACP SDKs",
+  "summary": "Connect editors and coding agents over ACP.",
+  "about": "blood-acp implements the Agent Client Protocol, which lets editors such as Zed and Neovim talk to coding agents. It limits an agent's file access to the workspace.",
+  "features": [
+    "Agent Client Protocol version 1",
+    "File access kept inside the workspace",
+    "Session history",
+    "Setup for Zed and Neovim"
+  ],
+  "note": "Implements version 1 of the Agent Client Protocol. The upstream examples include an echo agent.",
+  "version": "",
+  "guide": "https://github.com/mehdifanai/blood-acp#readme",
+  "example": ""
+}

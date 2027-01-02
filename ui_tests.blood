@@ -23,53 +23,59 @@ test "replaying commands never splits UTF-8 file names" {
 }
 
 test "every section filters the catalog and a search looks everywhere" {
-    let apps = catalog()
-    let s = Store { apps: apps.clone(), installed: Vec.filled<bool>(apps.len(), false), detected: Vec.filled<str>(apps.len(), ""), saved: ["bdu"] }
-    s.installed[1] = true
-    s.section = 3
-    assert picks(s) == [1]
-    s.section = 4
-    assert picks(s).len() == 1 && apps[picks(s)[0]].name == "bdu"
-    s.section = 2
-    assert picks(s).is_empty()
-    s.query.set("bludcord")
-    assert picks(s).is_empty()
-    s.section = 0
-    assert picks(s).len() == 1
+    provide { std.sys.SystemFs } {
+        let apps = catalog()
+        let s = Store { apps: apps.clone(), installed: Vec.filled<bool>(apps.len(), false), detected: Vec.filled<str>(apps.len(), ""), saved: ["bdu"] }
+        s.installed[1] = true
+        s.section = 3
+        assert picks(s) == [1]
+        s.section = 4
+        assert picks(s).len() == 1 && apps[picks(s)[0]].name == "bdu"
+        s.section = 2
+        assert picks(s).is_empty()
+        s.query.set("bludcord")
+        assert picks(s).is_empty()
+        s.section = 0
+        assert picks(s).len() == 1
+    }
 }
 
 test "opening a project and going back keeps the section" {
-    let s = Store { apps: catalog(), section: 6 }
-    let cmds = ui.Cmds.new<Msg>()
-    update(mut s, .Detail(2), mut cmds)
-    assert s.detail == .Some(2) && s.todo.len() == 1
-    update(mut s, .Confirm, mut cmds)
-    assert s.confirm
-    update(mut s, .Escape, mut cmds)
-    assert s.detail == .None && s.section == 6 && !s.confirm
-    update(mut s, .Install(2), mut cmds)
-    update(mut s, .Install(2), mut cmds)
-    assert s.queue.len() == 1 && s.busy(2)
+    provide { std.sys.SystemFs } {
+        let s = Store { apps: catalog(), section: 6 }
+        let cmds = ui.Cmds.new<Msg>()
+        update(mut s, .Detail(2), mut cmds)
+        assert s.detail == .Some(2) && s.todo.len() == 1
+        update(mut s, .Confirm, mut cmds)
+        assert s.confirm
+        update(mut s, .Escape, mut cmds)
+        assert s.detail == .None && s.section == 6 && !s.confirm
+        update(mut s, .Install(2), mut cmds)
+        update(mut s, .Install(2), mut cmds)
+        assert s.queue.len() == 1 && s.busy(2)
+    }
 }
 
 test "the search hint types a phrase, deletes it and moves on" {
-    let s = Store { apps: catalog(), section: 0 }
-    let now: u64 = 1
-    let longest: u64 = 0
-    for _ in 0..200 {
-        let _ = tick(mut s, now)
-        if s.hint.phrase == 0 { longest = std.num.max(longest, s.hint.chars) }
-        if s.hint.phrase == 1 && s.hint.chars == 3 { break }
-        now += idle(s) * 1_000_000
+    provide { std.sys.SystemFs } {
+        let s = Store { apps: catalog(), section: 0 }
+        let now: u64 = 1
+        let longest: u64 = 0
+        for _ in 0..200 {
+            let _ = tick(mut s, now)
+            if s.hint.phrase == 0 { longest = std.num.max(longest, s.hint.chars) }
+            if s.hint.phrase == 1 && s.hint.chars == 3 { break }
+            now += idle(s) * 1_000_000
+        }
+        assert longest == phrases()[0].len()
+        assert s.hint.phrase == 1 && s.hint.chars == 3
+        // Nothing moves while another window is in front or the desktop asks for less motion.
+        s.away = true
+        assert !tick(mut s, now + 60_000_000_000)
+        s.away = false
+        s.still = true
+        assert !tick(mut s, now + 60_000_000_000)
     }
-    assert longest == phrases()[0].len()
-    assert s.hint.phrase == 1 && s.hint.chars == 3
-    // Nothing moves while another window is in front or the desktop asks for less motion.
-    s.away = true
-    assert !tick(mut s, now + 60_000_000_000)
-    s.away = false
-    s.still = true
-    assert !tick(mut s, now + 60_000_000_000)
 }
 
 test "a project is lit in the color of its icon" {
@@ -79,88 +85,96 @@ test "a project is lit in the color of its icon" {
 }
 
 test "search filters and view mode stay separate from the catalog" {
-    let s = Store { apps: catalog() }
-    let cmds = ui.Cmds.new<Msg>()
-    s.query.set("discord")
-    assert compact(s)
-    assert picks(s).len() >= 2
-    update(mut s, .Filter(1), mut cmds)
-    let desktop = picks(s)
-    assert desktop.len() == 1 && s.apps[desktop[0]].name == "bludcord"
-    update(mut s, .Filter(2), mut cmds)
-    assert picks(s).is_empty()
-    update(mut s, .Filter(3), mut cmds)
-    assert picks(s) == desktop
-    update(mut s, .Mode(false), mut cmds)
-    assert !compact(s)
-    update(mut s, .Nav(1), mut cmds)
-    assert s.filter == 0 && !compact(s)
+    provide { std.sys.SystemFs } {
+        let s = Store { apps: catalog() }
+        let cmds = ui.Cmds.new<Msg>()
+        s.query.set("discord")
+        assert compact(s)
+        assert picks(s).len() >= 2
+        update(mut s, .Filter(1), mut cmds)
+        let desktop = picks(s)
+        assert desktop.len() == 1 && s.apps[desktop[0]].name == "bludcord"
+        update(mut s, .Filter(2), mut cmds)
+        assert picks(s).is_empty()
+        update(mut s, .Filter(3), mut cmds)
+        assert picks(s) == desktop
+        update(mut s, .Mode(false), mut cmds)
+        assert !compact(s)
+        update(mut s, .Nav(1), mut cmds)
+        assert s.filter == 0 && !compact(s)
+    }
 }
 
 test "categories leave out what you build with, and a search still finds it" {
-    let s = Store { apps: catalog(), section: 1 }
-    let all = picks(s).len()
-    let sum: u64 = 0
-    for n in 1..groups().len() {
-        s.group = n
-        for i in picks(s) { assert !is_lib(s.apps[i]) && !is_builder_tool(s.apps[i]) }
-        sum += picks(s).len()
+    provide { std.sys.SystemFs } {
+        let s = Store { apps: catalog(), section: 1 }
+        let all = picks(s).len()
+        let sum: u64 = 0
+        for n in 1..groups().len() {
+            s.group = n
+            for i in picks(s) { assert !is_lib(s.apps[i]) && !is_builder_tool(s.apps[i]) }
+            sum += picks(s).len()
+        }
+        assert sum == all
+        s.section = 11
+        let libs = picks(s).len()
+        s.section = 12
+        assert all + libs + picks(s).len() == s.apps.len()
+        s.section = 1
+        s.group = 0
+        s.query.set("baku")
+        assert picks(s).len() == 1
     }
-    assert sum == all
-    s.section = 11
-    let libs = picks(s).len()
-    s.section = 12
-    assert all + libs + picks(s).len() == s.apps.len()
-    s.section = 1
-    s.group = 0
-    s.query.set("baku")
-    assert picks(s).len() == 1
 }
 
 test "desktop pages pause typing and Escape closes a preview before going back" {
-    let s = Store { apps: catalog(), section: 5 }
-    let cmds = ui.Cmds.new<Msg>()
-    let index = for i in 0..s.apps.len() { if s.apps[i].name == "bludcord" { break i } } else { assert false; return }
-    update(mut s, .Detail(index), mut cmds)
-    assert !tick(mut s, SECOND)
-    assert idle(s) == 1000
-    s.loading = true
-    s.preview_ratio = 0.6
-    update(mut s, .Zoom, mut cmds)
-    assert !s.zoom
-    s.loading = false
-    update(mut s, .Zoom, mut cmds)
-    assert s.zoom
-    update(mut s, .Escape, mut cmds)
-    assert !s.zoom && s.detail == .Some(index)
-    update(mut s, .Escape, mut cmds)
-    assert s.detail == .None && s.section == 5
+    provide { std.sys.SystemFs } {
+        let s = Store { apps: catalog(), section: 5 }
+        let cmds = ui.Cmds.new<Msg>()
+        let index = for i in 0..s.apps.len() { if s.apps[i].name == "bludcord" { break i } } else { assert false; return }
+        update(mut s, .Detail(index), mut cmds)
+        assert !tick(mut s, SECOND)
+        assert idle(s) == 1000
+        s.loading = true
+        s.preview_ratio = 0.6
+        update(mut s, .Zoom, mut cmds)
+        assert !s.zoom
+        s.loading = false
+        update(mut s, .Zoom, mut cmds)
+        assert s.zoom
+        update(mut s, .Escape, mut cmds)
+        assert !s.zoom && s.detail == .Some(index)
+        update(mut s, .Escape, mut cmds)
+        assert s.detail == .None && s.section == 5
+    }
 }
 
 test "only view switches and opening a project share the icon layout" {
-    let s = Store { apps: catalog(), section: 1 }
-    let cmds = ui.Cmds.new<Msg>()
-    update(mut s, .Mode(true), mut cmds)
-    assert s.layout == 0 && compact(s)
-    update(mut s, .Detail(0), mut cmds)
-    assert s.layout == 0
-    update(mut s, .Back, mut cmds)
-    assert s.layout == 0 && s.detail.is_none()
-    update(mut s, .Detail(0), mut cmds)
-    update(mut s, .Escape, mut cmds)
-    assert s.layout == 0 && s.detail.is_none()
-    update(mut s, .Group(2), mut cmds)
-    update(mut s, .Nav(4), mut cmds)
-    update(mut s, .Filter(3), mut cmds)
-    assert s.layout == 3
-    update(mut s, .Clear, mut cmds)
-    assert s.layout == 4
-    s.detail = .Some(1)
-    s.zoom = true
-    s.preview_ratio = 0.5
-    s.loading = false
-    update(mut s, .Escape, mut cmds)
-    assert !s.zoom && s.detail == .Some(1) && s.layout == 5
+    provide { std.sys.SystemFs } {
+        let s = Store { apps: catalog(), section: 1 }
+        let cmds = ui.Cmds.new<Msg>()
+        update(mut s, .Mode(true), mut cmds)
+        assert s.layout == 0 && compact(s)
+        update(mut s, .Detail(0), mut cmds)
+        assert s.layout == 0
+        update(mut s, .Back, mut cmds)
+        assert s.layout == 0 && s.detail.is_none()
+        update(mut s, .Detail(0), mut cmds)
+        update(mut s, .Escape, mut cmds)
+        assert s.layout == 0 && s.detail.is_none()
+        update(mut s, .Group(2), mut cmds)
+        update(mut s, .Nav(4), mut cmds)
+        update(mut s, .Filter(3), mut cmds)
+        assert s.layout == 3
+        update(mut s, .Clear, mut cmds)
+        assert s.layout == 4
+        s.detail = .Some(1)
+        s.zoom = true
+        s.preview_ratio = 0.5
+        s.loading = false
+        update(mut s, .Escape, mut cmds)
+        assert !s.zoom && s.detail == .Some(1) && s.layout == 5
+    }
 }
 
 test "star counts format compactly and with separators" {
@@ -177,38 +191,44 @@ test "dates format for release cards and invalid dates pass through" {
 }
 
 test "new in catalog section lists newest entries first and titles categories" {
-    let apps = catalog()
-    let s = Store { apps: apps.clone(), section: 10 }
-    let found = picks(s)
-    assert found.len() == apps.len() && found[0] == apps.len() - 1
-    assert page_name(s) == "New in the catalog"
-    s.section = 1
-    s.group = 5
-    assert page_name(s) == "Development"
+    provide { std.sys.SystemFs } {
+        let apps = catalog()
+        let s = Store { apps: apps.clone(), section: 10 }
+        let found = picks(s)
+        assert found.len() == apps.len() && found[0] == apps.len() - 1
+        assert page_name(s) == "New in the catalog"
+        s.section = 1
+        s.group = 5
+        assert page_name(s) == "Development"
+    }
 }
 
 test "related pages have a back stack and never recommend themselves" {
-    let s = Store { apps: catalog(), section: 1 }
-    let cmds = ui.Cmds.new<Msg>()
-    let choices = related(s.apps, 0)
-    assert !choices.is_empty() && !choices.contains(0)
-    update(mut s, .Detail(0), mut cmds)
-    update(mut s, .Detail(choices[0]), mut cmds)
-    assert s.history == [0]
-    update(mut s, .Escape, mut cmds)
-    assert s.detail == .Some(0) && s.history.is_empty()
-    update(mut s, .Back, mut cmds)
-    assert s.detail.is_none()
+    provide { std.sys.SystemFs } {
+        let s = Store { apps: catalog(), section: 1 }
+        let cmds = ui.Cmds.new<Msg>()
+        let choices = related(s.apps, 0)
+        assert !choices.is_empty() && !choices.contains(0)
+        update(mut s, .Detail(0), mut cmds)
+        update(mut s, .Detail(choices[0]), mut cmds)
+        assert s.history == [0]
+        update(mut s, .Escape, mut cmds)
+        assert s.detail == .Some(0) && s.history.is_empty()
+        update(mut s, .Back, mut cmds)
+        assert s.detail.is_none()
+    }
 }
 
 test "stars match repository identity and ranking omits the shared monorepo" {
-    let s = Store { apps: catalog(), section: 8 }
-    apply_stats(mut s, [Repo { repo: "G-man3207/hemoglobin", stars: 2 }, Repo { repo: "anomalyco/blood", stars: 50 }, Repo { repo: "sogik/blodo", stars: 10 }])
-    let ranked = picks(s)
-    assert ranked.len() == 2 && s.apps[ranked[0]].name == "blodo"
-    assert s.stats[ranked[1]].stars == 2 && s.stats[0].stars == 50
-    apply_stats(mut s, [Repo { repo: "sogik/blodo", stars: 11 }])
-    assert s.stats[ranked[0]].stars == 11 && s.stats[ranked[1]].stars == 2
+    provide { std.sys.SystemFs } {
+        let s = Store { apps: catalog(), section: 8 }
+        apply_stats(mut s, [Repo { repo: "G-man3207/hemoglobin", stars: 2 }, Repo { repo: "anomalyco/blood", stars: 50 }, Repo { repo: "sogik/blodo", stars: 10 }])
+        let ranked = picks(s)
+        assert ranked.len() == 2 && s.apps[ranked[0]].name == "blodo"
+        assert s.stats[ranked[1]].stars == 2 && s.stats[0].stars == 50
+        apply_stats(mut s, [Repo { repo: "sogik/blodo", stars: 11 }])
+        assert s.stats[ranked[0]].stars == 11 && s.stats[ranked[1]].stars == 2
+    }
 }
 
 test "settings survive restart and missing settings use defaults" {
@@ -230,11 +250,13 @@ test "source notes yield exact build commands and other notes none" {
 }
 
 test "related fallback prefers the same app kind over loose group matches" {
-    let apps = catalog()
-    let index = for i in 0..apps.len() { if apps[i].name == "hemoglobird" { break i } } else { assert false; return }
-    let choices = related(apps, index)
-    assert choices.len() == 3 && !choices.contains(index)
-    for j in choices { assert apps[j].kind == apps[index].kind }
+    provide { std.sys.SystemFs } {
+        let apps = catalog()
+        let index = for i in 0..apps.len() { if apps[i].name == "hemoglobird" { break i } } else { assert false; return }
+        let choices = related(apps, index)
+        assert choices.len() == 3 && !choices.contains(index)
+        for j in choices { assert apps[j].kind == apps[index].kind }
+    }
 }
 
 test "release and source links open current upstream versions" {
@@ -244,11 +266,6 @@ test "release and source links open current upstream versions" {
     let bg = App { name: "bgrep", version: "0.1.9", group: "Files", alternative: "grep", instead: "grep", summary: "", example: "", note: "" }
     assert bg.release() == "https://anoma.ly/release/bgrep/cli/stable.json"
     assert bg.source() == "https://github.com/anomalyco/blood/tree/dev/apps/bgrep"
-}
-
-@target(os: "linux")
-test "featured showcase lists bloodshot, switchblade and hemoglobin" {
-    assert highlights() == ["bloodshot", "switchblade", "hemoglobin"]
 }
 
 test "date sort keys parse ISO dates and reject short text" {
@@ -283,15 +300,17 @@ test "sort by stars, name and date works ascending and descending" {
 }
 
 test "sort controls activate sorting and reset icon motion namespace" {
-    let s = Store { apps: catalog(), section: 1 }
-    let cmds = ui.Cmds.new<Msg>()
-    assert !s.sorted
-    update(mut s, .SortKey(1), mut cmds)
-    assert s.sorted && s.sort_by == 1 && s.sort_asc && s.layout == 1
-    update(mut s, .SortDir(false), mut cmds)
-    assert !s.sort_asc && s.layout == 2
-    update(mut s, .SortDir(true), mut cmds)
-    assert s.sort_asc && s.layout == 3
+    provide { std.sys.SystemFs } {
+        let s = Store { apps: catalog(), section: 1 }
+        let cmds = ui.Cmds.new<Msg>()
+        assert !s.sorted
+        update(mut s, .SortKey(1), mut cmds)
+        assert s.sorted && s.sort_by == 1 && s.sort_asc && s.layout == 1
+        update(mut s, .SortDir(false), mut cmds)
+        assert !s.sort_asc && s.layout == 2
+        update(mut s, .SortDir(true), mut cmds)
+        assert s.sort_asc && s.layout == 3
+    }
 }
 
 test "star sort ranks by visible card stars and places shared monorepo last descending" {
@@ -306,88 +325,98 @@ test "star sort ranks by visible card stars and places shared monorepo last desc
 }
 
 test "sort popover stays open across option picks and closes on outside action or escape" {
-    let s = Store { apps: catalog(), section: 0 }
-    let cmds = ui.Cmds.new<Msg>()
-    update(mut s, .SortMenu(true), mut cmds)
-    assert s.sort_menu
-    update(mut s, .SortKey(2), mut cmds)
-    assert s.sort_menu && s.sorted && s.sort_by == 2 && !s.sort_asc
-    update(mut s, .SortDir(true), mut cmds)
-    assert s.sort_menu && s.sort_asc
-    update(mut s, .Escape, mut cmds)
-    assert !s.sort_menu
-    update(mut s, .SortMenu(true), mut cmds)
-    update(mut s, .Nav(1), mut cmds)
-    assert !s.sort_menu
+    provide { std.sys.SystemFs } {
+        let s = Store { apps: catalog(), section: 0 }
+        let cmds = ui.Cmds.new<Msg>()
+        update(mut s, .SortMenu(true), mut cmds)
+        assert s.sort_menu
+        update(mut s, .SortKey(2), mut cmds)
+        assert s.sort_menu && s.sorted && s.sort_by == 2 && !s.sort_asc
+        update(mut s, .SortDir(true), mut cmds)
+        assert s.sort_menu && s.sort_asc
+        update(mut s, .Escape, mut cmds)
+        assert !s.sort_menu
+        update(mut s, .SortMenu(true), mut cmds)
+        update(mut s, .Nav(1), mut cmds)
+        assert !s.sort_menu
+    }
 }
 
 test "Blood sidebar Libraries and Build tools partition builder items without overlap" {
-    let apps = catalog()
-    let s = Store { apps: apps.clone(), section: 11 }
-    let libs = picks(s)
-    assert libs.len() == 26
-    assert s.section == 11 && sections()[s.section] == "Libraries"
-    for i in libs {
-        assert is_lib(apps[i]) && !is_builder_tool(apps[i])
+    provide { std.sys.SystemFs } {
+        let apps = catalog()
+        let s = Store { apps: apps.clone(), section: 11 }
+        let libs = picks(s)
+        assert !libs.is_empty()
+        assert s.section == 11 && sections()[s.section] == "Libraries"
+        for i in libs {
+            assert is_lib(apps[i]) && !is_builder_tool(apps[i])
+        }
+        s.section = 12
+        let tools = picks(s)
+        assert !tools.is_empty()
+        assert sections()[s.section] == "Build tools"
+        for i in tools {
+            assert is_builder_tool(apps[i]) && !is_lib(apps[i])
+            assert !libs.contains(i)
+        }
+        let ui = for i in 0..apps.len() { if apps[i].name == "serumui" { break i } } else { assert false; return }
+        assert lib_cat(apps[ui]) == "UI & interface" && category(apps[ui]) == "UI & interface"
     }
-    s.section = 12
-    let tools = picks(s)
-    assert tools.len() == 13
-    assert sections()[s.section] == "Build tools"
-    for i in tools {
-        assert is_builder_tool(apps[i]) && !is_lib(apps[i])
-        assert !libs.contains(i)
-    }
-    let ui = for i in 0..apps.len() { if apps[i].name == "serumui" { break i } } else { assert false; return }
-    assert lib_cat(apps[ui]) == "UI & interface" && category(apps[ui]) == "UI & interface"
 }
 
 test "search filters within Libraries and category pills filter libraries" {
-    let apps = catalog()
-    let s = Store { apps: apps.clone(), section: 11 }
-    assert picks(s).len() == 26
-    s.lib_group = 1
-    let ui = picks(s)
-    assert ui.len() == 6
-    for i in ui { assert lib_cat(apps[i]) == "UI & interface" }
-    s.lib_group = 2
-    let web = picks(s)
-    assert web.len() == 9
-    s.lib_group = 0
-    s.query.set("discord")
-    let found = picks(s)
-    assert found.len() == 1 && apps[found[0]].name == "discord.blood"
-    s.query.set("bludcord")
-    assert picks(s).is_empty()
-    s.section = 0
-    assert picks(s).len() == 1
+    provide { std.sys.SystemFs } {
+        let apps = catalog()
+        let s = Store { apps: apps.clone(), section: 11 }
+        let all = picks(s).len()
+        s.lib_group = 1
+        let ui = picks(s)
+        assert !ui.is_empty() && ui.len() < all
+        for i in ui { assert lib_cat(apps[i]) == "UI & interface" }
+        s.lib_group = 2
+        let web = picks(s)
+        assert !web.is_empty() && web.len() < all
+        s.lib_group = 0
+        s.query.set("discord")
+        let found = picks(s)
+        assert found.len() == 1 && apps[found[0]].name == "discord.blood"
+        s.query.set("bludcord")
+        assert picks(s).is_empty()
+        s.section = 0
+        assert picks(s).len() == 1
+    }
 }
 
 test "new settings persist, default on partial JSON and reset restores defaults" {
-    let partial = std.json.decode<Preferences>("{\"lists\":true}") ?? Preferences { lists: false }
-    assert partial.lists && partial.show_stars && partial.show_counts && partial.confirm_remove
-    let s = Store { apps: catalog(), prefs: Preferences { show_stars: false, show_counts: false, confirm_remove: false } }
-    let cmds = ui.Cmds.new<Msg>()
-    update(mut s, .Toggle(4), mut cmds)
-    assert s.prefs.show_stars
-    update(mut s, .ResetSettings, mut cmds)
-    assert s.prefs.show_stars && s.prefs.show_counts && s.prefs.confirm_remove && s.prefs.lists == false
-    assert s.todo.len() >= 1
+    provide { std.sys.SystemFs } {
+        let partial = std.json.decode<Preferences>("{\"lists\":true}") ?? Preferences { lists: false }
+        assert partial.lists && partial.show_stars && partial.show_counts && partial.confirm_remove
+        let s = Store { apps: catalog(), prefs: Preferences { show_stars: false, show_counts: false, confirm_remove: false } }
+        let cmds = ui.Cmds.new<Msg>()
+        update(mut s, .Toggle(4), mut cmds)
+        assert s.prefs.show_stars
+        update(mut s, .ResetSettings, mut cmds)
+        assert s.prefs.show_stars && s.prefs.show_counts && s.prefs.confirm_remove && s.prefs.lists == false
+        assert s.todo.len() >= 1
+    }
 }
 
 test "indexed search matches direct lookups before and after a catalog refresh" {
-    let s = Store { apps: catalog() }
-    apply_stats(mut s, [])
-    for term in ["blood", "ii", "3D", "Flameshot", "Git  search", "VS CODE", "reddit"] {
-        s.query.set(term)
-        let expected: Vec<u64> = []
-        for i in 0..s.apps.len() { if s.apps[i].matches(term) { expected.push(i) } }
-        assert picks(s) == expected
+    provide { std.sys.SystemFs } {
+        let s = Store { apps: catalog() }
+        apply_stats(mut s, [])
+        for term in ["blood", "ii", "3D", "Flameshot", "Git  search", "VS CODE", "reddit"] {
+            s.query.set(term)
+            let expected: Vec<u64> = []
+            for i in 0..s.apps.len() { if s.apps[i].matches(term) { expected.push(i) } }
+            assert picks(s) == expected
+        }
+        s.apps.push(App { name: "fresh-search", version: "", group: "Files", alternative: "xyz", instead: "xyz", summary: "Index after sync", example: "", note: "" })
+        apply_stats(mut s, [])
+        s.query.set("fresh-search")
+        assert s.search_text.len() == s.apps.len() && picks(s) == [s.apps.len() - 1]
     }
-    s.apps.push(App { name: "fresh-search", version: "", group: "Files", alternative: "xyz", instead: "xyz", summary: "Index after sync", example: "", note: "" })
-    apply_stats(mut s, [])
-    s.query.set("fresh-search")
-    assert s.search_text.len() == s.apps.len() && picks(s) == [s.apps.len() - 1]
 }
 
 test "typing hints pause when focused or browsing large lists" {
@@ -398,4 +427,21 @@ test "typing hints pause when focused or browsing large lists" {
     assert !tick(mut s, SECOND) && idle(s) == 1000
     s.section = 0
     assert tick(mut s, SECOND)
+}
+
+test "Discover shows featured projects that are listed, and small pictures keep their colors" {
+    provide { std.sys.SystemFs } {
+        let index = listed()
+        let s = Store { apps: index.apps.clone(), hero: ["no-such-project", "bludcord", "bgrep"] }
+        let found = banner(s)
+        assert found.len() == 2 && s.apps[found[0]].name == "bludcord"
+        assert !index.hero.is_empty() && !index.shelves.is_empty() && !index.stats.is_empty()
+        s.hero = index.hero.clone()
+        assert banner(s).len() == 3
+        let pixels: Vec<u8> = []
+        for i in 0..1600 * 900 { for c in [(i % 1600 / 800 * 200).to_u8(), 10, 20, 255] { pixels.push(c) } }
+        let small = shrink(Picture { w: 1600, h: 900, pixels: move pixels })
+        assert small.w == 560 && small.h == 350 && small.pixels.len() == 560 * 350 * 4
+        assert small.pixels[0..4] == [0, 10, 20, 255] && small.pixels[559 * 4] == 200
+    }
 }

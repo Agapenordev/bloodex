@@ -1,0 +1,23 @@
+{
+  "name": "casket",
+  "title": "casket",
+  "repo": "anomalyco/casket",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "bubblewrap • firejail",
+  "instead": "bubblewrap",
+  "summary": "Run build actions with isolated inputs and outputs.",
+  "about": "Casket runs one build in a clean workspace that only sees the inputs you list. It helps you find hidden dependencies in a build. It is not a security boundary for hostile programs.",
+  "features": [
+    "Declared inputs and outputs only",
+    "No daemon, image or Docker",
+    "Outputs appear only if the build succeeds",
+    "Usable as a Blood library"
+  ],
+  "note": "Written in Blood by Anomaly. Takes an action JSON describing input roots, writable outputs and the command; uses Linux namespaces for build isolation.",
+  "version": "0.1.0",
+  "asset": "casket-0.1.0-linux-x64.tar.gz",
+  "sha": "e516ec7fc9d4675de8ebc45266118bdedaaf3a9a6165f8f57dcf52bb4039727b",
+  "example": "casket --help",
+  "output": "usage: casket run ACTION.json /absolute/output"
+}

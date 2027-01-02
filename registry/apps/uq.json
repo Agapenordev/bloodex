@@ -1,0 +1,24 @@
+{
+  "name": "uq",
+  "title": "uq",
+  "repo": "kaumnen/uq",
+  "kind": "CLI",
+  "group": "Data",
+  "alternative": "yq",
+  "instead": "yq",
+  "familiar": true,
+  "summary": "Query YAML, JSON, XML and TOML with one command.",
+  "about": "uq reads and edits YAML, JSON, XML and TOML with one expression language. When it changes a file in place, only the lines that need to change are touched and your comments survive.",
+  "features": [
+    "Query, edit, merge and convert files",
+    "Keeps comments, anchors and key order",
+    "Edits Terraform and INI files too",
+    "Tab completion for common shells"
+  ],
+  "note": "Use a jq-style expression to read a field. Check filters on a copy before using -i to edit files in place.",
+  "version": "0.5.0",
+  "asset": "uq_linux_amd64",
+  "sha": "3cbe71ce0c9bd646ac629da598390cd11e2f637a8506d2647e35818fa77fe90f",
+  "example": "uq '.services.web.image' compose.yaml",
+  "output": "nginx"
+}

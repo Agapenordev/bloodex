@@ -1,0 +1,23 @@
+{
+  "name": "mri",
+  "title": "mri",
+  "repo": "heves-si/mri",
+  "kind": "CLI",
+  "group": "Data",
+  "alternative": "gguf-dump • safetensors tools",
+  "instead": "gguf-dump",
+  "summary": "Inspect and check GGUF and Safetensors model files.",
+  "about": "MRI checks AI model files before you load them. It reads GGUF and Safetensors headers, verifies the layout and estimates how much graphics memory a model will need.",
+  "features": [
+    "List and filter tensors",
+    "Scan weights for broken values",
+    "Estimate GPU memory",
+    "Compare two versions of a model"
+  ],
+  "note": "Reads model headers and tensor layouts without running inference. Use mri demo for a built-in sample that needs no model download.",
+  "version": "0.3.2",
+  "asset": "mri-linux-x86_64.tar.gz",
+  "sha": "bd319ef51c71f91985613b8641bb4248fa28226efbbdd2983fa6f5c2abd302d3",
+  "example": "mri demo",
+  "output": "Demo • 3 tensors in memory, no model download\n$ mri verify /demo.safetensors\nOK   /demo.safetensors (safetensors (pt), 3 tensors, 215 B, 16.00 bpw)\n$ mri audit /demo.safetensors\nWeight Health Audit: /demo.safetensors\n  Files Audited : 1\n  Float Tensors : 3 scanned (0 unsupported or empty skipped)"
+}

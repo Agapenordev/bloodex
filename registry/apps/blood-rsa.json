@@ -1,0 +1,21 @@
+{
+  "name": "blood-rsa",
+  "title": "RSA for Blood",
+  "repo": "gidixi/blood-rsa",
+  "kind": "Library",
+  "group": "Dev",
+  "alternative": "RSA libraries",
+  "instead": "RSA libraries",
+  "summary": "Sign and verify messages in Blood applications.",
+  "about": "blood-rsa signs and verifies messages with RSA. It covers the formats used by JSON Web Tokens and has no dependencies. The code has not been audited.",
+  "features": [
+    "RS256 and PS256 families",
+    "Read keys from PEM",
+    "Checks private keys on load",
+    "No dependencies"
+  ],
+  "note": "Supports the RS256 and PS256 signature families. Check the upstream documentation for supported key formats.",
+  "version": "",
+  "guide": "https://github.com/gidixi/blood-rsa#readme",
+  "example": ""
+}

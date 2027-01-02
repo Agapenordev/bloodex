@@ -1,0 +1,23 @@
+{
+  "name": "gush",
+  "title": "gush",
+  "repo": "Grandbusta/gush",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "npm • pnpm",
+  "instead": "npm",
+  "summary": "Install npm dependencies through a shared package store.",
+  "about": "Gush installs npm packages from a shared store on your computer. It writes the usual package-lock.json, and a second project reuses what the first one already downloaded.",
+  "features": [
+    "Familiar npm-style commands",
+    "Writes package-lock.json",
+    "Shared store that saves disk space",
+    "Supports workspaces"
+  ],
+  "note": "npm-style package manager that writes package-lock.json and reuses a shared store. Try it on non-critical projects and commit lockfile changes it writes.",
+  "version": "0.2.1",
+  "asset": "gush-0.2.1-linux-x64.tar.gz",
+  "sha": "1f8dd1d03d1dbc947aa890fbb36b0e2ea9fc5af5458cfce879c00361e55d29f9",
+  "example": "gush install",
+  "output": "Resolved 0 packages (0 looked up), updated package-lock.json\nAlready up to date: 0 packages (13ms)"
+}

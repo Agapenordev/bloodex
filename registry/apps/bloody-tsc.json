@@ -1,0 +1,24 @@
+{
+  "name": "bloody-tsc",
+  "title": "bloody-tsc",
+  "repo": "smolcars/bloody-tsc",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "tsc • typescript",
+  "instead": "tsc",
+  "summary": "Compile and type-check TypeScript written in Blood.",
+  "about": "bloody-tsc is an experimental port of the TypeScript compiler. It checks types, writes JavaScript and declaration files, and accepts tsc's flags.",
+  "features": [
+    "Type checking and JavaScript output",
+    "Declaration files and source maps",
+    "Build and watch modes",
+    "No Node.js needed"
+  ],
+  "note": "Experimental TypeScript 7 compiler port. Flags resemble tsc, but edge cases and newer syntax may differ; run your test suite on important projects.",
+  "version": "0.2.3",
+  "asset": "bloody-tsc-v0.2.3-linux-x64.tar.gz",
+  "folder": "bloody-tsc-v0.2.3-linux-x64/",
+  "sha": "a2671a7d5d5eacf0e59c90a41b1571011a89c24a4ef5bbb7db95694b2e7c45dc",
+  "example": "bloody-tsc --noEmit app.ts",
+  "output": "app.ts(1,7): error TS2322: Type 'string' is not assignable to type 'number'."
+}

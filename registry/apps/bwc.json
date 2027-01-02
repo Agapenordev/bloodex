@@ -1,0 +1,23 @@
+{
+  "name": "bwc",
+  "title": "bwc",
+  "repo": "",
+  "kind": "CLI",
+  "group": "Text",
+  "alternative": "wc",
+  "instead": "wc",
+  "familiar": true,
+  "summary": "Count lines, words, bytes and UTF-8 characters.",
+  "about": "bwc counts lines, words, bytes and characters in files or standard input, like wc.",
+  "features": [
+    "Lines, words, bytes and characters",
+    "Longest line width",
+    "Totals for several files",
+    "Streams large input"
+  ],
+  "note": "Supports -l, -w, -c, -m and -L.",
+  "version": "0.1.0",
+  "sha": "b5a7e301dda310afa32bf07ce8f39401151adfb10beb596538207c45639cc6ba",
+  "example": "bwc fruit.txt demo.blood",
+  "output": "  3   3  18 fruit.txt\n  6  15  88 demo.blood\n  9  18 106 total"
+}

@@ -1,0 +1,23 @@
+{
+  "name": "batuin",
+  "title": "batuin",
+  "repo": "minpeter/batuin",
+  "kind": "CLI",
+  "group": "System",
+  "alternative": "atuin • fzf",
+  "instead": "atuin",
+  "summary": "Search shell history and coding-agent sessions.",
+  "about": "batuin keeps your shell history in a searchable database. It reads and writes Atuin's formats, so you can use your existing history and your own sync server.",
+  "features": [
+    "Fuzzy search as you type",
+    "Reads Atuin's database and settings",
+    "Encrypted sync with a server you choose",
+    "Works with the usual shell hooks"
+  ],
+  "note": "Clean-room Atuin-compatible history tool in Blood. Supports local history operations and optional sync; sync sends history to the server you configure.",
+  "version": "0.2.0",
+  "asset": "batuin-v0.2.0-linux-x86_64.tar.gz",
+  "sha": "64be0d382dc6dcfe32faef8a99a92e137d27dfa05bec84adf00618ffcf0c906f",
+  "example": "batuin --help",
+  "output": "batuin 0.2.0 — MIT clean-room Atuin 18.24.5 compatible shell history CLI (Blood)\nUsage: batuin <COMMAND> [OPTIONS]\n  search           Interactive history search (or non-interactive CLI search)\n  output           Work with captured command output (search|show|list|capture|clean)\n  stats            Calculate statistics for your history\n  history          Manipulate shell history (start|end|last|list|prune|dedup|init-store|tail)\n  wrapped          Show a year-in-review recap of your shell history"
+}

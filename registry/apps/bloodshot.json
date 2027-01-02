@@ -1,0 +1,23 @@
+{
+  "name": "bloodshot",
+  "title": "Bloodshot",
+  "repo": "anomalyco/bloodshot",
+  "kind": "Desktop",
+  "group": "Media",
+  "topic": "Film studio",
+  "alternative": "3D editors • video editors",
+  "instead": "video editors",
+  "summary": "Code-first 3D and motion graphics film studio.",
+  "about": "Bloodshot is a film studio you drive with code. Model in 3D, animate, edit and mix sound in one project, and every frame renders the same way each time.",
+  "features": [
+    "3D modeling and path tracing",
+    "Motion graphics and compositing",
+    "Editing and sound mixing",
+    "Same pixels on every render"
+  ],
+  "note": "Early 0.1.x release. Requires x86-64-v3 (AVX2), Vulkan and system libGLU, libexif and libOpenGL — on Ubuntu/Debian install libglu1-mesa, libexif12, libopengl0. FFmpeg libraries are bundled and load automatically from the install folder.",
+  "version": "0.1.2",
+  "asset": "bloodshot-0.1.2-linux-x64.tar.gz",
+  "sha": "37a3842021b63577173ffcdda221608a6ac5f36ffa27f74e648754028fe73e2c",
+  "example": "bloodshot view"
+}

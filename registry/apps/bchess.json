@@ -1,0 +1,21 @@
+{
+  "name": "bchess",
+  "title": "bchess",
+  "repo": "MatWunder/bchess",
+  "kind": "Library",
+  "group": "Dev",
+  "alternative": "chess.js",
+  "instead": "chess.js",
+  "summary": "Add chess rules and legal move generation to a game.",
+  "about": "bchess knows the rules of chess so your game does not have to. It generates legal moves, detects checkmate and draws, and reads the common notations.",
+  "features": [
+    "Legal moves and checkmate",
+    "Draw detection",
+    "FEN, UCI and SAN",
+    "Undo moves"
+  ],
+  "note": "Supports FEN positions, UCI moves, checkmate and draw detection without extra dependencies.",
+  "version": "",
+  "guide": "https://github.com/MatWunder/bchess#readme",
+  "example": ""
+}

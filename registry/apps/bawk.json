@@ -1,0 +1,22 @@
+{
+  "name": "bawk",
+  "title": "bawk",
+  "repo": "",
+  "kind": "CLI",
+  "group": "Text",
+  "alternative": "awk",
+  "instead": "awk",
+  "familiar": true,
+  "summary": "Process records with AWK expressions.",
+  "about": "bawk runs POSIX awk programs. Use it to split lines into fields, add up columns or reshape text in a pipe, with the awk language you already know.",
+  "features": [
+    "POSIX awk language and patterns",
+    "Extended regular expressions",
+    "Works on files or standard input"
+  ],
+  "note": "Designed for POSIX awk programs. Check scripts that rely on extensions specific to GNU awk.",
+  "version": "0.1.3",
+  "sha": "86f0f145f60b89e52e1d0966df0d0439e5c5c9cbc2c9e2ad56c6351d865d8b3e",
+  "example": "bawk '{print $1}' data.txt",
+  "output": "Ada\nLin\nSam"
+}

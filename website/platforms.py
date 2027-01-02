@@ -33,10 +33,9 @@ def anomaly(name):  # tools from the Blood repository publish their own release 
         return name, []
 
 
-details = json.loads((site.parent / "assets/details.json").read_text())
-listed = set(re.findall(r"https://github.com/anomalyco/blood/tree/dev/apps/([\w-]+)", (site.parent / "catalog.blood").read_text()))
+apps = [json.loads(p.read_text()) for p in (site.parent / "registry/apps").iterdir()]
 with ThreadPoolExecutor(8) as pool:
-    for name, got in pool.map(anomaly, sorted({d["name"] for d in details if re.match(r"b[a-z]+$|blood-tools$", d["name"])} | listed)):
+    for name, got in pool.map(anomaly, sorted(a["name"] for a in apps if not a["repo"])):
         if got:
             found[name] = got
 (site / "platforms.json").write_text(json.dumps(dict(sorted(found.items())), indent=1) + "\n")

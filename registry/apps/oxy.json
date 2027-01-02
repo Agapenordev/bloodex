@@ -1,0 +1,22 @@
+{
+  "name": "oxy",
+  "title": "oxy",
+  "repo": "mysbryce/oxy",
+  "kind": "Toolkit",
+  "group": "Dev",
+  "topic": "UI & interface",
+  "alternative": "native UI frameworks • desktop",
+  "instead": "native UI frameworks",
+  "summary": "Lightweight desktop application framework written in Blood.",
+  "about": "Oxy is a framework for small desktop apps. Draw the interface in Blood, or build it with HTML and CSS in the web view your system already has.",
+  "features": [
+    "Native or web interface",
+    "No bundled browser",
+    "Windows and Linux",
+    "Component showcase"
+  ],
+  "note": "Cross-platform desktop framework with its own window and rendering layers. Start from the quickstart and showcase examples in the guide.",
+  "version": "",
+  "guide": "https://github.com/mysbryce/oxy",
+  "example": ""
+}

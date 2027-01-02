@@ -1,0 +1,23 @@
+{
+  "name": "flowscope",
+  "title": "FlowScope",
+  "repo": "pondpilot/flowscope",
+  "kind": "CLI",
+  "group": "Data",
+  "alternative": "SQL lineage tools",
+  "instead": "SQL lineage",
+  "summary": "Trace table and column lineage from SQL queries.",
+  "about": "FlowScope reads SQL and shows where each column comes from. Follow a number in a report back through views and joins to its source tables, or check what would break if a field were renamed.",
+  "features": [
+    "Table and column lineage",
+    "Supports 38 SQL dialects",
+    "Lint rules with safe fixes",
+    "Export to Mermaid, HTML, Excel, JSON or CSV"
+  ],
+  "note": "The CLI is written in Blood and parses SQL without sending queries to a server. Dialect support varies by syntax; the web UI is a separate package.",
+  "version": "0.10.3",
+  "asset": "flowscope-v0.10.3-x86_64-unknown-linux-gnu.tar.gz",
+  "sha": "d7642ef94e5289a4425f9114ab8d98c88baa6a2a24d0ac8836c1f2ecc9f17e55",
+  "example": "printf 'SELECT a FROM t1 JOIN t2 USING (a)' | flowscope",
+  "output": "FlowScope Analysis\n══════════════════════════════════════════════════\nFiles: <stdin>.sql\nSummary: 1 statements | 2 tables | 3 columns\nTables:\n  t1\n  t2"
+}

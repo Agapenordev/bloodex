@@ -1,0 +1,22 @@
+{
+  "name": "bloodetcher",
+  "title": "BloodEtcher",
+  "repo": "Mouhand-Kaddo/bloodetcher",
+  "kind": "Desktop",
+  "group": "Desktop",
+  "alternative": "balenaEtcher",
+  "instead": "balenaEtcher",
+  "summary": "Write system images to USB drives and SD cards.",
+  "about": "BloodEtcher writes system images to USB sticks and SD cards, several at once, and compares each one with the image afterwards. System drives cannot be picked.",
+  "features": [
+    "Write several drives at once",
+    "Checks every drive after writing",
+    "Hides system drives",
+    "Window and command line"
+  ],
+  "note": "Needs a Vulkan driver, and asks for your password to write a drive. Writing an image erases the target drive. Check the selected device before starting.",
+  "version": "0.1.1",
+  "asset": "BloodEtcher-0.1.1-x86_64.AppImage",
+  "sha": "f40934ec790dd0e1f9754ffef8012c3d5ef1e77855b7c6a355ad983d8165b1fb",
+  "example": ""
+}

@@ -1,0 +1,25 @@
+{
+  "name": "hemoglobird",
+  "title": "Hemoglobird",
+  "repo": "NikanZeyaei/hemoglobird",
+  "kind": "Desktop",
+  "group": "Media",
+  "topic": "Games",
+  "alternative": "Flappy Bird",
+  "instead": "Flappy Bird",
+  "summary": "Play Hemoglobird, a small arcade game in Blood.",
+  "about": "Hemoglobird is a one-button arcade game. Tap to flap between the jaws, keep the heartbeat going and try to reach forty points.",
+  "features": [
+    "Play with one key, click or tap",
+    "Heartbeat drawn on screen as you score",
+    "Sound you can mute",
+    "Fullscreen mode"
+  ],
+  "note": "Press Space, Up or click to flap. P pauses, M toggles sound, F11 toggles fullscreen and Ctrl+Q quits.",
+  "version": "0.1.1",
+  "asset": "hemoglobird-v0.1.1-linux-x86_64.tar.gz",
+  "folder": "hemoglobird-linux-x86_64/",
+  "sha": "d3a97b58e4ef119848d4d7a04d13a09d523a08145b2d7add0b6faf622401c0ca",
+  "example": "hemoglobird --help",
+  "output": "Hemoglobird  •  Space, Up or click to flap. P pauses, M toggles sound, F11 toggles fullscreen, Ctrl+Q quits."
+}

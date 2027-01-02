@@ -1,0 +1,24 @@
+{
+  "name": "coagula",
+  "title": "Coagula",
+  "repo": "Siyfion/Coagula",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "curl • hurl • Postman",
+  "instead": "curl",
+  "summary": "Call HTTP and GraphQL APIs and save reusable workflows.",
+  "about": "Coagula sends HTTP and GraphQL requests from the command line and remembers the responses. Save a working request, then run it again as part of a longer workflow.",
+  "features": [
+    "Inspect a saved response offline",
+    "Multi-step workflows",
+    "Load tests and response diffs",
+    "Secrets tied to the host they belong to"
+  ],
+  "note": "Sends HTTP requests, runs collections and can expose an MCP server. Inspect URLs and credentials in collection files before sharing them.",
+  "version": "0.3.0",
+  "asset": "coagula-v0.3.0-linux-x86_64.tar.gz",
+  "folder": "coagula-v0.3.0-linux-x86_64/",
+  "sha": "3ceb1a5b17f53b48df53704a30cec8f5d45c9ca9228eb660af82534097d38ad5",
+  "example": "coagula GET http://127.0.0.1:33481/api",
+  "output": "{\n  \"ok\": true,\n  \"source\": \"bloodbank-sample\"\n}"
+}

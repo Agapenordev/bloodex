@@ -1,0 +1,24 @@
+{
+  "name": "cyclops",
+  "title": "cyclops",
+  "repo": "jimnguyendev/cyclops",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "chromium • playwright",
+  "instead": "chromium",
+  "summary": "Load and script web pages in a standalone headless browser.",
+  "about": "Cyclops is a headless browser for scripts and agents. It loads pages, runs their JavaScript and saves screenshots or PDFs without needing Chrome.",
+  "features": [
+    "Full-page screenshots and searchable PDFs",
+    "Repeat a verified workflow",
+    "MCP server for coding agents",
+    "Local WebDriver commands"
+  ],
+  "note": "Browser for automation with its own browser runtime and V8 scripting; no Chromium installation is required. Keep --block-private-networks on for untrusted URLs.",
+  "version": "0.15.0",
+  "asset": "cyclops-linux-x86_64.tar.gz",
+  "folder": "cyclops/",
+  "sha": "c7e3414ef106354b05eced330b33f1130555349b2800b7ec10f1a55c54c31ae5",
+  "example": "cyclops fetch http://127.0.0.1:33481/ --markdown",
+  "output": "# Built with Blood\nFast native programs from source."
+}

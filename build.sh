@@ -7,7 +7,8 @@ export BLOOD_CPU=generic PYTHONUTF8=1
 python=$(command -v python3 || command -v python)
 program=target/release/bloodex
 case $(uname -s) in MINGW*|MSYS*|CYGWIN*) program=$program.exe; windows=1 ;; *) windows= ;; esac
-"$python" registry/catalog.py > "$fetched/index.json"
+# The tests and a development build read the list from here.
+"$python" registry/catalog.py > assets/catalog.json
 sed -n 's/^ *version: "\(.*\)".*/\1/p' package.blood > "$fetched/version"
 blood check
 blood lint
@@ -23,6 +24,7 @@ blood build --release -o "$program"
 set --
 while read -r sha file url; do
     icon="assets/icons/$file"
+    if [ -f "registry/icons/${file%.*}.png" ]; then continue; fi
     if [ ! -f "$icon" ]; then
         curl -qfsSL --proto '=https' --max-time 30 --max-filesize 1048576 "$url" -o "$fetched/$file"
         icon="$fetched/$file"
@@ -44,14 +46,14 @@ for file in registry/icons/*.png; do
     name=${file##*/}
     set -- "$@" "icon.${name%.*}=$file"
 done
-set -- "$@" "registry=$fetched/index.json" "version=$fetched/version" icon_notices=assets/icons/NOTICES.txt \
-    github=assets/github.json details=assets/details.json serum_license=assets/SerumUI-LICENSE.txt \
+set -- "$@" "registry=assets/catalog.json" "version=$fetched/version" icon_notices=assets/icons/NOTICES.txt \
+    serum_license=assets/SerumUI-LICENSE.txt \
     regular=assets/fonts/Inter-Regular.ttf medium=assets/fonts/Inter-Medium.ttf semibold=assets/fonts/Inter-SemiBold.ttf \
     display=assets/fonts/Inter-Display.ttf display_license=assets/OFL.txt \
     mono=assets/fonts/OpenMono.ttf mono_license=assets/fonts/OpenMono-OFL.txt
 
 if [ "$windows" ]; then
-    "$python" tools/pack.py "$program" "$@" windows=assets/windows.json
+    "$python" tools/pack.py "$program" "$@"
 else
     for entry in "$@"; do
         set -- "$@" --add-section ".bloodbank.$entry"

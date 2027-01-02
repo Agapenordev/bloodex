@@ -146,9 +146,11 @@ priv fn main_action(mut v: ui.View<Msg>, s: Store, i: u64, large: bool) {
                 c.arc(middle, 5.5, 0.0, 6.28, ui.canvas.StrokeStyle { width: 1.8, ink: white(0.16) })
                 if running { c.arc(middle, 5.5, 0.0, 1.7, ui.canvas.StrokeStyle { width: 1.8, ink: rgb(ACCENT), caps: ui.CAP_ROUND, drift: .Spin { rad_per_s: 7.0 } }) }
             }
-            words(mut v, "label", if !running { "Waiting" } else if s.queue[0].1 { "Removing" } else { "Installing" }, if large { 14.0 } else { 13.0 }, MEDIUM, TEXT)
+            words(mut v, "label", if !running { "Waiting" } else if s.queue[0].1 { "Removing" } else if s.installed[i] { "Updating" } else { "Installing" }, if large { 14.0 } else { 13.0 }, MEDIUM, TEXT)
         }
-    } else if app.guide != "" {
+    } else if s.behind[i] {
+        button(mut v, s, "update", "Update", "install/white", kind, .Install(i))
+    } else if app.guide != "" && !s.installed[i] {
         button(mut v, s, "guide", if app.kind == "Web app" { "Open web" } else { "Guide" }, "external/white", kind, .Open(app.guide.clone()))
     } else if s.installed[i] && app.kind == "Desktop" {
         button(mut v, s, "launch", "Open", "", kind, .Launch(i))
@@ -458,10 +460,9 @@ priv fn sort_popover(mut v: ui.View<Msg>, s: Store, margin: f32, sw: f32) {
 
 // The featured project. Words on the left, its window rising from the bottom edge on the right.
 priv fn feature(mut v: ui.View<Msg>, s: Store, w: f32) {
-    let choices: Vec<u64> = []
-    for name in highlights() { for j in 0..s.apps.len() { if s.apps[j].name == name { choices.push(j) } } }
-    if choices.len() != 3 || s.slide >= 3 { return }
-    let slide = s.slide
+    let choices = banner(s)
+    if choices.is_empty() { return }
+    let slide = s.slide % choices.len()
     let i = choices[slide]
     let app = s.apps[i]
     let pad: f32 = if w > 860.0 { 40.0 } else { 24.0 }
@@ -469,8 +470,7 @@ priv fn feature(mut v: ui.View<Msg>, s: Store, w: f32) {
     let stage: f32 = w - pad * 2.0 - left - 32.0
     let h: f32 = std.num.min(std.num.max(stage * 0.6, 312.0), 420.0)
     let top: f32 = 36.0
-    let (_, raw_ratio) = s.covers[slide]
-    let ratio = if raw_ratio > 0.0 { raw_ratio } else { 0.6 }
+    let (shot, ratio) = cover(s, app.name) ?? (ui.ImageId.none(), 0.6)
     // Always taller than the space it has, so the bottom edge crops it like a window sliding up.
     let img_w = std.num.max(std.num.min(stage, 860.0), (h - top + 12.0) / ratio)
     let frame = v.style(ui.Style { radius: 18.0, clip_children: true, border: .Some(white(0.09)), border_w: 1.0, bg: .Some(rgb(0x18181b)) })
@@ -500,7 +500,7 @@ priv fn feature(mut v: ui.View<Msg>, s: Store, w: f32) {
                 let window = v.style(ui.Style { radius: 12.0, clip_children: true, bg: .Some(rgb(0x202024)), border_w: 1.0, border: .Some(white(0.16)), hover_border: .Some(white(0.3)), transition: .Curve(motion.SWIFT.enter), shadow_blur: 30.0, shadow_dy: 10.0, shadow_alpha: 0.4, fade_enter: true, enter_dy: 18.0 })
                 v.col("cover$slide", ui.Box { w: px(img_w), h: px(img_w * ratio), style: window }) { mut v =>
                     v.on_click(.Detail(i))
-                    v.image("shot", ui.Size.new(img_w, img_w * ratio), s.covers[slide].0)
+                    if shot != ui.ImageId.none() { v.image("shot", ui.Size.new(img_w, img_w * ratio), shot) }
                 }
                 v.describe_label("View ${project_name(app)}")
             }
@@ -638,8 +638,8 @@ priv fn tile(mut v: ui.View<Msg>, s: Store, i: u64, w: f32) {
         handoff(mut v, s, i)
         let room = if s.busy(i) { w - 20.0 } else { w }
         v.col("id", ui.Box { gap: 4.0 }) { mut v =>
-            words(mut v, "name", fit(project_name(app), 15.0, room - 170.0), 15.0, SEMIBOLD, TEXT)
-            versus(mut v, s, i, 12.5, room - 160.0)
+            words(mut v, "name", fit(project_name(app), 15.0, room - 182.0), 15.0, SEMIBOLD, TEXT)
+            versus(mut v, s, i, 12.5, room - 182.0)
         }
         main_action(mut v, s, i, false)
     }
@@ -688,26 +688,43 @@ priv fn shelf(mut v: ui.View<Msg>, s: Store, w: f32, title: str, shape: Shape, m
 
 priv fn discover(mut v: ui.View<Msg>, s: Store, w: f32) {
     let room = columns(w)
-    let taken = highlights()
-    let desktop: Vec<u64> = []
-    let makers: Vec<u64> = []
-    for name in desktop_picks() { if desktop.len() < room { for i in 0..s.apps.len() { if s.apps[i].name == name { desktop.push(i); taken.push(name.clone()) } } } }
-    for name in maker_picks() { if makers.len() < room { for i in 0..s.apps.len() { if s.apps[i].name == name { makers.push(i); taken.push(name.clone()) } } } }
+    let taken = banner(s)
+    let chosen: Vec<Vec<u64>> = []
+    for shelf in s.shelves {
+        let row: Vec<u64> = []
+        for i in usable(s, shelf.apps, 1000) { if row.len() < room && !taken.contains(i) { row.push(i) } }
+        for i in row { taken.push(i) }
+        chosen.push(move row)
+    }
     let here: Vec<u64> = []
     let tools: Vec<u64> = []
     let latest: Vec<u64> = []
     for n in 0..std.num.min(room, s.apps.len()) { latest.push(s.apps.len() - n - 1) }
     for i in 0..s.apps.len() {
-        if latest.contains(i) || taken.contains(s.apps[i].name) || s.apps[i].kind != "CLI" { continue }
+        if latest.contains(i) || taken.contains(i) || s.apps[i].kind != "CLI" { continue }
         if !s.detected[i].is_empty() && here.len() < room * 2 { here.push(i) }
         else if tools.len() < room { tools.push(i) }
     }
     feature(mut v, s, w)
-    shelf(mut v, s, w, "Desktop apps", .Picture, .Group(1), desktop)
-    shelf(mut v, s, w, "Replace what you already use", .Tile, .Nav(2), here)
-    shelf(mut v, s, w, "New in the catalog", .Card, .Nav(10), latest)
-    shelf(mut v, s, w, "For building with Blood", .Picture, .Nav(11), makers)
-    shelf(mut v, s, w, "Command-line picks", .Card, .Nav(6), tools)
+    for n in 0..s.shelves.len() {
+        let (row, go): (Vec<u64>, Msg) = match s.shelves[n].auto {
+            "replace" => (here.clone(), .Nav(2))
+            "new" => (latest.clone(), .Nav(10))
+            "tools" => (tools.clone(), .Nav(6))
+            _ => (chosen[n].clone(), whole(s, chosen[n]))
+        }
+        shelf(mut v, s, w, s.shelves[n].title, match s.shelves[n].look { "pictures" => .Picture, "list" => .Tile, _ => .Card }, move go, row)
+    }
+}
+
+// The page that "See all" opens: the section that every project in the row belongs to.
+priv fn whole(s: Store, row: Vec<u64>) -> Msg {
+    let (desktop, commands, parts): (u64, u64, u64) = (0, 0, 0)
+    for i in row {
+        let app = s.apps[i]
+        if is_lib(app) || is_builder_tool(app) { parts += 1 } else if app.kind == "Desktop" { desktop += 1 } else if app.kind == "CLI" { commands += 1 }
+    }
+    if desktop == row.len() { .Group(1) } else if parts == row.len() { .Nav(11) } else if commands == row.len() { .Nav(6) } else { .Nav(1) }
 }
 
 priv fn empty(mut v: ui.View<Msg>, s: Store, h: f32) {
@@ -848,6 +865,7 @@ priv fn actions(mut v: ui.View<Msg>, s: Store, i: u64) {
             button(mut v, s, "keep", "Cancel", "", .Plain, .Keep)
         } else {
             main_action(mut v, s, i, true)
+            if s.behind[i] && !s.busy(i) && s.apps[i].kind == "Desktop" { button(mut v, s, "launch", "Open", "", .Plain, .Launch(i)) }
             if s.installed[i] && !s.busy(i) { button(mut v, s, "confirm", "Remove", "", .Plain, if s.prefs.confirm_remove { .Confirm } else { .Remove(i) }) }
             bookmark(mut v, s, i, .Plain, 40.0)
         }
@@ -983,25 +1001,7 @@ priv fn terminal(mut v: ui.View<Msg>, s: Store, app: App) {
 priv fn category(app: App) -> str {
     if is_lib(app) { return lib_cat(app) }
     if is_builder_tool(app) { return tool_cat(app) }
-    match app.name {
-        "hemoglobin" | "octopus" => "Web browser"
-        "bludcord" => "Messaging"
-        "fullbleed" => "Writing"
-        "blood-office" => "Productivity"
-        "transfuse" => "API client"
-        "switchblade" => "Launcher"
-        "bloodlust" => "Downloads"
-        "ichr" => "Code editor"
-        "hemopty" | "bloodterm" | "bterm" => "Terminal"
-        "blodo" => "File manager"
-        "bloodshot" => "Film studio"
-        "crypt" => "Email"
-        "timbre-blood" => "Music"
-        "blooddisk" => "Disk usage"
-        "blood-transfusion" => "File transfer"
-        "hemoglobird" => "Games"
-        _ => group_title(app.group)
-    }
+    if app.topic != "" { app.topic.clone() } else { group_title(app.group) }
 }
 
 // A label and its value on one line.
@@ -1148,7 +1148,7 @@ priv fn screenshot_view(mut v: ui.View<Msg>, s: Store, i: u64, w: f32) {
         if !s.loading {
             v.on_click(.Zoom)
             let enter = v.style(ui.Style { fade_enter: true, transition: .Curve(motion.SWIFT.enter) })
-            let picture = if (try highlights().index_of(s.apps[i].name)) is .Ok(n) { s.covers[n].0 } else { s.preview }
+            let (picture, _) = cover(s, s.apps[i].name) ?? (s.preview, 0.0)
             v.image_styled("image$i", ui.Size.new(w, h), picture, enter)
             v.describe_image("${project_name(s.apps[i])} screenshot")
             v.row("zoom", ui.Box { h: .Fill, align: .End, justify: .End, pad: ui.Insets.all(12.0) }) { mut v =>
@@ -1176,7 +1176,6 @@ priv fn detail_left(mut v: ui.View<Msg>, s: Store, i: u64, left: f32) {
     let app = s.apps[i]
     let cli = app.kind == "CLI"
     let warning = app.name == "bludcord"
-    let info = if i < s.info.len() { s.info[i].clone() } else { Info { about: app.summary.clone(), features: app.features.clone() } }
     v.col("left", ui.Box { w: px(left), gap: 32.0 }) { mut v =>
         if warning { notice(mut v, "signing", "Before signing in", app.note) }
         if on_windows() && app.guide != "" && (cli || app.kind == "Desktop") {
@@ -1185,20 +1184,20 @@ priv fn detail_left(mut v: ui.View<Msg>, s: Store, i: u64, left: f32) {
         if s.preview_ratio > 0.0 { screenshot_view(mut v, s, i, left) }
         v.col("about", ui.Box { w: .Fill, gap: 12.0 }) { mut v =>
             heading(mut v, "About ${project_name(app)}")
-            prose(mut v, "body", info.about, 16.0, 0xd3d2d9, .Fill)
+            prose(mut v, "body", if app.about != "" { app.about } else { app.summary }, 16.0, 0xd3d2d9, .Fill)
         }
-        if !info.features.is_empty() {
+        if !app.features.is_empty() {
             v.col("features", ui.Box { w: .Fill, gap: 14.0 }) { mut v =>
                 heading(mut v, "What it does")
                 let two = left >= 560.0
                 let tracks: Vec<ui.GridTrack> = [.Fr { n: 1.0 }]
                 if two { tracks.push(.Fr { n: 1.0 }) }
                 v.grid("items", ui.Box { gap: 10.0 }, tracks) { mut v =>
-                    for k in 0..info.features.len() {
+                    for k in 0..app.features.len() {
                         let st = v.style(panel_style())
                         v.row_ix(k, ui.Box { w: .Fill, h: if two { px(56.0) } else { .Hug }, min_h: 56.0, gap: 12.0, align: .Center, pad: ui.Insets.xy(16.0, 8.0), style: st }) { mut v =>
                             symbol(mut v, s, "check/accent", 16.0)
-                            prose(mut v, "text", info.features[k], 14.0, 0xdcdbe1, .Fill)
+                            prose(mut v, "text", app.features[k], 14.0, 0xdcdbe1, .Fill)
                         }
                     }
                 }

@@ -1,0 +1,24 @@
+{
+  "name": "bliggity",
+  "title": "bliggity",
+  "repo": "Den1zzDev/bliggity",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "lazygit • gitui",
+  "instead": "lazygit",
+  "summary": "Browse and manage Git repositories from a terminal UI.",
+  "about": "bliggity is a terminal interface for Git. It reads the repository itself and hands changes and network work to git in the background, so moving around stays quick.",
+  "features": [
+    "Browse status, history and diffs",
+    "See pull requests from GitHub",
+    "Slow operations run in the background",
+    "Keyboard help with ?"
+  ],
+  "note": "Terminal UI using the Blood-written bit Git engine. Open it inside a repository; press ? in the interface for keybindings.",
+  "version": "0.3.1",
+  "asset": "bliggity-0.3.1-linux-x86_64.tar.gz",
+  "folder": "bliggity-0.3.1-linux-x86_64/",
+  "sha": "67ef0736a56b70c6212180b0cdfd9a229f5e85a1ac97337bf8f04c58eb7d32e8",
+  "example": "bliggity --help",
+  "output": "bliggity, a terminal UI for Git in Blood\nUsage:\n  bliggity [PATH]       Launch the TUI in PATH (or the current git repository)\n  bliggity -C PATH      Launch the TUI in PATH\n  bliggity --help       Show this help and exit\n  bliggity --version    Show the version and exit\nPowered in-process by maria-rcks/bit (Git engine in Blood)"
+}

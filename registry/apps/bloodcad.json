@@ -1,0 +1,21 @@
+{
+  "name": "bloodcad",
+  "title": "BloodCAD",
+  "repo": "TechHQUSA/bloodcad",
+  "kind": "Desktop",
+  "group": "Desktop",
+  "alternative": "FreeCAD",
+  "instead": "FreeCAD",
+  "summary": "Design parts for makers and 3D printing.",
+  "about": "BloodCAD is a design program for parts you want to 3D print. Tools show the real result while you work, and every size is a field you can type into.",
+  "features": [
+    "Works without a graphics card",
+    "Print checks and lay-flat tools",
+    "Threads and Gridfinity parts",
+    "No account or cloud"
+  ],
+  "note": "An early CAD project. Build it yourself on Linux for now: the Linux download has no window, only the command line. Keep original design files when testing import and export.",
+  "version": "",
+  "guide": "https://github.com/TechHQUSA/bloodcad#readme",
+  "example": ""
+}

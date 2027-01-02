@@ -1,0 +1,23 @@
+{
+  "name": "bsed",
+  "title": "bsed",
+  "repo": "",
+  "kind": "CLI",
+  "group": "Text",
+  "alternative": "sed",
+  "instead": "sed",
+  "familiar": true,
+  "summary": "Stream-edit text with POSIX and GNU sed syntax.",
+  "about": "bsed edits text as it streams past, using the sed language. It targets GNU sed's output and only replaces a file once the whole edit has worked.",
+  "features": [
+    "POSIX and GNU sed syntax",
+    "Safe in-place editing",
+    "Extended regular expressions",
+    "Scripts from files"
+  ],
+  "note": "Follows POSIX and GNU sed. Check scripts that depend on your language settings or rare extensions.",
+  "version": "0.1.0",
+  "sha": "73d267fad41e548fc797e638a8c3ba42705c245b698d84ebbf460b2b686442be",
+  "example": "bsed 's/apple/cherry/' fruit.txt",
+  "output": "pear\ncherry\nbanana"
+}

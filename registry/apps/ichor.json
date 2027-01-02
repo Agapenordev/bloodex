@@ -1,0 +1,22 @@
+{
+  "name": "ichor",
+  "title": "ichor",
+  "repo": "flazouh/ichor",
+  "kind": "Library",
+  "group": "Dev",
+  "topic": "UI & interface",
+  "alternative": "design systems • UI components",
+  "instead": "design systems",
+  "summary": "Design system with hundreds of components for Blood apps.",
+  "about": "Ichor is a design system for desktop apps written in Blood. Its parts share one look in dark and light, and a gallery shows when to use each one.",
+  "features": [
+    "Dark and light themes",
+    "Gallery with every state",
+    "Keyboard support documented",
+    "Shared colors, sizes and motion"
+  ],
+  "note": "Early design system with dark and light themes, primarily tested on macOS. Check Linux behavior of individual components.",
+  "version": "",
+  "guide": "https://github.com/flazouh/ichor",
+  "example": ""
+}
