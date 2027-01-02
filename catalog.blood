@@ -885,7 +885,7 @@ pub fn catalog() -> Vec<App> {
         App {
             features: ["Two panes let you move files between folders while keeping both locations in view. You can preview a file and keep browsing while a copy or search runs."]
             name: "blodo", version: "0.3.0", group: "Files", alternative: "nautilus • dolphin • nemo"
-            summary: "Browse files quickly with tabs, two panes and instant previews.", note: "Single-file Linux AppImage. Requires glibc 2.35 or newer and a Vulkan driver; Bloodbank launches it with extract-and-run so FUSE is not needed. Video, PDF and archive previews use optional desktop tools when available."
+            summary: "Browse files quickly with tabs, two panes and instant previews.", note: "Single-file Linux AppImage. Requires glibc 2.35 or newer and a Vulkan driver; Bloodex launches it with extract-and-run so FUSE is not needed. Video, PDF and archive previews use optional desktop tools when available."
             kind: "Desktop", repo: "sogik/blodo", asset: "Blodo-x86_64.AppImage"
             sha: "562f034cba1792410887b7cbe9b3895b40094836a716873cde7580ff1619b349", instead: "nautilus", example: ""
         },
@@ -1138,12 +1138,14 @@ pub fn catalog() -> Vec<App> {
             example: ""
         },
         App {
-            name: "blood-dlp", title: "blood-dlp", kind: "Source", group: "Media"
+            name: "blood-dlp", title: "blood-dlp", kind: "CLI", group: "Media"
             summary: "Download YouTube videos from the terminal."
-            note: "Uses a yt-dlp style command line. Check supported sites and formats and download only material you have permission to save."
+            note: "Uses a yt-dlp style command line. Merging video and audio needs ffmpeg on PATH. Check supported sites and formats and download only material you have permission to save."
             alternative: "yt-dlp", instead: "yt-dlp"
-            repo: "icmedev/blood-dlp", version: "", guide: "https://github.com/icmedev/blood-dlp#readme"
-            example: ""
+            repo: "icmedev/blood-dlp", version: "2027.01.02", asset: "blood-dlp-linux-x86_64"
+            sha: "f2149cab1b8d4aa6e15f8d5f0409e1b23e70ce083008adcf89f026d9c457c0d5"
+            example: "blood-dlp --help"
+            output: "Usage: yt-dlp [OPTIONS] URL [URL...]\n\nOptions:\n\n  General Options:\n    -h, --help                      Print this help text and exit\n    --version                       Print program version and exit\n    -U, --update                    Update this program to the latest stable\n                                    version\n    --no-update                     Do not check for updates (default)"
         },
         App {
             name: "ffmpeg-blood", title: "ffmpeg-blood", kind: "Source", group: "Media"
@@ -1172,23 +1174,25 @@ pub fn catalog() -> Vec<App> {
         App {
             name: "bloodetcher", title: "BloodEtcher", kind: "Desktop", group: "Desktop"
             summary: "Write system images to USB drives and SD cards."
-            note: "Supports Linux and Windows. Writing an image erases the target drive. Check the selected device before starting."
+            note: "Needs a Vulkan driver, and asks for your password to write a drive. Writing an image erases the target drive. Check the selected device before starting."
             alternative: "balenaEtcher", instead: "balenaEtcher"
-            repo: "Mouhand-Kaddo/bloodetcher", version: "", guide: "https://github.com/Mouhand-Kaddo/bloodetcher#readme"
+            repo: "Mouhand-Kaddo/bloodetcher", version: "0.1.1", asset: "BloodEtcher-0.1.1-x86_64.AppImage"
+            sha: "f40934ec790dd0e1f9754ffef8012c3d5ef1e77855b7c6a355ad983d8165b1fb"
             example: ""
         },
         App {
             name: "bottlebeats_8blood-bits", title: "Bottle Beats", kind: "Desktop", group: "Media"
             summary: "Play retro music in an NES-inspired interface."
-            note: "The project provides Windows and Linux builds. Choose the correct architecture on the releases page."
+            note: "Needs a Vulkan driver. Your song is saved as you go."
             alternative: "chiptune players", instead: "chiptune players"
-            repo: "deenbee/BottleBeats_8blood-bits", version: "", guide: "https://github.com/deenbee/BottleBeats_8blood-bits#readme"
+            repo: "deenbee/BottleBeats_8blood-bits", version: "0.9.1", asset: "BottleBeats-8-Bit-Chiptune-Studio-x86_64.AppImage"
+            sha: "25a2ff55d324db922aa72574b7f189a0166ec35d3dcea4b555c37a40b1ce0420"
             example: ""
         },
         App {
             name: "bloodcad", title: "BloodCAD", kind: "Desktop", group: "Desktop"
             summary: "Design parts for makers and 3D printing."
-            note: "An early CAD project. Keep original design files when testing import and export."
+            note: "An early CAD project. Build it yourself on Linux for now: the Linux download has no window, only the command line. Keep original design files when testing import and export."
             alternative: "FreeCAD", instead: "FreeCAD"
             repo: "TechHQUSA/bloodcad", version: "", guide: "https://github.com/TechHQUSA/bloodcad#readme"
             example: ""

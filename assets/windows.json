@@ -98,6 +98,13 @@
   "path": "bloodclicker.exe"
  },
  {
+  "name": "bloodetcher",
+  "version": "0.1.1",
+  "asset": "BloodEtcher-0.1.1-windows-x64.zip",
+  "sha": "98a83a9688baa9523b5263d2c18c220a227d4f1bf66633613406468cee636f6b",
+  "path": "BloodEtcher-0.1.1-windows-x64/bloodetcher.exe"
+ },
+ {
   "name": "bloodmcp",
   "version": "0.1.1",
   "asset": "bloodmcp-windows-x86_64.zip",
@@ -152,6 +159,13 @@
   "asset": "bludcord-0.3.2-windows-x86_64.zip",
   "sha": "d769a6b970606a48b5cdc691e65ef78ebee674ff420b373d1a79e19e4fef58c0",
   "path": "bludcord/bludcord.exe"
+ },
+ {
+  "name": "bottlebeats_8blood-bits",
+  "version": "0.9.1",
+  "asset": "BottleBeats-8blood-bits-windows-x86_64.zip",
+  "sha": "98fd0f0ab7c4285bce7e75194b38ca2b91b0b3c8c15df50708f5cf5f17fbc25f",
+  "path": "BottleBeats.exe"
  },
  {
   "name": "bsort",
@@ -313,6 +327,13 @@
   "asset": "uq_windows_amd64.zip",
   "sha": "a86c61906f70d949806aec0dc6be585dc506ad4d998583f3d1f655cdb77ed780",
   "path": "uq.exe"
+ },
+ {
+  "name": "veintap",
+  "version": "0.8.0",
+  "asset": "veintap-v0.8.0-windows-x86_64.zip",
+  "sha": "d6eed882af7ffb1e116752eda8c6ef47ba529ca56e36312323a0bcc8aba51191",
+  "path": "veintap-v0.8.0-windows-x86_64/veintap.exe"
  },
  {
   "name": "vrakhir",
