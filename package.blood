@@ -1,6 +1,6 @@
 Package {
     name: "bloodex"
-    version: "0.1.4"
+    version: "0.1.5"
     entry: "bloodex.main"
     toolchain: "0.0.28"
     windows: Windows { icon: "assets/bloodex.ico", product: "Bloodex", description: "The index of apps written in Blood" }
