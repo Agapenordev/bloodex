@@ -1,0 +1,24 @@
+{
+  "name": "veintap",
+  "title": "Veintap",
+  "repo": "Traves-Theberge/veintap",
+  "kind": "CLI",
+  "group": "Dev",
+  "alternative": "React Grab",
+  "instead": "React Grab",
+  "summary": "Click anything your Blood app draws and copy its source line for your coding agent.",
+  "features": [
+    "Copy an element with its file, line, column and the functions around it.",
+    "Pick on web pages, in apps made with Blood's ui, and in terminal apps.",
+    "Select several elements, or add a comment for your agent.",
+    "Start an app with the picker in it, and build it again after each edit.",
+    "Keep the picker in a development copy, so your own source holds nothing of it."
+  ],
+  "note": "A development tool for apps written in Blood. Needs Blood 0.0.25 or newer, and Clang, wasm-ld, Git and curl to build your app. The picker on web pages is tested in Chrome. Terminal apps need a terminal that lets programs set the clipboard. Some UI libraries need a step by hand, and phones aren't supported yet: see docs/libraries.md in the repository.",
+  "version": "0.8.0",
+  "asset": "veintap-v0.8.0-linux-x86_64.tar.gz",
+  "folder": "veintap-v0.8.0-linux-x86_64/",
+  "bundle": true,
+  "sha": "f50aaa5f0eff4fc08d1942e69fb627e14ed6bdfe7fcc177c9214e0372e364daa",
+  "example": "veintap start my-app"
+}
