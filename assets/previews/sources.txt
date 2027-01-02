@@ -42,3 +42,4 @@ potato-code https://raw.githubusercontent.com/arinborgamer/potato-code/b0d12d2d6
 ichor https://raw.githubusercontent.com/flazouh/ichor/8f6be54cb6130252dc6e45cf6756153bfd97622e/docs/images/page.png
 bottlebeats_8blood-bits https://raw.githubusercontent.com/deenbee/BottleBeats_8blood-bits/c17b92baa37a88bfa8e08d71171ad1ecdeb08dda/docs/seq.png
 duniya https://raw.githubusercontent.com/Belweave/duniya/6e05e017dd4cea66bc62daa6aaba1bbe8e67cbb0/site/card.png
+veintap https://raw.githubusercontent.com/Traves-Theberge/veintap/bbece6c22c2f90e9f906a8a2f93d96207d42abf5/film/stills/04-menu.png
